@@ -10,29 +10,17 @@
 // numbers and counts; never a line of the code, so the output can leave the machine). Exit code 0 = pass, 1 = a rule failed,
 // 2 = the command could not run (bad arguments, no pack, a pack that fails verification).
 //
-// design-rules.config.json, at the app's root (paths in it are relative to it), all optional:
-//   pack        the pack folder, when --pack is not given
-//   include     folders or files to check, when no paths are given (default ["src"])
-//   exclude     files to skip, such as the stylesheets that define the tokens (hex values are allowed there)
-//   extensions  which files to check (default [".tsx", ".jsx", ".scss", ".css", ".html"])
-//   theme       the stylesheet for tokens and contrast, when none is given
-//   restricted  this app's own restricted components, on top of the pack's profile (it can restrict more, never allow more)
+// Settings come from the app's design-rules.config.json (pack, include, exclude, extensions, theme, restricted): see
+// @higherwave/design-rules/config.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
-import { dirname, extname, join, relative, resolve, sep } from 'node:path'
+import { extname, join, relative, resolve, sep } from 'node:path'
 import { checkContrast, checkTokens, validatePage, type Violation } from '@higherwave/design-rules'
 import { optionsFromPack, PackError, readPack, type Pack } from '@higherwave/design-rules/pack'
+import { ConfigError, loadAppConfig, type AppConfig } from '@higherwave/design-rules/config'
 
-export const DEFAULT_CONFIG = 'design-rules.config.json'
 export const DEFAULT_EXTENSIONS = ['.tsx', '.jsx', '.scss', '.css', '.html']
 
-export type Config = {
-  pack?: string
-  include?: string[]
-  exclude?: string[]
-  extensions?: string[]
-  theme?: string
-  restricted?: { name: string; reason: string; instead?: string }[]
-}
+export type Config = AppConfig
 
 /** One rule that failed in one file: what crosses a boundary when results are reported. No code, no message (messages quote the code). */
 export type Finding = { rule: string; file: string; lines: number[]; count: number }
@@ -84,12 +72,7 @@ export function run(argv: string[], cwd = process.cwd()): Result {
     json = flags.json === true
     if (flags.help || !command) return { code: flags.help ? 0 : 2, out: USAGE }
 
-    const configFile = resolve(cwd, typeof flags.config === 'string' ? flags.config : DEFAULT_CONFIG)
-    if (typeof flags.config === 'string' && !existsSync(configFile)) throw new UsageError(`no config file at ${configFile}`)
-    const config: Config = existsSync(configFile) ? JSON.parse(readFileSync(configFile, 'utf8')) : {}
-    // Paths in the config are relative to it; paths on the command line are relative to where the command runs.
-    const root = existsSync(configFile) ? dirname(configFile) : cwd
-    const packDir = typeof flags.pack === 'string' ? resolve(cwd, flags.pack) : config.pack ? resolve(root, config.pack) : undefined
+    const { config, root, packDir } = loadAppConfig(cwd, { config: flags.config as string | undefined, pack: flags.pack as string | undefined })
     if (!packDir) throw new UsageError('no rule pack: pass --pack <dir> or set "pack" in design-rules.config.json')
     const pack = readPack(packDir)
     const about = { name: pack.manifest.name, version: pack.manifest.version, id: pack.manifest.id }
@@ -127,7 +110,7 @@ export function run(argv: string[], cwd = process.cwd()): Result {
 
     throw new UsageError(`unknown command "${command}"`)
   } catch (e) {
-    if (e instanceof PackError || e instanceof UsageError || e instanceof SyntaxError) {
+    if (e instanceof PackError || e instanceof UsageError || e instanceof ConfigError) {
       const problems = e instanceof PackError ? e.problems : [e.message]
       if (json) return { code: 2, out: JSON.stringify({ error: problems }, null, 2) }
       return { code: 2, out: e instanceof UsageError ? `design-rules: ${e.message}\n\n${USAGE}` : `design-rules: ${e.message}` }

@@ -1,31 +1,22 @@
 import fs from 'node:fs'
 import path from 'node:path'
+import type { DesignData, Pattern } from '@higherwave/design-rules-mcp'
 
-export type Pattern = {
-  id: string
-  tags: string[]
-  pageType: string
-  componentsUsed: string[]
-  sourceRepo: string
-  sourcePath: string
-  sourceUrl: string
-  liveUrl: string | null
-  description: string
-  snippet: string | null
-}
+export type { Pattern }
 
 const REGISTRY_ROOT = path.join(process.cwd(), 'registry')
+const readJson = (name: string) => JSON.parse(fs.readFileSync(path.join(REGISTRY_ROOT, name), 'utf-8'))
 
 export function loadTokens(): unknown {
-  return JSON.parse(fs.readFileSync(path.join(REGISTRY_ROOT, 'tokens.json'), 'utf-8'))
+  return readJson('tokens.json')
 }
 
 export function loadProfile(): unknown {
-  return JSON.parse(fs.readFileSync(path.join(REGISTRY_ROOT, 'profile.json'), 'utf-8'))
+  return readJson('profile.json')
 }
 
 export function loadComponents(): unknown {
-  return JSON.parse(fs.readFileSync(path.join(REGISTRY_ROOT, 'components.json'), 'utf-8'))
+  return readJson('components.json')
 }
 
 export function loadPatterns(): Pattern[] {
@@ -36,29 +27,12 @@ export function loadPatterns(): Pattern[] {
     .map((file) => JSON.parse(fs.readFileSync(path.join(dir, file), 'utf-8')) as Pattern)
 }
 
-export function getPattern(id: string): Pattern | undefined {
-  return loadPatterns().find((pattern) => pattern.id === id)
-}
-
-export function searchPatterns(query: {
-  tags?: string[]
-  pageType?: string
-  componentsUsed?: string[]
-}): { pattern: Pattern; score: number }[] {
-  return loadPatterns()
-    .map((pattern) => {
-      let score = 0
-      if (query.pageType && pattern.pageType === query.pageType) score += 3
-      if (query.tags) {
-        score += query.tags.filter((tag) => pattern.tags.includes(tag)).length
-      }
-      if (query.componentsUsed) {
-        score += query.componentsUsed.filter((component) =>
-          pattern.componentsUsed.includes(component),
-        ).length
-      }
-      return { pattern, score }
-    })
-    .filter((result) => result.score > 0)
-    .sort((a, b) => b.score - a.score)
+/** Everything the shared MCP tools answer from, read fresh from registry/ on each call (so a merged registry change is live at once). */
+export function loadDesignData(): DesignData {
+  return {
+    profile: loadProfile() as DesignData['profile'],
+    components: loadComponents() as DesignData['components'],
+    tokens: loadTokens() as DesignData['tokens'],
+    patterns: loadPatterns(),
+  }
 }

@@ -19,6 +19,9 @@ This repo is the kit: brand-neutral code that governs a Carbon-based design syst
 - The `design-rules` command (`packages/cli`) only reads a pack and calls the package; it holds no rules of its own. Its `--json` output is
   what may later leave a team's machine: `check` gives rule ids, file paths, line numbers and counts, never messages (they quote the code);
   `tokens` and `contrast` name tokens and colour values only.
+- The MCP tools that read or validate are defined once, in `packages/mcp/src/tools.ts`: the hosted route and the local stdio server
+  (`design-rules-mcp`) both register them, so change a tool there, never in `app/api/mcp/route.ts`. Tools that write anything (today
+  `register_pattern`) are hosted only and stay out of the shared list.
 - A new or changed rule needs a test (`test/validate.test.ts` for source rules, `packages/rules/test/` for the others), and every pattern snippet in `registry/patterns/` must still pass.
 - Changing `registry/tokens.json`? The app's `theme.scss` must agree: CI checks it against the app named by the repository variable
   `APP_REPO` (`node scripts/check-tokens.mjs <theme.scss> [tokens.json]` locally). Where the app deliberately differs from the

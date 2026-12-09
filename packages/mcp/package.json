@@ -1,0 +1,21 @@
+{
+  "name": "@higherwave/design-rules-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The design-system MCP tools, defined once: the hosted server registers them over HTTP, design-rules-mcp serves them on a developer's machine over stdio from a pinned rule pack.",
+  "type": "module",
+  "bin": {
+    "design-rules-mcp": "./src/stdio.ts"
+  },
+  "exports": {
+    ".": "./src/tools.ts"
+  },
+  "files": [
+    "src"
+  ],
+  "dependencies": {
+    "@higherwave/design-rules": "0.1.0",
+    "@modelcontextprotocol/server": "^2.4.0",
+    "zod": "^4.6.5"
+  }
+}

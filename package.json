@@ -18,7 +18,8 @@
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "zod": "^4.6.5",
-    "@higherwave/design-rules": "0.1.0"
+    "@higherwave/design-rules": "0.1.0",
+    "@higherwave/design-rules-mcp": "0.1.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.0",
