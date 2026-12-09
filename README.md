@@ -18,10 +18,8 @@ lives in `registry/` (data), so a company forks this repo and replaces that data
 | `packages/mcp/` | `@higherwave/design-rules-mcp`: the read and validate MCP tools defined once (`registerDesignTools`, `SHARED_TOOLS`), used by the hosted route here, and the `design-rules-mcp` command, which serves them over stdio from a pinned pack on a developer's machine (no network, no token). Add it to an app's `.mcp.json` as `{ "command": "npx", "args": ["design-rules-mcp"] }`; the app's `restricted` components apply on top of the pack. `register_pattern` stays hosted only |
 | `scripts/build-release.ts` | `npm run release:build`: compiles each package to plain JavaScript, type declarations and a `package.json` in `packages/<name>/release/`, which apps pin (`npm run rules:sync` in the app). Committed; `npm test` fails when a release folder is behind its `src/` |
 | `scripts/build-pack.ts` | `npm run pack:build [-- --version 1.4.0 --out dir]`: builds a pack from `registry/` (default `dist/pack`, not committed) |
-| `lib/validateRules.ts` | A copy of `packages/rules/src/source.ts` kept at the path apps pin today (see below); a test keeps it identical |
 | `app/api/mcp/route.ts` | The MCP endpoint (bearer-token protected) with its tools |
 | `lib/githubWrite.ts`, `lib/repoSettings.ts` | `register_pattern`: opens a pull request that adds a pattern file |
-| `scripts/check-tokens.mjs` | Checks `tokens.json` against an app's `theme.scss`: `node scripts/check-tokens.mjs <theme.scss> [tokens.json]` |
 
 ## Settings (Vercel environment variables)
 
@@ -33,14 +31,15 @@ lives in `registry/` (data), so a company forks this repo and replaces that data
 
 ## Using the validator from an app
 
-An app does not need a checkout of this repo. It keeps a pinned copy of `lib/validateRules.ts` and `registry/components.json`
-under `vendor/design-rules/` (with `registry/tokens.json` and `scripts/check-tokens.mjs`, so the token drift check runs there too) and refreshes it with its `rules:sync` script (see the app's README). To publish a new rule, merge
-it here, then run `rules:sync` in each app and commit the result.
+An app does not need a checkout of this repo. Its `rules:sync` script pins, from one commit here, the built `release/` folders of
+`packages/rules` and `packages/cli` (installed as `file:` dependencies) and a rule pack built from `registry/`, all under
+`vendor/design-rules/` (see the app's README). Its checks are then the `design-rules` command. To publish a new rule, merge it here (with
+`npm run release:build` if a package changed), then run `rules:sync` in each app and commit the result.
 
 ## Commands
 
     npm run dev            # MCP server on :3000
     npm test               # registry and validator tests
     # The design system itself is data: registry/profile.json (docs/PROFILE.md)
-    npm run check:tokens   # compare tokens.json with an app's theme.scss (also fails on a token defined twice)
-    npm run check:contrast # the colour pairs in tokens.json (airtable.contrast) meet WCAG contrast
+    npm run check:tokens -- <theme.scss>    # the registry, built as a pack, against an app's stylesheet (also fails on a token defined twice)
+    npm run check:contrast -- <theme.scss>  # the registry's colour pairs (airtable.contrast) meet WCAG contrast in that stylesheet

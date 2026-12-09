@@ -30,9 +30,11 @@ jobs:
         with:
           repository: ${{ vars.APP_REPO || 'higherwave/apptest1' }}
           path: app
+      # The registry as a rule pack, checked by the design-rules command, exactly as an app's checks will see it.
+      - run: npm run pack:build
       - name: Token registry matches the app's theme.scss
-        run: node scripts/check-tokens.mjs app/src/theme.scss registry/tokens.json
+        run: npx design-rules tokens app/src/theme.scss --pack dist/pack
       - name: Colour pairs are readable (contrast)
-        run: node scripts/check-contrast.mjs app/src/theme.scss registry/tokens.json
-      - name: The rules package and the files apps pin agree on the app's stylesheet
-        run: APP_THEME=app/src/theme.scss node --experimental-strip-types --no-warnings --test packages/rules/test/parity.test.ts
+        run: npx design-rules contrast app/src/theme.scss --pack dist/pack
+      - name: The registry and the app's stylesheet agree (package tests, with the app checked out)
+        run: APP_THEME=app/src/theme.scss node --experimental-strip-types --no-warnings --test packages/rules/test/checks.test.ts

@@ -2,11 +2,12 @@
 // this product's profile, then a made-up second design system through the same code, including the token and contrast scripts.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { optionsFromProfile, validatePage, type Profile } from '@higherwave/design-rules'
+import { writePack } from '@higherwave/design-rules/pack'
+import { run } from '@higherwave/design-rules-cli'
 
 const read = (name: string) => JSON.parse(readFileSync(new URL(`../registry/${name}`, import.meta.url), 'utf8'))
 const profile = read('profile.json') as Profile & { profile: number }
@@ -87,19 +88,22 @@ test('a second design system runs through the same engine: its package, prefix, 
   assert.match(validatePage(`const c = '#fff'`, o).violations[0].message, /--acme-\*/)
 })
 
-test('the token and contrast scripts follow the profile’s prefix and section', () => {
+test('the design-rules command checks tokens and contrast in the profile’s own prefix and section', () => {
   const dir = mkdtempSync(join(tmpdir(), 'acme-'))
-  writeFileSync(join(dir, 'profile.json'), JSON.stringify(ACME_PROFILE))
-  writeFileSync(join(dir, 'tokens.json'), JSON.stringify(ACME_TOKENS))
+  writePack(join(dir, 'pack'), { 'profile.json': JSON.stringify(ACME_PROFILE), 'components.json': JSON.stringify({ allowed: [] }), 'tokens.json': JSON.stringify(ACME_TOKENS) }, { name: 'Acme', version: '1.0.0' })
   const theme = join(dir, 'theme.scss')
-  const run = (script: string) => execFileSync('node', [new URL(`../scripts/${script}`, import.meta.url).pathname, theme, join(dir, 'tokens.json')], { encoding: 'utf8', stdio: 'pipe' })
+  const cmd = (name: string) => run([name, theme, '--pack', join(dir, 'pack')], dir)
   writeFileSync(theme, ':root { --acme-ink: #101010; --acme-paper: #ffffff; --acme-layer-top: 100; --acme-extra: #ff0000; }')
-  assert.throws(() => run('check-tokens.mjs'), (e: any) => /--acme-extra is defined in theme.scss but is not in the registry/.test(e.stderr), 'an unregistered colour of this system fails')
+  const extra = cmd('tokens')
+  assert.equal(extra.code, 1)
+  assert.match(extra.out, /--acme-extra is defined in theme.scss but is not in the registry: add it to acme.color/, 'an unregistered colour of this system fails')
   writeFileSync(theme, ':root { --acme-ink: #101010; --acme-paper: #ffffff; --acme-layer-top: 100; }')
-  assert.match(run('check-tokens.mjs'), /Token registry matches/)
-  assert.match(run('check-contrast.mjs'), /1 of 1 pairs pass/)
+  assert.equal(cmd('tokens').code, 0)
+  assert.match(cmd('contrast').out, /1 of 1 pairs pass/)
   writeFileSync(theme, ':root { --acme-ink: #cccccc; --acme-paper: #ffffff; --acme-layer-top: 100; }')
-  assert.throws(() => run('check-contrast.mjs'), (e: any) => /--acme-ink on --acme-paper/.test(e.stderr))
+  const contrast = cmd('contrast')
+  assert.equal(contrast.code, 1)
+  assert.match(contrast.out, /--acme-ink on --acme-paper/)
 })
 
 // Decided 2026-11-18 (David): Signal Flow allows Tabs, Table and Switch (the library's own; never a raw <table>). Changing this is a decision, not a cleanup.

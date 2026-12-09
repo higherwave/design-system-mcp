@@ -10,10 +10,6 @@ This repo is the kit: brand-neutral code that governs a Carbon-based design syst
 - The rules live in one package, `packages/rules` (`@higherwave/design-rules`): source rules (`src/source.ts`), the token and contrast
   checks, and the rendered-page rules. The hosted MCP app and every future checker (command-line tool, local MCP server, CI runner) use it,
   so they cannot disagree. Keep every rule deterministic (same input, same result) and the package free of dependencies.
-- Until apps install the package, they still pin loose files from the old paths (`npm run rules:sync` in the app):
-  `lib/validateRules.ts` must stay a byte-for-byte copy of `packages/rules/src/source.ts` (no imports), and `scripts/check-tokens.mjs` and
-  `scripts/check-contrast.mjs` must give the same answers as `checkTokens` and `checkContrast`. `packages/rules/test/parity.test.ts`
-  enforces both; edit the package, then copy `source.ts` over `lib/validateRules.ts`.
 - A rule pack (`packages/rules/src/pack.ts`) is data only: profile, components, tokens, patterns and a manifest. Never put code in one; the
   checker that applies it is the package. Changing the pack layout means a new `PACK_FORMAT`, so old checkers refuse it instead of misreading it.
 - The `design-rules` command (`packages/cli`) only reads a pack and calls the package; it holds no rules of its own. Its `--json` output is
@@ -26,7 +22,7 @@ This repo is the kit: brand-neutral code that governs a Carbon-based design syst
   JavaScript, since Node will not strip types under `node_modules`), and `test/release.test.ts` fails when they are behind.
 - A new or changed rule needs a test (`test/validate.test.ts` for source rules, `packages/rules/test/` for the others), and every pattern snippet in `registry/patterns/` must still pass.
 - Changing `registry/tokens.json`? The app's `theme.scss` must agree: CI checks it against the app named by the repository variable
-  `APP_REPO` (`node scripts/check-tokens.mjs <theme.scss> [tokens.json]` locally). Where the app deliberately differs from the
+  `APP_REPO` (`npm run check:tokens -- <theme.scss>` locally). Where the app deliberately differs from the
   prototype, keep the prototype's value as an `"exact": false` entry with a note.
 - Nothing company-specific goes into `lib/` or `app/`: the GitHub repo comes from settings (`lib/repoSettings.ts`), the brand from
   `registry/`.

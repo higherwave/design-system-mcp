@@ -47,7 +47,7 @@ engine, the MCP tools and the checks do not change.
 1. Copy the `registry/` folder and edit `profile.json`: your package, your token prefix and mixin name, your tokens section.
 2. List your components in `components.json` (names, import, notes) and the raw elements that must be components.
 3. Describe your tokens in `tokens.json` under your section: `type.roles`, `layer`, `color`, `contrast` pairs.
-4. Run `npm test` here, then `npm run check:tokens` and `npm run check:contrast` against your product's stylesheet.
+4. Run `npm test` here, then `npm run check:tokens -- <theme.scss>` and `npm run check:contrast -- <theme.scss>` against your product's stylesheet.
 5. In the product, `npm run rules:sync` copies the profile and rules in; `npm run validate:pages` enforces them.
 
 `test/profile.test.ts` runs a made-up second design system (`@acme/ui`, prefix `--acme-`, mixin `type`) through the same engine and
