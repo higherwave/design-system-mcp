@@ -66,6 +66,8 @@ function build(out: string) {
       let text = readFileSync(path, 'utf8')
       // Declarations keep the source's "./x.ts" paths; the release has x.js and x.d.ts.
       if (file.endsWith('.d.ts')) text = text.replace(/(from\s+['"]\.{1,2}\/[^'"]+)\.ts(['"])/g, '$1.js$2')
+      // ...and a command's shebang, which means nothing in a declaration file.
+      if (file.endsWith('.d.ts')) text = text.replace(/^#!.*\n/, '')
       // A built command needs plain node, not type stripping.
       if (file.endsWith('.js') && text.startsWith('#!')) {
         text = text.replace(/^#!.*\n/, '#!/usr/bin/env node\n')
