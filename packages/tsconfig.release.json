@@ -1,0 +1,16 @@
+{
+  "//": "Compiles every package's src/ to plain JavaScript and type declarations for its release/ folder (scripts/build-release.ts). Not a type check of the repo: that is the root tsconfig.",
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "rewriteRelativeImportExtensions": true,
+    "declaration": true,
+    "strict": true,
+    "skipLibCheck": true,
+    "types": ["node"],
+    "rootDir": ".",
+    "newLine": "lf"
+  },
+  "include": ["*/src/**/*.ts"]
+}

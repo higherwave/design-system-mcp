@@ -1,0 +1,127 @@
+export declare const RULE_PACK = "1.0";
+export type Severity = 'error' | 'warning';
+export type TextFact = {
+    sel: string;
+    fg: string;
+    bg: string | null;
+    size: number;
+    bold: boolean;
+    family: string;
+};
+export type ControlFact = {
+    sel: string;
+    tag: string;
+    kind: 'link' | 'button' | 'field';
+    named: boolean;
+    w: number;
+    h: number;
+    inline: boolean;
+};
+export type Snapshot = {
+    page: {
+        lang: boolean;
+        title: boolean;
+        main: boolean;
+        h1: number;
+    };
+    /** Text on the page with the colors it is drawn in. `bg` is null where the background is a picture or gradient, which cannot be measured. */
+    texts: TextFact[];
+    /** Every color the page paints with (text, background, border) and how many times. */
+    colors: {
+        value: string;
+        uses: number;
+    }[];
+    /** The first font family of each piece of text and how many times. */
+    fonts: {
+        family: string;
+        uses: number;
+    }[];
+    inlineStyles: number;
+    images: {
+        total: number;
+        missingAlt: string[];
+    };
+    controls: ControlFact[];
+    headings: number[];
+    /** Things made to act like controls without being one (a div with a click handler or a button role). */
+    fakeControls: string[];
+    /** True when the page had more than the snapshot keeps, so the counts are a floor. */
+    truncated: boolean;
+};
+export type RuleDef = {
+    id: string;
+    title: string;
+    severity: Severity;
+    reason: string;
+    fix: string;
+    appliesTo: string;
+};
+export declare const CORE_RULES: RuleDef[];
+/** `title` is set for an owner's rule (a core rule's title is looked up by its id); `excepted` marks a finding an exception covers: it is shown, with its reason, but costs nothing. */
+export type Finding = {
+    rule: string;
+    severity: Severity;
+    count: number;
+    examples: string[];
+    title?: string;
+    excepted?: {
+        reason: string;
+        until: string;
+    };
+};
+export type CheckResult = {
+    findings: Finding[];
+    errors: number;
+    warnings: number;
+    score: number;
+};
+/**
+ * Runs the core rules over a snapshot. `palette` is the colors of the workspace's design system (lowercase #rrggbb) and `fontFamily` its typeface; the score is 100 less
+ * what each failing rule costs: an error costs 15 and a warning 5, plus a point (two for an error) for each further instance, up to five. It is a way to compare and to watch a page
+ * improve, not a grade: the findings are the point.
+ */
+export declare function evaluate(snap: Snapshot, palette: string[], fontFamily: string, extra?: Extra): CheckResult;
+export type Param = {
+    key: string;
+    label: string;
+    type: 'number' | 'list';
+    min?: number;
+    max?: number;
+    default: number | string[];
+    help: string;
+};
+export type Template = {
+    id: string;
+    title: string;
+    description: string;
+    params: Param[];
+};
+export declare const TEMPLATES: Template[];
+export type CustomRule = {
+    id: string;
+    name: string;
+    template: string;
+    params: Record<string, number | string[]>;
+    severity: Severity;
+    product: string | null;
+    enabled?: boolean;
+};
+export type Extra = {
+    custom?: CustomRule[];
+    product?: string | null;
+    exceptions?: Record<string, {
+        reason: string;
+        until: string;
+    }>;
+};
+/** Whether the parameters suit the template, with them tidied; otherwise what to tell the person. */
+export declare function checkRuleParams(template: string, raw: unknown): {
+    ok: true;
+    params: Record<string, number | string[]>;
+} | {
+    ok: false;
+    reason: string;
+    field: string;
+};
+/** One owner's rule over one snapshot: a finding, or null when the page passes. */
+export declare function runCustom(rule: CustomRule, snap: Snapshot): Finding | null;

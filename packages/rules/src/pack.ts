@@ -99,6 +99,19 @@ export function optionsFromPack(pack: Pack, local: Parameters<typeof optionsFrom
   return optionsFromProfile(pack.profile, pack.components, pack.tokens, local)
 }
 
+/** A registry folder's pack files: the required files and patterns/*.json, as pack paths -> text. What a pack is built from. */
+export function registryFiles(registryDir: string): Record<string, string> {
+  const files: Record<string, string> = {}
+  for (const name of REQUIRED_FILES) {
+    const path = join(registryDir, name)
+    if (!existsSync(path)) throw new PackError(registryDir, [`the registry has no ${name}`])
+    files[name] = readFileSync(path, 'utf8')
+  }
+  const patterns = join(registryDir, 'patterns')
+  if (existsSync(patterns)) for (const f of readdirSync(patterns).filter((f) => f.endsWith('.json')).sort()) files[`patterns/${f}`] = readFileSync(join(patterns, f), 'utf8')
+  return files
+}
+
 /** Writes a pack folder: the files and their manifest. */
 export function writePack(dir: string, files: Record<string, string>, meta: Parameters<typeof makeManifest>[1]): PackManifest {
   const manifest = makeManifest(files, meta)

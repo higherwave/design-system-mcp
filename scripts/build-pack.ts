@@ -3,9 +3,9 @@
 //   npm run pack:build -- --version 1.4.0 --out /some/dir
 // The folder it writes is what checkers are pointed at and what apps pin. It is rebuilt from scratch each time.
 import { execFileSync } from 'node:child_process'
-import { readdirSync, readFileSync, rmSync } from 'node:fs'
+import { readFileSync, rmSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { REQUIRED_FILES, writePack } from '@higherwave/design-rules/pack'
+import { registryFiles, writePack } from '@higherwave/design-rules/pack'
 
 const root = resolve(import.meta.dirname, '..')
 const args = process.argv.slice(2)
@@ -16,10 +16,7 @@ try { commit = execFileSync('git', ['-C', root, 'rev-parse', 'HEAD'], { encoding
 const out = resolve(flag('--out') ?? join(root, 'dist', 'pack'))
 const version = flag('--version') ?? `dev-${commit ? commit.slice(0, 7) : 'local'}`
 
-const registry = join(root, 'registry')
-const files: Record<string, string> = {}
-for (const name of REQUIRED_FILES) files[name] = readFileSync(join(registry, name), 'utf8')
-for (const f of readdirSync(join(registry, 'patterns')).filter((f) => f.endsWith('.json')).sort()) files[`patterns/${f}`] = readFileSync(join(registry, 'patterns', f), 'utf8')
+const files = registryFiles(join(root, 'registry'))
 
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
 const repo = String(pkg.repository?.url ?? '').match(/github\.com\/([^/]+\/[^/.]+)/)?.[1] ?? null

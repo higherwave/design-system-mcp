@@ -1,0 +1,18 @@
+{
+  "name": "@higherwave/design-rules-cli",
+  "version": "0.1.0",
+  "description": "The design rules on the command line: check page source, tokens and contrast against a pinned rule pack, in a terminal or CI.",
+  "type": "module",
+  "bin": {
+    "design-rules": "./bin.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./cli.d.ts",
+      "default": "./cli.js"
+    }
+  },
+  "peerDependencies": {
+    "@higherwave/design-rules": "0.1.0"
+  }
+}
