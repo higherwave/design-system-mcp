@@ -1,7 +1,7 @@
 // Run with: npm test   (Node's built-in test runner; no extra dependencies)
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { validatePage, stripComments } from '../lib/validateRules.ts'
+import { validatePage, stripComments } from '@higherwave/design-rules'
 
 const rules = (code: string) => validatePage(code).violations.map((v) => v.rule)
 

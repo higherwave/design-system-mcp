@@ -1,0 +1,13 @@
+{
+  "name": "@higherwave/design-rules",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The design rules every checker shares: page source, tokens, contrast and rendered pages. No dependencies.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "src"
+  ]
+}

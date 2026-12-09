@@ -26,7 +26,8 @@
       "@/*": [
         "./*"
       ]
-    }
+    },
+    "allowImportingTsExtensions": true
   },
   "include": [
     "next-env.d.ts",
@@ -38,6 +39,7 @@
   "exclude": [
     "node_modules",
     "test",
-    "scripts"
+    "scripts",
+    "packages/*/test"
   ]
 }

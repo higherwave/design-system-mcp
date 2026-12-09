@@ -20,7 +20,7 @@ test('components used by patterns are all in the allowed list', () => {
 })
 
 test('a pattern that ships a snippet passes the validator', async () => {
-  const { validatePage } = await import('../lib/validateRules.ts')
+  const { validatePage } = await import('@higherwave/design-rules')
   for (const { file, p } of patterns) {
     if (!p.snippet) continue
     const r = validatePage(p.snippet, { allowedComponents: loadComponentNames() })

@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "node --experimental-strip-types --no-warnings --test test/*.test.ts",
+    "test": "node --experimental-strip-types --no-warnings --test test/*.test.ts packages/*/test/*.test.ts",
     "check:tokens": "node scripts/check-tokens.mjs",
     "check:contrast": "node scripts/check-contrast.mjs"
   },
@@ -16,7 +16,8 @@
     "next": "^16.4.6",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
-    "zod": "^4.6.5"
+    "zod": "^4.6.5",
+    "@higherwave/design-rules": "0.1.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.0",
@@ -27,5 +28,8 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/higherwave/design-system-mcp.git"
-  }
+  },
+  "workspaces": [
+    "packages/*"
+  ]
 }

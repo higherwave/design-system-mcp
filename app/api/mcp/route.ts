@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { createMcpHandler, withMcpAuth } from 'mcp-handler'
 import type { AuthInfo } from '@modelcontextprotocol/server'
 import { loadTokens, loadComponents, loadProfile, searchPatterns, getPattern, type Pattern } from '../../../lib/registry'
-import { optionsFromProfile, validatePage, type Profile } from '../../../lib/validateRules'
+import { optionsFromProfile, validatePage, type Profile } from '@higherwave/design-rules'
 import { openRegisterPatternPR } from '../../../lib/githubWrite'
 
 export const runtime = 'nodejs'

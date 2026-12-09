@@ -11,7 +11,8 @@ lives in `registry/` (data), so a company forks this repo and replaces that data
 | `registry/components.json` | The allowlist of Carbon components, and the raw HTML elements the validator forbids |
 | `registry/tokens.json` | The design tokens (colors, type, spacing) as data the server can answer questions about |
 | `registry/patterns/*.json` | Registered page patterns, each with a snippet that must pass the validator |
-| `lib/validateRules.ts` | The validator (`validatePage`). Self-contained: no imports, so apps can copy it (see below) |
+| `packages/rules/` | `@higherwave/design-rules`, the rules every checker shares: source rules (`validatePage`, `optionsFromProfile`), the token check (`checkTokens`), contrast (`checkContrast`, `contrastRatio`) and rendered-page rules (`evaluate`, `CORE_RULES`, `TEMPLATES`). No dependencies |
+| `lib/validateRules.ts` | A copy of `packages/rules/src/source.ts` kept at the path apps pin today (see below); a test keeps it identical |
 | `app/api/mcp/route.ts` | The MCP endpoint (bearer-token protected) with its tools |
 | `lib/githubWrite.ts`, `lib/repoSettings.ts` | `register_pattern`: opens a pull request that adds a pattern file |
 | `scripts/check-tokens.mjs` | Checks `tokens.json` against an app's `theme.scss`: `node scripts/check-tokens.mjs <theme.scss> [tokens.json]` |

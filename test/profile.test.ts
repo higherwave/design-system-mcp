@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { optionsFromProfile, validatePage, type Profile } from '../lib/validateRules.ts'
+import { optionsFromProfile, validatePage, type Profile } from '@higherwave/design-rules'
 
 const read = (name: string) => JSON.parse(readFileSync(new URL(`../registry/${name}`, import.meta.url), 'utf8'))
 const profile = read('profile.json') as Profile & { profile: number }
