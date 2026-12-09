@@ -12,3 +12,6 @@ out
 # Misc
 .DS_Store
 *.log
+
+# Built rule packs (npm run pack:build)
+dist

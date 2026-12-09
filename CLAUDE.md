@@ -14,6 +14,8 @@ This repo is the kit: brand-neutral code that governs a Carbon-based design syst
   `lib/validateRules.ts` must stay a byte-for-byte copy of `packages/rules/src/source.ts` (no imports), and `scripts/check-tokens.mjs` and
   `scripts/check-contrast.mjs` must give the same answers as `checkTokens` and `checkContrast`. `packages/rules/test/parity.test.ts`
   enforces both; edit the package, then copy `source.ts` over `lib/validateRules.ts`.
+- A rule pack (`packages/rules/src/pack.ts`) is data only: profile, components, tokens, patterns and a manifest. Never put code in one; the
+  checker that applies it is the package. Changing the pack layout means a new `PACK_FORMAT`, so old checkers refuse it instead of misreading it.
 - A new or changed rule needs a test (`test/validate.test.ts` for source rules, `packages/rules/test/` for the others), and every pattern snippet in `registry/patterns/` must still pass.
 - Changing `registry/tokens.json`? The app's `theme.scss` must agree: CI checks it against the app named by the repository variable
   `APP_REPO` (`node scripts/check-tokens.mjs <theme.scss> [tokens.json]` locally). Where the app deliberately differs from the

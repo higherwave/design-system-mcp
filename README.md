@@ -12,6 +12,8 @@ lives in `registry/` (data), so a company forks this repo and replaces that data
 | `registry/tokens.json` | The design tokens (colors, type, spacing) as data the server can answer questions about |
 | `registry/patterns/*.json` | Registered page patterns, each with a snippet that must pass the validator |
 | `packages/rules/` | `@higherwave/design-rules`, the rules every checker shares: source rules (`validatePage`, `optionsFromProfile`), the token check (`checkTokens`), contrast (`checkContrast`, `contrastRatio`) and rendered-page rules (`evaluate`, `CORE_RULES`, `TEMPLATES`). No dependencies |
+| `packages/rules/src/pack.ts` | `@higherwave/design-rules/pack`: the rule pack format (a folder of profile, components, tokens and patterns with a `pack.json` manifest: format, name, version, an id computed from the files, and a sha256 per file). `readPack` refuses a pack that is not exactly what was released |
+| `scripts/build-pack.ts` | `npm run pack:build [-- --version 1.4.0 --out dir]`: builds a pack from `registry/` (default `dist/pack`, not committed) |
 | `lib/validateRules.ts` | A copy of `packages/rules/src/source.ts` kept at the path apps pin today (see below); a test keeps it identical |
 | `app/api/mcp/route.ts` | The MCP endpoint (bearer-token protected) with its tools |
 | `lib/githubWrite.ts`, `lib/repoSettings.ts` | `register_pattern`: opens a pull request that adds a pattern file |
