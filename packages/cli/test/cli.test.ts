@@ -162,3 +162,35 @@ test('the design-rules command prints and exits with the same codes, on the real
   assert.equal(usage.status, 2)
   assert.match(usage.stderr, /unknown command/)
 })
+
+test('import writes a results file from token files, a package and a folder, with no pack, and exits 1 while it has problems', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'design-rules-import-'))
+  writeFileSync(join(dir, 'tokens.css'), readFileSync(repo('starters/shadcn/src/styles/tokens.css'), 'utf8'))
+  let r = run(['import', '--tokens', 'tokens.css', '--folder', repo('starters/shadcn/src/components/ui'), '--import-base', '@/components/ui'], dir)
+  assert.equal(r.code, 0, r.out)
+  assert.match(r.out, /Recognised as the shadcn\/ui starter/)
+  const file = JSON.parse(readFileSync(join(dir, 'harmonic-import.json'), 'utf8'))
+  assert.equal(file.harmonicImport, 1)
+  assert.equal(file.system, 'shadcn')
+  assert.deepEqual(file.tokens.files, ['tokens.css'])
+
+  r = run(['import', '--package', repo('packages/rules/test/fixtures/ui-package'), '--out', 'pkg.json', '--json'], dir)
+  const summary = JSON.parse(r.out)
+  assert.equal(summary.file, 'pkg.json')
+  assert.equal(summary.tokens, null)
+  assert.ok(summary.components[0].count > 0)
+
+  writeFileSync(join(dir, 'tailwind.config.js'), 'module.exports = { theme: {} }\n')
+  r = run(['import', '--tokens', 'tailwind.config.js', '--map', 'primary=--brand'], dir)
+  assert.equal(r.code, 1, 'a Tailwind v3 config and a missing mapped token are problems to fix')
+  assert.match(r.out, /Fix before uploading/)
+})
+
+test('import refuses what it cannot read as usage errors (exit 2)', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'design-rules-import-'))
+  assert.equal(run(['import'], dir).code, 2)
+  assert.equal(run(['import', '--folder', '.'], dir).code, 2, '--folder needs --import-base')
+  assert.equal(run(['import', '--tokens', 'missing.css'], dir).code, 2)
+  assert.equal(run(['import', '--package', 'not-installed'], dir).code, 2)
+  assert.equal(run(['import', '--tokens', 'x.css', '--set', 'radius'], dir).code, 2)
+})

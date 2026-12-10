@@ -5,6 +5,11 @@
 //   design-rules tokens [theme.scss]   the pack's token registry against the stylesheet that defines the tokens
 //   design-rules contrast [theme.scss] the pack's colour pairs against that stylesheet
 //   design-rules pack                  verify the pack and say what it is
+//   design-rules import                read a design system on this machine into a Harmonic import file (no pack needed): token files
+//                                      (--tokens, repeatable), an installed package (--package) and/or a folder of components (--folder with
+//                                      --import-base); --map core=--source-token and --set core=value fix what the names cannot say. The
+//                                      file (--out, default harmonic-import.json) holds results only: token values, component names and
+//                                      import paths, problems. Exit 1 when it still has problems, so a person fixes them before uploading.
 //
 // Options: --pack <dir> (the pack folder), --config <file> (default design-rules.config.json), --json (results only: rule, file, line
 // numbers and counts; never a line of the code, so the output can leave the machine). Exit code 0 = pass, 1 = a rule failed,
@@ -12,37 +17,111 @@
 //
 // Settings come from the app's design-rules.config.json (pack, include, exclude, extensions, theme, restricted): see
 // @higherwave/design-rules/config.
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { extname, join, relative, resolve, sep } from 'node:path';
-import { checkContrast, checkTokens, validatePage } from '@higherwave/design-rules';
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { basename, extname, join, relative, resolve, sep } from 'node:path';
+import { buildImportFile, checkContrast, checkTokens, importProblems, importTokens, validatePage } from '@higherwave/design-rules';
+import { readFolderInventory, readPackageInventory } from '@higherwave/design-rules/inventory';
 import { optionsFromPack, PackError, readPack, readPackFiles, slotReport } from '@higherwave/design-rules/pack';
 import { ConfigError, loadAppConfig } from '@higherwave/design-rules/config';
 export const DEFAULT_EXTENSIONS = ['.tsx', '.jsx', '.scss', '.css', '.html'];
 class UsageError extends Error {
 }
-const USAGE = `Usage: design-rules <check|tokens|contrast|pack> [args] [--pack <dir>] [--config <file>] [--json]
+const USAGE = `Usage: design-rules <check|tokens|contrast|pack|import> [args] [--pack <dir>] [--config <file>] [--json]
   check [paths...]       page source under the paths (default: config "include", else src)
   tokens [theme.scss]    the token registry against the stylesheet (default: config "theme")
   contrast [theme.scss]  the colour pairs against the stylesheet (default: config "theme")
-  pack                   verify the pack and print what it is`;
+  pack                   verify the pack and print what it is
+  import                 read a design system into a Harmonic import file (results only, no code):
+                           --tokens <file> (repeatable)  --package <name or dir>  --folder <dir> --import-base <path>
+                           --map <core>=<--token>  --set <core>=<value>  --out <file> (default harmonic-import.json)`;
+const REPEATABLE = ['--tokens', '--map', '--set'];
+const VALUED = ['--pack', '--config', '--package', '--folder', '--import-base', '--out'];
 function parseArgs(argv) {
     const flags = {};
+    const lists = {};
     const rest = [];
     for (let i = 0; i < argv.length; i++) {
         const a = argv[i];
         if (a === '--json' || a === '--help' || a === '-h')
             flags[a.replace(/^-+/, '')] = true;
-        else if (a === '--pack' || a === '--config') {
+        else if (VALUED.includes(a) || REPEATABLE.includes(a)) {
             if (!argv[i + 1] || argv[i + 1].startsWith('--'))
                 throw new UsageError(`${a} needs a value`);
-            flags[a.slice(2)] = argv[++i];
+            if (REPEATABLE.includes(a))
+                (lists[a.slice(2)] ??= []).push(argv[++i]);
+            else
+                flags[a.slice(2)] = argv[++i];
         }
         else if (a.startsWith('--'))
             throw new UsageError(`unknown option ${a}`);
         else
             rest.push(a);
     }
-    return { flags, command: rest[0], args: rest.slice(1) };
+    return { flags, lists, command: rest[0], args: rest.slice(1) };
+}
+/** core=value pairs from --map or --set. */
+function pairs(list, flag) {
+    const out = {};
+    for (const p of list ?? []) {
+        const at = p.indexOf('=');
+        if (at < 1 || at === p.length - 1)
+            throw new UsageError(`--${flag} takes <core token>=<value>, not "${p}"`);
+        out[p.slice(0, at)] = p.slice(at + 1);
+    }
+    return out;
+}
+/** design-rules import: reads token files and components on this machine and writes the results file. Nothing is run; nothing leaves. */
+function importCommand(flags, lists, cwd, json) {
+    const tokenFiles = (lists.tokens ?? []).map((f) => resolve(cwd, f));
+    if (!tokenFiles.length && !flags.package && !flags.folder)
+        throw new UsageError('import needs something to read: --tokens <file>, --package <name or dir> or --folder <dir>');
+    if (flags.folder && !flags['import-base'])
+        throw new UsageError('--folder needs --import-base, the path pages import its components from (for example @/components/ui)');
+    for (const f of tokenFiles)
+        if (!existsSync(f) || statSync(f).isDirectory())
+            throw new UsageError(`${f} is not a file`);
+    const tokens = tokenFiles.length
+        ? { files: tokenFiles.map((f) => basename(f)), result: importTokens(tokenFiles.map((f) => ({ name: basename(f), text: readFileSync(f, 'utf8') })), { map: pairs(lists.map, 'map'), set: pairs(lists.set, 'set') }) }
+        : undefined;
+    const inventories = [];
+    if (typeof flags.package === 'string') {
+        const dir = existsSync(resolve(cwd, flags.package, 'package.json')) ? resolve(cwd, flags.package) : resolve(cwd, 'node_modules', flags.package);
+        if (!existsSync(join(dir, 'package.json')))
+            throw new UsageError(`cannot find the package ${flags.package}: install it, or give its folder`);
+        inventories.push(readPackageInventory(dir));
+    }
+    if (typeof flags.folder === 'string') {
+        const dir = resolve(cwd, flags.folder);
+        if (!existsSync(dir) || !statSync(dir).isDirectory())
+            throw new UsageError(`${dir} is not a folder`);
+        inventories.push(readFolderInventory(dir, flags['import-base']));
+    }
+    const file = buildImportFile({ tokens, inventories });
+    const problems = importProblems(file);
+    const out = resolve(cwd, typeof flags.out === 'string' ? flags.out : 'harmonic-import.json');
+    writeFileSync(out, `${JSON.stringify(file, null, 2)}\n`);
+    const code = problems.length ? 1 : 0;
+    const rel = toPosix(relative(cwd, out));
+    const where = rel && !rel.startsWith('..') ? rel : out;
+    const found = file.tokens ? Object.values(file.tokens.core) : [];
+    const summary = {
+        file: where,
+        tokens: file.tokens ? { read: file.tokens.read, found: found.filter((v) => v.how !== 'default').length, defaults: found.filter((v) => v.how === 'default').length } : null,
+        components: file.components.map((c) => ({ from: c.from, count: c.items.filter((i) => i.kind === 'component').length })),
+        system: file.system,
+        problems,
+    };
+    if (json)
+        return { code, out: JSON.stringify(summary, null, 2) };
+    const lines = [`Wrote ${where}`];
+    if (summary.tokens)
+        lines.push(`Tokens: ${summary.tokens.read} read; ${summary.tokens.found} core tokens found, ${summary.tokens.defaults} left at the core default`);
+    for (const c of summary.components)
+        lines.push(`Components: ${c.count} from ${c.from}`);
+    if (file.system)
+        lines.push(`Recognised as ${file.system === 'carbon' ? 'Carbon' : 'the shadcn/ui starter'}: Harmonic offers its slot mappings`);
+    lines.push(problems.length ? `Fix before uploading:\n${problems.map((p) => `  ${p}`).join('\n')}` : 'No problems: upload it in Harmonic, Import.');
+    return { code, out: lines.join('\n') };
 }
 /** The violation's count: rules that say "Found N" mean N matches; otherwise one per line it names, at least one. */
 export function countOf(v) {
@@ -61,10 +140,16 @@ function walk(path) {
 export function run(argv, cwd = process.cwd()) {
     let json = false;
     try {
-        const { flags, command, args } = parseArgs(argv);
+        const { flags, lists, command, args } = parseArgs(argv);
         json = flags.json === true;
         if (flags.help || !command)
             return { code: flags.help ? 0 : 2, out: USAGE };
+        // Import reads a team's own system, so it needs no pack.
+        if (command === 'import') {
+            if (args.length)
+                throw new UsageError(`import takes options only, not "${args[0]}"`);
+            return importCommand(flags, lists, cwd, json);
+        }
         const { config, root, packDir } = loadAppConfig(cwd, { config: flags.config, pack: flags.pack });
         if (!packDir)
             throw new UsageError('no rule pack: pass --pack <dir> or set "pack" in design-rules.config.json');
