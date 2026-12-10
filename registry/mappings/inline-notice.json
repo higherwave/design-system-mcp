@@ -1,0 +1,19 @@
+{
+  "slot": "inline-notice",
+  "components": [
+    {
+      "name": "InlineNotification",
+      "import": "@carbon/react"
+    }
+  ],
+  "props": {
+    "kind": "kind (info, warning, error)",
+    "message": "title",
+    "fix": "subtitle"
+  },
+  "states": {
+    "default": "InlineNotification lowContrast hideCloseButton beside the item; give it an id and put it in the item's aria-describedby"
+  },
+  "gaps": [],
+  "confirmedBy": null
+}

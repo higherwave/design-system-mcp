@@ -1,0 +1,21 @@
+{
+  "slot": "page-banner",
+  "components": [
+    {
+      "name": "ActionableNotification",
+      "import": "@carbon/react"
+    }
+  ],
+  "props": {
+    "kind": "kind (info, success, warning, error: the same words)",
+    "title": "title",
+    "message": "subtitle",
+    "action": "actionButtonLabel, with onActionButtonClick",
+    "dismissible": "hideCloseButton = not dismissible"
+  },
+  "states": {
+    "default": "ActionableNotification inline lowContrast at the top of the page content"
+  },
+  "gaps": [],
+  "confirmedBy": null
+}

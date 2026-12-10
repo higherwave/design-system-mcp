@@ -1,0 +1,52 @@
+{
+  "slot": "confirm-dialog",
+  "components": [
+    {
+      "name": "AlertDialog",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "AlertDialogContent",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "AlertDialogHeader",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "AlertDialogTitle",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "AlertDialogDescription",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "AlertDialogFooter",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "AlertDialogCancel",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "AlertDialogAction",
+      "import": "@/components/ui"
+    }
+  ],
+  "props": {
+    "title": "AlertDialogTitle",
+    "message": "AlertDialogDescription",
+    "confirm": "AlertDialogAction, its text naming the action",
+    "cancel": "AlertDialogCancel",
+    "danger": "AlertDialogAction variant=\"destructive\"",
+    "open": "AlertDialog open, with onOpenChange"
+  },
+  "states": {
+    "open": "Radix alertdialog: labelled and described, focus starts on Cancel, Escape cancels",
+    "closed": "Radix returns focus to what opened it",
+    "saving": "AlertDialogAction disabled, reading \"Deleting\u2026\"; the dialog stays open until the work is done"
+  },
+  "gaps": [],
+  "confirmedBy": null
+}

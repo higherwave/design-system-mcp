@@ -1,0 +1,29 @@
+{
+  "slot": "choice-cards",
+  "components": [
+    {
+      "name": "RadioGroup",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "RadioGroupItem",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Label",
+      "import": "@/components/ui"
+    }
+  ],
+  "props": {
+    "label": "RadioGroup aria-labelledby a visible question",
+    "options": "One Label per option styled as a card (border, rounded-lg, p-4, has-[[data-state=checked]]:border-primary) holding a RadioGroupItem value = id, the title and description",
+    "selected": "RadioGroup value"
+  },
+  "states": {
+    "default": "The cards, none chosen",
+    "selected": "The chosen card's border in primary, its radio checked",
+    "disabled": "RadioGroup disabled"
+  },
+  "gaps": [],
+  "confirmedBy": null
+}

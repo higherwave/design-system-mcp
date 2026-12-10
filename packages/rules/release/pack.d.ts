@@ -1,5 +1,5 @@
 import { optionsFromProfile, type Profile, type ValidateOptions } from './source.js';
-import type { PagePattern, SlotMapping } from './slots.js';
+import { type PagePattern, type SlotMapping } from './slots.js';
 export declare const PACK_FORMAT = 1;
 export declare const MANIFEST = "pack.json";
 export declare const REQUIRED_FILES: readonly ['profile.json', 'components.json', 'tokens.json'];
@@ -50,6 +50,14 @@ export declare class PackError extends Error {
 export declare function readPack(dir: string): Pack;
 /** The source-rule options a pack describes, with an app's own extra restrictions on top (it can restrict more, never allow more). */
 export declare function optionsFromPack(pack: Pack, local?: Parameters<typeof optionsFromProfile>[3]): ValidateOptions;
+/** What a pack's slot data says: its mappings checked against the starter slots and its own allowlist, its page patterns against the
+ *  slots, and which slots it has not mapped yet. Works on the files before they are a pack, so a build can refuse bad data. */
+export declare function slotReport(files: Record<string, string>): {
+    problems: string[];
+    mapped: string[];
+    unmapped: string[];
+    withGaps: string[];
+};
 /** The optional folders of JSON files a pack can carry. */
 export declare const PACK_FOLDERS: readonly ['patterns', 'page-patterns', 'mappings'];
 /** A registry folder's pack files: the required files and the optional folders' *.json, as pack paths -> text. What a pack is built from. */

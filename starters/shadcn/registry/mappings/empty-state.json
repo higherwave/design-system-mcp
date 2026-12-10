@@ -1,0 +1,21 @@
+{
+  "slot": "empty-state",
+  "components": [
+    {
+      "name": "Button",
+      "import": "@/components/ui"
+    }
+  ],
+  "props": {
+    "title": "A heading at the page's next level, className=\"text-lg font-semibold\"",
+    "message": "A p with className=\"text-muted-foreground\"",
+    "action": "Button (variant default)"
+  },
+  "states": {
+    "default": "Heading, message and button, centred in the space the content would fill"
+  },
+  "gaps": [
+    "shadcn/ui's Empty component is not in the starter, so the slot is composed."
+  ],
+  "confirmedBy": null
+}

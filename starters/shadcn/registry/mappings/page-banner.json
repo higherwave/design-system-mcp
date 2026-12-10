@@ -1,0 +1,35 @@
+{
+  "slot": "page-banner",
+  "components": [
+    {
+      "name": "Alert",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "AlertTitle",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "AlertDescription",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Button",
+      "import": "@/components/ui"
+    }
+  ],
+  "props": {
+    "kind": "error -> variant=\"destructive\"; info, success and warning -> variant default with a lucide icon named for the kind (aria-label) and role=\"status\" (Alert says role=\"alert\" unless told otherwise)",
+    "title": "AlertTitle",
+    "message": "AlertDescription",
+    "action": "Button size=\"sm\" variant=\"outline\" inside the Alert",
+    "dismissible": "A Button variant=\"ghost\" size=\"icon\" with aria-label=\"Dismiss\""
+  },
+  "states": {
+    "default": "The Alert at the top of the page content"
+  },
+  "gaps": [
+    "kind: the starter's Alert has two looks (default and destructive), so info, success and warning look alike and differ by icon and words only."
+  ],
+  "confirmedBy": null
+}

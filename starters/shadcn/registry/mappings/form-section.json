@@ -1,0 +1,61 @@
+{
+  "slot": "form-section",
+  "components": [
+    {
+      "name": "Label",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Input",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Textarea",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Select",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "SelectTrigger",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "SelectValue",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "SelectContent",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "SelectItem",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Checkbox",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Button",
+      "import": "@/components/ui"
+    }
+  ],
+  "props": {
+    "title": "A fieldset legend",
+    "description": "A p with className=\"text-muted-foreground\" under it",
+    "submit": "Button type=\"submit\"",
+    "fields": "kind text -> Input, number -> Input type=\"number\", textarea -> Textarea, select -> Select with SelectTrigger (id), SelectValue, SelectContent and SelectItem, checkbox -> Checkbox, date -> Input type=\"date\"; label -> Label htmlFor, help and error -> a p with an id in the control's aria-describedby, error also aria-invalid (the controls style it), required -> \"(required)\" in the Label"
+  },
+  "states": {
+    "default": "Label and control pairs in a grid gap-4",
+    "error": "aria-invalid controls with their error text",
+    "saving": "Submit disabled, reading \"Saving\u2026\"",
+    "disabled": "Each control disabled"
+  },
+  "gaps": [
+    "date: a plain date input; shadcn/ui's Calendar and date picker are not in the starter."
+  ],
+  "confirmedBy": null
+}

@@ -1,0 +1,43 @@
+{
+  "slot": "status-card-grid",
+  "components": [
+    {
+      "name": "Card",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "CardHeader",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "CardTitle",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "CardDescription",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "CardContent",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Badge",
+      "import": "@/components/ui"
+    }
+  ],
+  "props": {
+    "cards": "A ul with className=\"grid gap-4 sm:grid-cols-2 lg:grid-cols-3\"; one Card per li, its title in CardTitle (as an h3) wrapping the link, meta in CardDescription, description in CardContent, status in a Badge",
+    "open": "The link in the CardTitle, stretched over the card (className=\"after:absolute after:inset-0\")"
+  },
+  "states": {
+    "default": "The grid of cards",
+    "empty": "The empty-state slot in place of the grid",
+    "loading": "The loading-skeleton slot with shape cards",
+    "many": "The grid wraps; no paging"
+  },
+  "gaps": [
+    "statusKind: Badge has default, secondary, destructive and outline looks, so error -> destructive, neutral -> outline and info, success and warning -> secondary alike; the status words carry the meaning."
+  ],
+  "confirmedBy": null
+}

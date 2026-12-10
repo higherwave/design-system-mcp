@@ -1,0 +1,33 @@
+{
+  "slot": "page-title-region",
+  "components": [
+    {
+      "name": "Tabs",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "TabList",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "Tab",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "Button",
+      "import": "@carbon/react"
+    }
+  ],
+  "props": {
+    "title": "An h1 styled with role('heading-1')",
+    "description": "A p styled with role('body-md') under the title",
+    "tabs": "One Tab per tab inside TabList; id -> the Tab key, label -> its text",
+    "selectedTab": "Tabs selectedIndex: the index of the tab with that id",
+    "primaryAction": "Button kind=\"primary\" at the end of the title row"
+  },
+  "states": {
+    "default": "The title row and, when there are tabs, the tab list under it"
+  },
+  "gaps": [],
+  "confirmedBy": null
+}

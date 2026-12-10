@@ -1,0 +1,33 @@
+{
+  "slot": "page-title-region",
+  "components": [
+    {
+      "name": "Tabs",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "TabsList",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "TabsTrigger",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Button",
+      "import": "@/components/ui"
+    }
+  ],
+  "props": {
+    "title": "An h1 with className=\"text-2xl font-semibold\"",
+    "description": "A p with className=\"text-muted-foreground\" under it",
+    "tabs": "One TabsTrigger per tab inside TabsList; id -> value, label -> its text",
+    "selectedTab": "Tabs value",
+    "primaryAction": "Button (variant default) at the end of the title row"
+  },
+  "states": {
+    "default": "The title row and, when there are tabs, the tab list under it"
+  },
+  "gaps": [],
+  "confirmedBy": null
+}

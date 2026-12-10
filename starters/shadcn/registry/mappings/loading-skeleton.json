@@ -1,0 +1,18 @@
+{
+  "slot": "loading-skeleton",
+  "components": [
+    {
+      "name": "Skeleton",
+      "import": "@/components/ui"
+    }
+  ],
+  "props": {
+    "shape": "table -> a header bar and row bars, cards -> card-sized blocks in the grid, panel -> a title bar and lines, form -> label and field bars; all inside a div role=\"status\" aria-busy=\"true\" with \"Loading <what>\" for screen readers and the Skeletons aria-hidden",
+    "rows": "How many row bars"
+  },
+  "states": {
+    "loading": "The Skeletons with className=\"motion-reduce:animate-none\" (Skeleton pulses by default)"
+  },
+  "gaps": [],
+  "confirmedBy": null
+}

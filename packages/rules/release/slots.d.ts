@@ -35,13 +35,16 @@ export type Slot = {
 /** How one design system fills one slot. Data only: the code that renders it lives with the system, never in a pack. */
 export type SlotMapping = {
     slot: string;
-    /** The system's components composed to fill the slot, by name and import path. */
+    /** The system's components composed to fill the slot, by name and import path: the library's package, or a path in the app from its root
+     *  (src/components/RightPanel) for the app's own components. */
     components: {
         name: string;
         import: string;
     }[];
-    /** Slot prop -> how it reaches the components (a component prop, or a short note). */
+    /** Slot prop -> how it reaches the components (a component prop, or a short note). Every required prop is here. */
     props: Record<string, string>;
+    /** Slot state -> how the system shows it. Every state the slot lists is here. */
+    states: Partial<Record<SlotState, string>>;
     /** What the system cannot show yet, in words; an empty list means a full fit. */
     gaps: string[];
     /** Who confirmed the mapping; null until someone has. */
@@ -73,5 +76,21 @@ export type PagePattern = {
 export declare function validateSlots(slots: Slot[]): string[];
 /** Everything wrong with a page pattern, given the slots it may use. Empty = it can render in any system that maps those slots. */
 export declare function validatePattern(pattern: PagePattern, slots: Slot[]): string[];
+/** Everything wrong with one mapping, given the slots and, when known, the library's package and allowlist (a component imported from the
+ *  library must be allowed, or code built from the mapping would fail the source rules). Empty = the mapping is complete; it can still
+ *  have gaps, which say where it falls short in words. */
+export declare function validateMapping(mapping: SlotMapping, slots: Slot[], library?: {
+    package: string;
+    allowed: string[];
+}): string[];
+/** A system's mappings together: each one's problems, a slot mapped twice, and which of the slots are not mapped yet. */
+export declare function checkMappings(mappings: SlotMapping[], slots: Slot[], library?: {
+    package: string;
+    allowed: string[];
+}): {
+    problems: string[];
+    mapped: string[];
+    unmapped: string[];
+};
 /** The slot ids a pattern uses, in first-use order (children included): what a system must map before the pattern renders there. */
 export declare function slotsUsed(pattern: PagePattern): string[];

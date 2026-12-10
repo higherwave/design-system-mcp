@@ -1,0 +1,30 @@
+{
+  "slot": "loading-skeleton",
+  "components": [
+    {
+      "name": "SkeletonRegion",
+      "import": "src/components/Skeletons"
+    },
+    {
+      "name": "SkeletonList",
+      "import": "src/components/Skeletons"
+    },
+    {
+      "name": "SkeletonCard",
+      "import": "src/components/Skeletons"
+    },
+    {
+      "name": "DataTableSkeleton",
+      "import": "@carbon/react"
+    }
+  ],
+  "props": {
+    "shape": "table -> DataTableSkeleton, cards -> SkeletonList cards, panel -> SkeletonCard, form -> SkeletonCard lines per field; all inside SkeletonRegion label=\"Loading <what>\"",
+    "rows": "DataTableSkeleton rowCount, or SkeletonList rows"
+  },
+  "states": {
+    "loading": "SkeletonRegion: role=\"status\", aria-busy, one announcement; Carbon's skeleton shimmer stops under prefers-reduced-motion"
+  },
+  "gaps": [],
+  "confirmedBy": null
+}

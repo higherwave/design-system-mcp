@@ -1,0 +1,37 @@
+{
+  "slot": "filter-rail",
+  "components": [
+    {
+      "name": "Checkbox",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Label",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Badge",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Button",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Separator",
+      "import": "@/components/ui"
+    }
+  ],
+  "props": {
+    "facets": "One fieldset per facet with a legend (label); one Checkbox and Label per option, the count in the Label (\"Open (12)\"); Separator between facets",
+    "applied": "Checked state of each Checkbox, and a Badge variant=\"secondary\" per applied value above the groups",
+    "clear": "Button variant=\"ghost\" size=\"sm\" \"Clear filters\""
+  },
+  "states": {
+    "default": "The groups, nothing checked",
+    "selected": "Checked boxes and their Badges; \"2 filters on\" in an aria-live=\"polite\" line",
+    "empty": "A facet with no options is left out; with none, the rail says \"No filters for this list\""
+  },
+  "gaps": [],
+  "confirmedBy": null
+}

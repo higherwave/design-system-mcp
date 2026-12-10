@@ -1,0 +1,25 @@
+{
+  "slot": "choice-cards",
+  "components": [
+    {
+      "name": "TileGroup",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "RadioTile",
+      "import": "@carbon/react"
+    }
+  ],
+  "props": {
+    "label": "TileGroup legend",
+    "options": "One RadioTile per option: id -> value and id, title and description inside",
+    "selected": "TileGroup valueSelected"
+  },
+  "states": {
+    "default": "The tiles, none chosen",
+    "selected": "The chosen RadioTile checked",
+    "disabled": "TileGroup disabled"
+  },
+  "gaps": [],
+  "confirmedBy": null
+}

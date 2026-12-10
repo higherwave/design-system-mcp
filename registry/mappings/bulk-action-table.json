@@ -1,0 +1,85 @@
+{
+  "slot": "bulk-action-table",
+  "components": [
+    {
+      "name": "DataTable",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "TableContainer",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "Table",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "TableHead",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "TableRow",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "TableHeader",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "TableBody",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "TableCell",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "TableSelectAll",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "TableSelectRow",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "TableToolbar",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "TableBatchActions",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "TableBatchAction",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "DataTableSkeleton",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "InlineNotification",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "TableToolbarContent",
+      "import": "@carbon/react"
+    }
+  ],
+  "props": {
+    "title": "TableContainer title",
+    "columns": "DataTable headers: key -> key, label -> header; sortable -> isSortable on DataTable with sortRow, read per column; align end -> a CSS Module class on TableHeader and TableCell (Carbon has no align prop)",
+    "rows": "DataTable rows (each needs an id)",
+    "bulkActions": "One TableBatchAction per action inside TableBatchActions; intent danger -> opens the confirm-dialog slot first"
+  },
+  "states": {
+    "default": "The table",
+    "empty": "The empty-state slot in place of the table body, inside TableContainer",
+    "loading": "DataTableSkeleton with the same headers",
+    "error": "InlineNotification kind=\"error\" above the table, the last rows kept",
+    "many": "Pagination is not in the allowlist: the table scrolls inside TableContainer, with TableToolbarSearch to narrow it",
+    "selected": "TableBatchActions shown with its own count (\"3 items selected\"), announced"
+  },
+  "gaps": [],
+  "confirmedBy": null
+}

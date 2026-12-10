@@ -1,0 +1,24 @@
+{
+  "slot": "confirm-dialog",
+  "components": [
+    {
+      "name": "Modal",
+      "import": "@carbon/react"
+    }
+  ],
+  "props": {
+    "title": "modalHeading",
+    "message": "The Modal body text",
+    "confirm": "primaryButtonText, with onRequestSubmit",
+    "cancel": "secondaryButtonText, with onSecondarySubmit",
+    "danger": "danger (Carbon then focuses the secondary button first)",
+    "open": "open"
+  },
+  "states": {
+    "open": "Modal open alert size=\"sm\"",
+    "closed": "Modal open={false}; focus returns to what opened it",
+    "saving": "loadingStatus=\"active\" with loadingDescription"
+  },
+  "gaps": [],
+  "confirmedBy": null
+}

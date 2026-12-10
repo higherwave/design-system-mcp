@@ -1,0 +1,30 @@
+{
+  "slot": "edit-bar",
+  "components": [
+    {
+      "name": "Button",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Alert",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "AlertDescription",
+      "import": "@/components/ui"
+    }
+  ],
+  "props": {
+    "changes": "Text beside the buttons (\"3 unsaved changes\") in an element with aria-live=\"polite\"",
+    "save": "Button (variant default)",
+    "cancel": "Button variant=\"outline\"",
+    "error": "Alert variant=\"destructive\" with AlertDescription = the error"
+  },
+  "states": {
+    "dirty": "The bar with Save and Cancel enabled",
+    "saving": "Save disabled, reading \"Saving\u2026\"; Cancel disabled",
+    "error": "The Alert under the bar; Save enabled to try again"
+  },
+  "gaps": [],
+  "confirmedBy": null
+}

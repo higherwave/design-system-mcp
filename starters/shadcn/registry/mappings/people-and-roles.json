@@ -1,0 +1,84 @@
+{
+  "slot": "people-and-roles",
+  "components": [
+    {
+      "name": "Table",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "TableCaption",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "TableHeader",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "TableBody",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "TableRow",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "TableHead",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "TableCell",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Avatar",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "AvatarFallback",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Select",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "SelectTrigger",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "SelectValue",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "SelectContent",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "SelectItem",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Button",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Skeleton",
+      "import": "@/components/ui"
+    }
+  ],
+  "props": {
+    "people": "One TableRow per person: Avatar with AvatarFallback initials, name, email, and a Select for the role",
+    "roles": "SelectItem per role; each SelectTrigger has aria-label \"Role for <name>\"",
+    "invite": "Button (variant default) above the table"
+  },
+  "states": {
+    "default": "The table",
+    "empty": "The empty-state slot",
+    "loading": "The loading-skeleton slot with shape table",
+    "many": "An Input to find a person, above the table"
+  },
+  "gaps": [
+    "A role change is confirmed in words by an aria-live line the page adds (\"Sam is now an editor\"); the starter has no toast."
+  ],
+  "confirmedBy": null
+}

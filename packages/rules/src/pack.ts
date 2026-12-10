@@ -16,7 +16,8 @@ import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { optionsFromProfile, type Profile, type ValidateOptions } from './source.ts'
-import type { PagePattern, SlotMapping } from './slots.ts'
+import { checkMappings, validatePattern, type PagePattern, type SlotMapping } from './slots.ts'
+import { STARTER_SLOTS } from './starterSlots.ts'
 
 export const PACK_FORMAT = 1
 export const MANIFEST = 'pack.json'
@@ -102,6 +103,22 @@ export function readPack(dir: string): Pack {
 /** The source-rule options a pack describes, with an app's own extra restrictions on top (it can restrict more, never allow more). */
 export function optionsFromPack(pack: Pack, local: Parameters<typeof optionsFromProfile>[3] = {}): ValidateOptions {
   return optionsFromProfile(pack.profile, pack.components, pack.tokens, local)
+}
+
+/** What a pack's slot data says: its mappings checked against the starter slots and its own allowlist, its page patterns against the
+ *  slots, and which slots it has not mapped yet. Works on the files before they are a pack, so a build can refuse bad data. */
+export function slotReport(files: Record<string, string>): { problems: string[]; mapped: string[]; unmapped: string[]; withGaps: string[] } {
+  const json = (name: string) => JSON.parse(files[name])
+  const folder = (name: string) => Object.keys(files).filter((f) => f.startsWith(`${name}/`) && f.endsWith('.json')).sort().map((f) => ({ file: f, data: json(f) }))
+  const profile = json('profile.json') as Profile
+  const allowed = (json('components.json').allowed as { name: string }[]).map((a) => a.name)
+  const mappings = folder('mappings')
+  const r = checkMappings(mappings.map((m) => m.data as SlotMapping), STARTER_SLOTS, { package: profile.library.package, allowed })
+  const problems = [...r.problems]
+  for (const m of mappings) if (`mappings/${(m.data as SlotMapping).slot}.json` !== m.file) problems.push(`${m.file}: names the slot ${(m.data as SlotMapping).slot}; name the file after it`)
+  for (const p of folder('page-patterns')) problems.push(...validatePattern(p.data as PagePattern, STARTER_SLOTS).map((x) => `${p.file}: ${x}`))
+  const withGaps = mappings.filter((m) => (m.data as SlotMapping).gaps?.length).map((m) => (m.data as SlotMapping).slot)
+  return { problems, mapped: r.mapped, unmapped: r.unmapped, withGaps }
 }
 
 /** The optional folders of JSON files a pack can carry. */

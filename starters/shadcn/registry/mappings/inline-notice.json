@@ -1,0 +1,25 @@
+{
+  "slot": "inline-notice",
+  "components": [
+    {
+      "name": "Alert",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "AlertDescription",
+      "import": "@/components/ui"
+    }
+  ],
+  "props": {
+    "kind": "error -> variant=\"destructive\", info and warning -> variant default with a named icon; role=\"status\" unless it is an error",
+    "message": "AlertDescription, first sentence",
+    "fix": "AlertDescription, second sentence"
+  },
+  "states": {
+    "default": "A compact Alert (className=\"py-2\") beside the item; give it an id and put it in the item's aria-describedby"
+  },
+  "gaps": [
+    "kind: info and warning look alike; the icon and the words tell them apart."
+  ],
+  "confirmedBy": null
+}

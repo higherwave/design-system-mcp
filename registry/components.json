@@ -269,6 +269,80 @@
       "name": "ComboBox",
       "import": "@carbon/react",
       "notes": "A searchable single choice from a longer list (about ten or more): type to filter, pick one. Use Dropdown for short lists."
+    },
+    {
+      "name": "ActionableNotification",
+      "import": "@carbon/react",
+      "notes": "A banner about the whole page, with its action (the page-banner slot). Use inline and lowContrast."
+    },
+    {
+      "name": "InlineLoading",
+      "import": "@carbon/react",
+      "notes": "Saving and working states inside a bar or beside a button."
+    },
+    {
+      "name": "DataTableSkeleton",
+      "import": "@carbon/react",
+      "notes": "A table that is loading, with the real headers."
+    },
+    {
+      "name": "TableExpandHeader",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "TableExpandRow",
+      "import": "@carbon/react",
+      "notes": "Rows that expand in place (the expandable-table slot); ariaLabel names the row."
+    },
+    {
+      "name": "TableExpandedRow",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "TableSelectAll",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "TableSelectRow",
+      "import": "@carbon/react",
+      "notes": "Row selection for bulk actions (the bulk-action-table slot)."
+    },
+    {
+      "name": "TableBatchActions",
+      "import": "@carbon/react",
+      "notes": "What can be done to the chosen rows; shows its own count."
+    },
+    {
+      "name": "TableBatchAction",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "TileGroup",
+      "import": "@carbon/react",
+      "notes": "A radio group of tiles (the choice-cards slot); legend is the question."
+    },
+    {
+      "name": "RadioTile",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "Form",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "FormGroup",
+      "import": "@carbon/react",
+      "notes": "A titled group of fields or filters: a fieldset with a legend."
+    },
+    {
+      "name": "Stack",
+      "import": "@carbon/react",
+      "notes": "Spacing between fields in a form: gap from the spacing scale."
+    },
+    {
+      "name": "NumberInput",
+      "import": "@carbon/react",
+      "notes": "A number field."
     }
   ],
   "disallowed_raw_elements": [

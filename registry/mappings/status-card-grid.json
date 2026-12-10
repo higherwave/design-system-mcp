@@ -1,0 +1,35 @@
+{
+  "slot": "status-card-grid",
+  "components": [
+    {
+      "name": "Grid",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "Column",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "ClickableTile",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "Tag",
+      "import": "@carbon/react"
+    }
+  ],
+  "props": {
+    "cards": "One ClickableTile per card in a Column of a Grid, rendered as a list (ul/li); title -> an h3 in the tile, meta and description -> text under it",
+    "open": "ClickableTile href or onClick"
+  },
+  "states": {
+    "default": "The grid of tiles",
+    "empty": "The empty-state slot in place of the grid",
+    "loading": "The loading-skeleton slot with shape cards",
+    "many": "The grid wraps; no paging"
+  },
+  "gaps": [
+    "statusKind: Carbon's Tag has no amber, so warning shows as type=\"warm-gray\" (neutral gray, info blue, success green, error red); the status words carry the meaning."
+  ],
+  "confirmedBy": null
+}

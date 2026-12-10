@@ -16,6 +16,8 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { optionsFromProfile } from './source.js';
+import { checkMappings, validatePattern } from './slots.js';
+import { STARTER_SLOTS } from './starterSlots.js';
 export const PACK_FORMAT = 1;
 export const MANIFEST = 'pack.json';
 export const REQUIRED_FILES = ['profile.json', 'components.json', 'tokens.json'];
@@ -81,6 +83,24 @@ export function readPack(dir) {
 /** The source-rule options a pack describes, with an app's own extra restrictions on top (it can restrict more, never allow more). */
 export function optionsFromPack(pack, local = {}) {
     return optionsFromProfile(pack.profile, pack.components, pack.tokens, local);
+}
+/** What a pack's slot data says: its mappings checked against the starter slots and its own allowlist, its page patterns against the
+ *  slots, and which slots it has not mapped yet. Works on the files before they are a pack, so a build can refuse bad data. */
+export function slotReport(files) {
+    const json = (name) => JSON.parse(files[name]);
+    const folder = (name) => Object.keys(files).filter((f) => f.startsWith(`${name}/`) && f.endsWith('.json')).sort().map((f) => ({ file: f, data: json(f) }));
+    const profile = json('profile.json');
+    const allowed = json('components.json').allowed.map((a) => a.name);
+    const mappings = folder('mappings');
+    const r = checkMappings(mappings.map((m) => m.data), STARTER_SLOTS, { package: profile.library.package, allowed });
+    const problems = [...r.problems];
+    for (const m of mappings)
+        if (`mappings/${m.data.slot}.json` !== m.file)
+            problems.push(`${m.file}: names the slot ${m.data.slot}; name the file after it`);
+    for (const p of folder('page-patterns'))
+        problems.push(...validatePattern(p.data, STARTER_SLOTS).map((x) => `${p.file}: ${x}`));
+    const withGaps = mappings.filter((m) => m.data.gaps?.length).map((m) => m.data.slot);
+    return { problems, mapped: r.mapped, unmapped: r.unmapped, withGaps };
 }
 /** The optional folders of JSON files a pack can carry. */
 export const PACK_FOLDERS = ['patterns', 'page-patterns', 'mappings'];

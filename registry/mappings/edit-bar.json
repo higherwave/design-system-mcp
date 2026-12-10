@@ -1,0 +1,30 @@
+{
+  "slot": "edit-bar",
+  "components": [
+    {
+      "name": "Button",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "InlineLoading",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "InlineNotification",
+      "import": "@carbon/react"
+    }
+  ],
+  "props": {
+    "changes": "Text beside the buttons (\"3 unsaved changes\") in an element with aria-live=\"polite\"",
+    "save": "Button kind=\"primary\"",
+    "cancel": "Button kind=\"secondary\"",
+    "error": "InlineNotification kind=\"error\" lowContrast, subtitle = the error"
+  },
+  "states": {
+    "dirty": "The bar with Save and Cancel enabled",
+    "saving": "InlineLoading description=\"Saving\" in place of Save; Cancel disabled",
+    "error": "InlineNotification kind=\"error\" under the bar; Save enabled to try again"
+  },
+  "gaps": [],
+  "confirmedBy": null
+}

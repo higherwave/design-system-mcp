@@ -1,0 +1,40 @@
+{
+  "slot": "setup-wizard",
+  "components": [
+    {
+      "name": "Progress",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Badge",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Button",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Alert",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "AlertDescription",
+      "import": "@/components/ui"
+    }
+  ],
+  "props": {
+    "steps": "An ol of the steps, the current li with aria-current=\"step\"; status in words in a Badge (done, error -> destructive); Progress value = done / total above the step with \"Step 2 of 4\"",
+    "next": "Button (variant default)",
+    "back": "Button variant=\"outline\""
+  },
+  "states": {
+    "default": "The step list beside the step",
+    "saving": "Next disabled, reading \"Saving\u2026\"",
+    "error": "The step's Badge is destructive, with an Alert in the step",
+    "done": "Progress full; the last screen says what was set up"
+  },
+  "gaps": [
+    "There is no stepper component in shadcn/ui: the step list is an ordered list styled with Tailwind."
+  ],
+  "confirmedBy": null
+}

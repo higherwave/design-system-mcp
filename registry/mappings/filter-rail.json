@@ -1,0 +1,33 @@
+{
+  "slot": "filter-rail",
+  "components": [
+    {
+      "name": "FormGroup",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "Checkbox",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "Tag",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "Button",
+      "import": "@carbon/react"
+    }
+  ],
+  "props": {
+    "facets": "One FormGroup per facet (legendText = label), one Checkbox per option (labelText = \"label (count)\", id from facet and value)",
+    "applied": "Checked state of each Checkbox, and a Tag type=\"gray\" filter per applied value above the groups",
+    "clear": "Button kind=\"ghost\" size=\"sm\" \"Clear filters\""
+  },
+  "states": {
+    "default": "The groups, nothing checked",
+    "selected": "Checked boxes and their filter Tags; \"2 filters on\" in an aria-live=\"polite\" line",
+    "empty": "A facet with no options is left out; with none, the rail says \"No filters for this list\""
+  },
+  "gaps": [],
+  "confirmedBy": null
+}

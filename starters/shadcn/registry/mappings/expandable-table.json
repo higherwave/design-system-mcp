@@ -1,0 +1,77 @@
+{
+  "slot": "expandable-table",
+  "components": [
+    {
+      "name": "Table",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "TableCaption",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "TableHeader",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "TableBody",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "TableRow",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "TableHead",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "TableCell",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Collapsible",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "CollapsibleTrigger",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "CollapsibleContent",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Button",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Alert",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "AlertDescription",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Skeleton",
+      "import": "@/components/ui"
+    }
+  ],
+  "props": {
+    "title": "TableCaption",
+    "columns": "One TableHead per column: label -> its text; sortable -> a Button variant=\"ghost\" inside it, with aria-sort on the TableHead; align end -> className=\"text-right\" on TableHead and TableCell",
+    "rows": "One TableRow per row (key = its id), a TableCell per column key; each row is a Collapsible asChild around its own tbody, so the row and its detail stay together",
+    "detailKey": "A second TableRow inside CollapsibleContent asChild, one TableCell colSpan over every column showing that row field"
+  },
+  "states": {
+    "default": "The table",
+    "empty": "One TableRow with a TableCell colSpan over every column holding the empty-state slot",
+    "loading": "The loading-skeleton slot with shape table",
+    "error": "Alert variant=\"destructive\" above the table, the last rows kept",
+    "many": "There is no paging component in the starter: the table scrolls in its container (Table wraps itself in an overflow box)",
+    "expanded": "CollapsibleTrigger asChild on a Button variant=\"ghost\" size=\"icon\" with aria-label \"Show details for <row>\"; Radix sets aria-expanded"
+  },
+  "gaps": [],
+  "confirmedBy": null
+}

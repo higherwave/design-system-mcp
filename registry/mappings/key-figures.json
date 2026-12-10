@@ -1,0 +1,30 @@
+{
+  "slot": "key-figures",
+  "components": [
+    {
+      "name": "Grid",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "Column",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "Tile",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "SkeletonText",
+      "import": "@carbon/react"
+    }
+  ],
+  "props": {
+    "figures": "One Tile per figure: label in role('label'), value in role('heading-3') marked not-a-heading, change and the trend in words (\"up 4% on last month\")"
+  },
+  "states": {
+    "default": "A row of tiles",
+    "loading": "SkeletonText in each tile"
+  },
+  "gaps": [],
+  "confirmedBy": null
+}

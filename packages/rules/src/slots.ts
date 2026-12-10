@@ -39,10 +39,13 @@ export type Slot = {
 /** How one design system fills one slot. Data only: the code that renders it lives with the system, never in a pack. */
 export type SlotMapping = {
   slot: string
-  /** The system's components composed to fill the slot, by name and import path. */
+  /** The system's components composed to fill the slot, by name and import path: the library's package, or a path in the app from its root
+   *  (src/components/RightPanel) for the app's own components. */
   components: { name: string; import: string }[]
-  /** Slot prop -> how it reaches the components (a component prop, or a short note). */
+  /** Slot prop -> how it reaches the components (a component prop, or a short note). Every required prop is here. */
   props: Record<string, string>
+  /** Slot state -> how the system shows it. Every state the slot lists is here. */
+  states: Partial<Record<SlotState, string>>
   /** What the system cannot show yet, in words; an empty list means a full fit. */
   gaps: string[]
   /** Who confirmed the mapping; null until someone has. */
@@ -162,6 +165,48 @@ function typeProblem(v: PropValue, spec: PropSpec): string | null {
     case 'list': return Array.isArray(v) ? null : 'must be a list'
     case 'records': return Array.isArray(v) && v.every((r) => r && typeof r === 'object' && !Array.isArray(r)) ? null : 'must be a list of rows'
   }
+}
+
+/** Everything wrong with one mapping, given the slots and, when known, the library's package and allowlist (a component imported from the
+ *  library must be allowed, or code built from the mapping would fail the source rules). Empty = the mapping is complete; it can still
+ *  have gaps, which say where it falls short in words. */
+export function validateMapping(mapping: SlotMapping, slots: Slot[], library?: { package: string; allowed: string[] }): string[] {
+  const at = `mapping ${mapping.slot}`
+  const slot = slots.find((s) => s.id === mapping.slot)
+  if (!slot) return [`${at}: there is no slot "${mapping.slot}"`]
+  const problems: string[] = []
+  const allowed = new Set(library?.allowed ?? [])
+  if (!mapping.components?.length) problems.push(`${at}: names no components`)
+  for (const c of mapping.components ?? []) {
+    if (!c.name?.trim() || !c.import?.trim()) problems.push(`${at}: a component needs a name and an import`)
+    else if (library && c.import === library.package && !allowed.has(c.name)) problems.push(`${at}: ${c.name} is not in the allowlist, so code that uses it fails the source rules`)
+  }
+  const props = mapping.props ?? {}
+  for (const [name, how] of Object.entries(props)) {
+    if (!(name in slot.props)) problems.push(`${at}: the slot has no prop "${name}"`)
+    else if (typeof how !== 'string' || !how.trim()) problems.push(`${at}: says nothing about how ${name} is passed`)
+  }
+  for (const [name, spec] of Object.entries(slot.props)) if (spec.required && !(name in props)) problems.push(`${at}: the required prop ${name} is not mapped`)
+  const states = mapping.states ?? {}
+  for (const [state, how] of Object.entries(states)) {
+    if (!slot.states.includes(state as SlotState)) problems.push(`${at}: the slot does not list the state "${state}"`)
+    else if (typeof how !== 'string' || !how.trim()) problems.push(`${at}: says nothing about how the ${state} state is shown`)
+  }
+  for (const state of slot.states) if (!(state in states)) problems.push(`${at}: does not say how the ${state} state is shown`)
+  if (!Array.isArray(mapping.gaps) || mapping.gaps.some((g) => typeof g !== 'string' || !g.trim())) problems.push(`${at}: gaps must be a list of sentences (empty for a full fit)`)
+  if (mapping.confirmedBy !== null && (typeof mapping.confirmedBy !== 'string' || !mapping.confirmedBy.trim())) problems.push(`${at}: confirmedBy is a person's name or null`)
+  return problems
+}
+
+/** A system's mappings together: each one's problems, a slot mapped twice, and which of the slots are not mapped yet. */
+export function checkMappings(mappings: SlotMapping[], slots: Slot[], library?: { package: string; allowed: string[] }): { problems: string[]; mapped: string[]; unmapped: string[] } {
+  const problems = mappings.flatMap((m) => validateMapping(m, slots, library))
+  const seen = new Set<string>()
+  for (const m of mappings) {
+    if (seen.has(m.slot)) problems.push(`mapping ${m.slot}: mapped twice`)
+    seen.add(m.slot)
+  }
+  return { problems, mapped: slots.filter((s) => seen.has(s.id)).map((s) => s.id), unmapped: slots.filter((s) => !seen.has(s.id)).map((s) => s.id) }
 }
 
 /** The slot ids a pattern uses, in first-use order (children included): what a system must map before the pattern renders there. */

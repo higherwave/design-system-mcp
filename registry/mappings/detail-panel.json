@@ -1,0 +1,21 @@
+{
+  "slot": "detail-panel",
+  "components": [
+    {
+      "name": "RightPanel",
+      "import": "src/components/RightPanel"
+    }
+  ],
+  "props": {
+    "title": "heading",
+    "open": "open, with onClose to close it"
+  },
+  "states": {
+    "open": "RightPanel open: a passive Carbon Modal at the side, focus inside",
+    "closed": "RightPanel open={false}; focus goes back to what opened it"
+  },
+  "gaps": [
+    "closeLabel: the close button is always named \"Close\" (RightPanel does not pass a label to the Carbon Modal)."
+  ],
+  "confirmedBy": null
+}

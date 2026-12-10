@@ -1,0 +1,64 @@
+{
+  "slot": "data-table",
+  "components": [
+    {
+      "name": "Table",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "TableCaption",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "TableHeader",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "TableBody",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "TableRow",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "TableHead",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "TableCell",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Button",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Alert",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "AlertDescription",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Skeleton",
+      "import": "@/components/ui"
+    }
+  ],
+  "props": {
+    "title": "TableCaption, or a heading the table names with aria-labelledby",
+    "columns": "One TableHead per column: label -> its text; sortable -> a Button variant=\"ghost\" inside it, with aria-sort on the TableHead; align end -> className=\"text-right\" on TableHead and TableCell",
+    "rows": "One TableRow per row (key = its id), a TableCell per column key",
+    "open": "The first cell holds a link or a Button variant=\"link\" that opens the row"
+  },
+  "states": {
+    "default": "The table",
+    "empty": "One TableRow with a TableCell colSpan over every column holding the empty-state slot",
+    "loading": "The loading-skeleton slot with shape table",
+    "error": "Alert variant=\"destructive\" above the table, the last rows kept",
+    "many": "There is no paging component in the starter: the table scrolls in its container (Table wraps itself in an overflow box)"
+  },
+  "gaps": [],
+  "confirmedBy": null
+}

@@ -1,0 +1,40 @@
+{
+  "slot": "detail-panel",
+  "components": [
+    {
+      "name": "Sheet",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "SheetContent",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "SheetHeader",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "SheetTitle",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "SheetClose",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Button",
+      "import": "@/components/ui"
+    }
+  ],
+  "props": {
+    "title": "SheetTitle (Radix labels the panel by it)",
+    "open": "Sheet open, with onOpenChange",
+    "closeLabel": "SheetContent showCloseButton={false}, and SheetClose asChild around a Button with that label"
+  },
+  "states": {
+    "open": "SheetContent side=\"right\"; Radix moves focus in and traps it; Escape closes",
+    "closed": "Sheet open={false}; Radix returns focus to the trigger"
+  },
+  "gaps": [],
+  "confirmedBy": null
+}

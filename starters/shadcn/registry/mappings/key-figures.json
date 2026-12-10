@@ -1,0 +1,38 @@
+{
+  "slot": "key-figures",
+  "components": [
+    {
+      "name": "Card",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "CardHeader",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "CardDescription",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "CardTitle",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "CardContent",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Skeleton",
+      "import": "@/components/ui"
+    }
+  ],
+  "props": {
+    "figures": "One Card per figure in a grid: label -> CardDescription, value -> CardTitle className=\"text-3xl tabular-nums\" (not a heading: render it as a p), change and the trend in words in CardContent (\"up 4% on last month\")"
+  },
+  "states": {
+    "default": "A row of cards",
+    "loading": "A Skeleton in place of each value"
+  },
+  "gaps": [],
+  "confirmedBy": null
+}

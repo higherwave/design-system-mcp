@@ -1,0 +1,38 @@
+{
+  "slot": "setup-wizard",
+  "components": [
+    {
+      "name": "ProgressIndicator",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "ProgressStep",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "Button",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "InlineLoading",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "InlineNotification",
+      "import": "@carbon/react"
+    }
+  ],
+  "props": {
+    "steps": "One ProgressStep per step (label = title); status todo -> incomplete, current -> current, done -> complete, error -> invalid",
+    "next": "Button kind=\"primary\"",
+    "back": "Button kind=\"secondary\""
+  },
+  "states": {
+    "default": "ProgressIndicator vertical beside the step, \"Step 2 of 4\" above its heading",
+    "saving": "Next shows InlineLoading",
+    "error": "The step is invalid, with an InlineNotification in it",
+    "done": "Every step complete; the last screen says what was set up"
+  },
+  "gaps": [],
+  "confirmedBy": null
+}

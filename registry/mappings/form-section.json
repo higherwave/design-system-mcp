@@ -1,0 +1,71 @@
+{
+  "slot": "form-section",
+  "components": [
+    {
+      "name": "Form",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "FormGroup",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "Stack",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "TextInput",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "NumberInput",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "TextArea",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "Select",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "SelectItem",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "Checkbox",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "DatePicker",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "DatePickerInput",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "Button",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "InlineLoading",
+      "import": "@carbon/react"
+    }
+  ],
+  "props": {
+    "title": "FormGroup legendText",
+    "description": "A p under the legend",
+    "submit": "Button kind=\"primary\" type=\"submit\"",
+    "fields": "kind text -> TextInput, number -> NumberInput, textarea -> TextArea, select -> Select with SelectItem, checkbox -> Checkbox, date -> DatePicker datePickerType=\"single\" with DatePickerInput; label -> labelText, help -> helperText, error -> invalid and invalidText, required -> \"(required)\" in the label text"
+  },
+  "states": {
+    "default": "The fields in a Stack gap={5}",
+    "error": "Each field with an error is invalid, its invalidText tied to it",
+    "saving": "Submit shows InlineLoading",
+    "disabled": "Each input disabled"
+  },
+  "gaps": [],
+  "confirmedBy": null
+}

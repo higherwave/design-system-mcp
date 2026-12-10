@@ -15,7 +15,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { extname, join, relative, resolve, sep } from 'node:path'
 import { checkContrast, checkTokens, validatePage, type Violation } from '@higherwave/design-rules'
-import { optionsFromPack, PackError, readPack, type Pack } from '@higherwave/design-rules/pack'
+import { optionsFromPack, PackError, readPack, readPackFiles, slotReport, type Pack } from '@higherwave/design-rules/pack'
 import { ConfigError, loadAppConfig, type AppConfig } from '@higherwave/design-rules/config'
 
 export const DEFAULT_EXTENSIONS = ['.tsx', '.jsx', '.scss', '.css', '.html']
@@ -80,9 +80,13 @@ export function run(argv: string[], cwd = process.cwd()): Result {
 
     if (command === 'pack') {
       const m = pack.manifest
-      if (json) return { code: 0, out: JSON.stringify({ pack: about, source: m.source ?? null, files: Object.keys(m.files).length, patterns: pack.patterns.length }, null, 2) }
+      const slots = slotReport(readPackFiles(packDir))
+      const code = slots.problems.length ? 1 : 0
+      if (json) return { code, out: JSON.stringify({ pack: about, source: m.source ?? null, files: Object.keys(m.files).length, patterns: pack.patterns.length, slots: { mapped: slots.mapped, unmapped: slots.unmapped, withGaps: slots.withGaps, problems: slots.problems } }, null, 2) }
       const src = m.source?.repo ? `\nFrom ${m.source.repo}${m.source.commit ? ` @ ${m.source.commit.slice(0, 7)}` : ''}` : ''
-      return { code: 0, out: `${header}${Object.keys(m.files).length} files, ${pack.patterns.length} patterns, verified${src}` }
+      const mapped = `\nSlots: ${slots.mapped.length} mapped (${slots.withGaps.length} with gaps), ${slots.unmapped.length} not mapped`
+      const bad = slots.problems.length ? `\nSlot data problems:\n${slots.problems.map((p) => `  ${p}`).join('\n')}` : ''
+      return { code, out: `${header}${Object.keys(m.files).length} files, ${pack.patterns.length} patterns, verified${src}${mapped}${bad}` }
     }
 
     if (command === 'check') return check(pack, config, root, cwd, args, json, about, header)

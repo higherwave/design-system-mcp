@@ -78,7 +78,7 @@ test('a required prop can be bound to data instead of written in, and a binding 
 
 test('a pack carries page patterns and mappings as data, read back as they were written', () => {
   const dir = join(mkdtempSync(join(tmpdir(), 'slots-pack-')), 'pack')
-  const mapping: SlotMapping = { slot: 'data-table', components: [{ name: 'DataTable', import: '@carbon/react' }], props: { columns: 'headers', rows: 'rows' }, gaps: [], confirmedBy: null }
+  const mapping: SlotMapping = { slot: 'data-table', components: [{ name: 'DataTable', import: '@carbon/react' }], props: { columns: 'headers', rows: 'rows' }, states: { default: 'The table' }, gaps: [], confirmedBy: null }
   writePack(dir, {
     'profile.json': '{"name":"Acme","library":{"package":"@acme/ui"},"tokens":{"prefix":"--a-","typeMixin":"type","section":"acme"}}',
     'components.json': '{"allowed":[]}', 'tokens.json': '{}',

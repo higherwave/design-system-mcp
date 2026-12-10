@@ -1,0 +1,69 @@
+{
+  "slot": "bulk-action-table",
+  "components": [
+    {
+      "name": "Table",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "TableCaption",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "TableHeader",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "TableBody",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "TableRow",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "TableHead",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "TableCell",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Checkbox",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Button",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Alert",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "AlertDescription",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Skeleton",
+      "import": "@/components/ui"
+    }
+  ],
+  "props": {
+    "title": "TableCaption",
+    "columns": "One TableHead per column: label -> its text; sortable -> a Button variant=\"ghost\" inside it, with aria-sort on the TableHead; align end -> className=\"text-right\" on TableHead and TableCell; a first TableHead holds the select-all Checkbox (aria-label \"Select all rows\", checked=\"indeterminate\" when some are chosen)",
+    "rows": "One TableRow per row (key = its id), a TableCell per column key; a first TableCell holds a Checkbox with aria-label \"Select <row>\"",
+    "bulkActions": "A bar above the table, shown once rows are chosen: \"3 selected\" in an aria-live=\"polite\" line, then a Button per action (intent danger -> variant=\"destructive\", which opens the confirm-dialog slot first)"
+  },
+  "states": {
+    "default": "The table",
+    "empty": "One TableRow with a TableCell colSpan over every column holding the empty-state slot",
+    "loading": "The loading-skeleton slot with shape table",
+    "error": "Alert variant=\"destructive\" above the table, the last rows kept",
+    "many": "There is no paging component in the starter: the table scrolls in its container (Table wraps itself in an overflow box)",
+    "selected": "The chosen rows with data-state=\"selected\" (TableRow shades them) and the action bar"
+  },
+  "gaps": [],
+  "confirmedBy": null
+}
