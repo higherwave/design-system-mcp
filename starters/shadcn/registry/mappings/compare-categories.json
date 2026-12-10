@@ -138,6 +138,8 @@
     "loading": "Skeleton the plot's size in place of the plot",
     "error": "Alert (variant destructive) in place of the plot, saying what could not load"
   },
-  "gaps": [],
+  "gaps": [
+    "Legend items do not hide a series: shadcn's ChartLegendContent is not clickable; the Table tab shows every series"
+  ],
   "confirmedBy": null
 }

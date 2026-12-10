@@ -82,7 +82,7 @@ test('the pack build refuses bad slot data and builds the starter', () => {
   try {
     const good = build(join(repo, 'starters/shadcn/registry'))
     assert.equal(good.status, 0, good.stderr)
-    assert.match(good.stdout, /20 slots mapped, 7 with gaps/)
+    assert.match(good.stdout, /20 slots mapped, 9 with gaps/)
     cpSync(join(repo, 'starters/shadcn/registry'), join(tmp, 'registry'), { recursive: true })
     writeFileSync(join(tmp, 'registry/mappings/empty-state.json'), JSON.stringify({ ...mappingsOf(join(repo, 'starters/shadcn/registry')).find((m) => m.slot === 'empty-state'), components: [{ name: 'Empty', import: '@/components/ui' }] }))
     const bad = build(join(tmp, 'registry'))

@@ -62,7 +62,7 @@
     "title": "Our own heading above the chart (role('heading-4')); the chart's own title option is left off so it is not said twice",
     "summary": "A paragraph under the title, in role('body'); also the chart's accessible description",
     "units": "The value axis title, the tooltip value and the table headers (\"Health (score)\")",
-    "series": "Rows are reshaped to Carbon Charts' long form ({ group: series name, key, value }); series order sets colour order",
+    "series": "Rows are reshaped to Carbon Charts' long form ({ group: series name, key, value }); color.scale maps each series name to the chart token in its place (chart-1, chart-2...), passed as values because Carbon Charts writes colours as SVG attributes",
     "rows": "The plot's data and the DataTable under the \"Table\" switch",
     "asOf": "\"As of\" line under the summary, in role('label')",
     "category": "The bottom axis (scaleType labels); the value axis starts at zero",
@@ -75,7 +75,6 @@
     "error": "InlineNotification (kind error, low contrast) in place of the plot, saying what could not load"
   },
   "gaps": [
-    "Carbon Charts draws with its own palette (Carbon's categorical order), not the chart tokens; the chart tokens' defaults are the same colours, so a team that changes them must pass them to the chart's color.scale option",
     "Keyboard: the plot's points are not reached by Tab, so tooltips open on hover only; the Table view carries every value for keyboard and screen-reader users"
   ],
   "confirmedBy": null
