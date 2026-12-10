@@ -169,6 +169,12 @@ test('import writes a results file from token files, a package and a folder, wit
   let r = run(['import', '--tokens', 'tokens.css', '--folder', repo('starters/shadcn/src/components/ui'), '--import-base', '@/components/ui'], dir)
   assert.equal(r.code, 0, r.out)
   assert.match(r.out, /Recognised as the shadcn\/ui starter/)
+  assert.match(r.out, /Chart colours: every check that blocks a release passes\n/, 'the starter\'s chart colours pass with nothing to note')
+  // shadcn's own five chart colours, as it ships them: the import still writes the file, and says what Harmonic will refuse to release.
+  writeFileSync(join(dir, 'shadcn.css'), ':root { --background: #ffffff; --foreground: #0a0a0a; --chart-1: #f54900; --chart-2: #009689; --chart-3: #104e64; --chart-4: #ffb900; --chart-5: #fe9a00; }')
+  const defaults = run(['import', '--tokens', 'shadcn.css', '--out', 'defaults.json', '--json'], dir)
+  assert.equal(defaults.code, 0)
+  assert.deepEqual(JSON.parse(defaults.out).chartColours.errors, ['series-contrast', 'series-cvd', 'series-normal'])
   const file = JSON.parse(readFileSync(join(dir, 'harmonic-import.json'), 'utf8'))
   assert.equal(file.harmonicImport, 1)
   assert.equal(file.system, 'shadcn')

@@ -88,7 +88,7 @@ export const STARTER_SLOTS = [
     },
     // Understand
     {
-        id: 'key-figures', group: 'understand', job: 'The few numbers that matter first, each named',
+        id: 'key-figures', group: 'understand', section: 'data-visualization', job: 'The few numbers that matter first, each named',
         props: { figures: { type: 'list', required: true, description: 'The figures', of: { label: text('What it measures', true), value: text('The value, formatted', true), change: text('Change, formatted'), trend: { type: 'enum', values: ['up', 'down', 'flat'], description: 'Direction' } } } },
         states: ['default', 'loading'],
         a11y: ['Each value is read with its label', 'A trend is said in words as well as by an arrow'],

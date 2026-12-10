@@ -12,6 +12,42 @@
 export const SLOT_STATES = ['default', 'empty', 'loading', 'error', 'many', 'selected', 'expanded', 'disabled', 'open', 'closed', 'dirty', 'saving', 'done'];
 /** Slots are grouped by the job a person is doing on the page. */
 export const SLOT_GROUPS = ['orient', 'find-and-compare', 'understand', 'decide-and-approve', 'create-and-edit', 'collaborate-and-administer', 'states'];
+export const SLOT_SECTIONS = ['slots', 'data-visualization'];
+/** What every chart shares, whatever it draws: a title and a written summary, the units, its series and rows (the same rows draw the
+ *  "Show as table" view), and the states it shows in place of the plot. A chart slot adds its own props to these (chartSlot). */
+export const CHART_CONTRACT = {
+    props: {
+        title: { type: 'text', required: true, description: 'What the chart shows, named the way the page names it' },
+        summary: { type: 'text', required: true, description: 'The finding in one sentence, with its number: read by screen readers and shown with the chart' },
+        units: { type: 'text', required: true, description: 'The units of the values (accounts, %, USD), shown on the axis, in tooltips and in the table headers' },
+        series: {
+            type: 'list', required: true, description: 'The series, in the order they take chart-1 to chart-8; more than eight fold into "Other"',
+            of: { key: { type: 'text', required: true, description: 'The row field that holds this series\' values' }, name: { type: 'text', required: true, description: 'The name the legend, tooltips and table use' } },
+        },
+        rows: { type: 'records', required: true, description: 'One row per point or category, with a field per series key: the same rows draw the plot and the table' },
+        asOf: { type: 'date', description: 'When the data was last brought up to date' },
+    },
+    states: ['default', 'empty', 'loading', 'error'],
+    a11y: [
+        'A title and a one-sentence summary of what it shows, read by screen readers and shown with the chart',
+        'The same numbers as a table ("Show as table"), with the units in the column headers',
+        'Series and status are never told apart by colour alone: a legend whenever there are two or more series, direct labels for up to four',
+        'A tooltip opens on keyboard focus as well as hover, gives the exact value with its units, and closes with Escape',
+        'Series take the chart colour tokens in order and keep their colour when another series is hidden or filtered out',
+        'Empty, loading and error show in place of the plot, never a blank or broken chart',
+    ],
+};
+/** A chart slot: its own props, states and requirements on top of the whole chart contract. */
+export function chartSlot(slot) {
+    return {
+        ...slot,
+        section: 'data-visualization',
+        chart: true,
+        props: { ...CHART_CONTRACT.props, ...slot.props },
+        states: [...CHART_CONTRACT.states, ...slot.states.filter((st) => !CHART_CONTRACT.states.includes(st))],
+        a11y: [...CHART_CONTRACT.a11y, ...slot.a11y.filter((a) => !CHART_CONTRACT.a11y.includes(a))],
+    };
+}
 const ID = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
 const DATA_PATH = /^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*$/;
 const isBinding = (v) => !!v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length === 1 && '$data' in v;
@@ -37,6 +73,25 @@ export function validateSlots(slots) {
                 problems.push(`${at}: state "${st}" is not one of ${SLOT_STATES.join(', ')}`);
         if (!s.a11y?.length)
             problems.push(`${at}: lists no accessibility requirements`);
+        if (s.section !== undefined && !SLOT_SECTIONS.includes(s.section))
+            problems.push(`${at}: section "${s.section}" is not one of ${SLOT_SECTIONS.join(', ')}`);
+        if (s.chart) {
+            if (s.section !== 'data-visualization')
+                problems.push(`${at}: a chart is listed under data-visualization`);
+            for (const [name, spec] of Object.entries(CHART_CONTRACT.props)) {
+                const own = s.props?.[name];
+                if (!own)
+                    problems.push(`${at}: a chart needs the contract's ${name} prop`);
+                else if (own.type !== spec.type || !!own.required !== !!spec.required)
+                    problems.push(`${at}: prop ${name} must be the contract's (${spec.type}${spec.required ? ', required' : ''})`);
+            }
+            for (const st of CHART_CONTRACT.states)
+                if (!s.states?.includes(st))
+                    problems.push(`${at}: a chart shows the ${st} state`);
+            for (const a of CHART_CONTRACT.a11y)
+                if (!s.a11y?.includes(a))
+                    problems.push(`${at}: a chart keeps the contract's requirement "${a}"`);
+        }
         problems.push(...specProblems(s.props ?? {}, at));
     }
     return problems;

@@ -24,6 +24,9 @@ This repo is the kit: brand-neutral code that governs a Carbon-based design syst
   rename an id, remove a prop or make one required. Every starter pattern must pass `validatePattern` (a test checks).
 - `coreTokens.ts` must match the hosted app's list (Signal Flow `server/timbre-core.ts`); a test compares them when the app is checked
   out. Token import never runs a team's code, and a token it cannot place is a stated default or a problem, never a silent guess.
+- Chart colours (`chartColours.ts`) follow one method: OKLab distance x100, Machado 2009 at severity 1.0 in linear RGB, the thresholds in
+  `CHART_THRESHOLDS`. Change a threshold only with a test and a note of why; Signal Flow's release check and the CLI both read it. A chart
+  slot is made with `chartSlot` so it carries the whole chart contract; `validateSlots` refuses one that drops any part of it.
 - The import results file (`importFile.ts`) is the only thing about a team's system that leaves their machine: results only (values, names,
   import paths, problems), never file contents. A new field needs a place in `readImportFile`, which refuses anything it does not know.
 - Slot mappings (`registry/mappings/`, `starters/shadcn/registry/mappings/`) are drafts until a person confirms them: never fill in

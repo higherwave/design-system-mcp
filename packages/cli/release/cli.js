@@ -19,7 +19,7 @@
 // @higherwave/design-rules/config.
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { basename, extname, join, relative, resolve, sep } from 'node:path';
-import { buildImportFile, checkContrast, checkTokens, importProblems, importTokens, validatePage } from '@higherwave/design-rules';
+import { buildImportFile, checkChartColours, checkContrast, checkTokens, importProblems, importTokens, validatePage } from '@higherwave/design-rules';
 import { readFolderInventory, readPackageInventory } from '@higherwave/design-rules/inventory';
 import { optionsFromPack, PackError, readPack, readPackFiles, slotReport } from '@higherwave/design-rules/pack';
 import { ConfigError, loadAppConfig } from '@higherwave/design-rules/config';
@@ -104,11 +104,16 @@ function importCommand(flags, lists, cwd, json) {
     const rel = toPosix(relative(cwd, out));
     const where = rel && !rel.startsWith('..') ? rel : out;
     const found = file.tokens ? Object.values(file.tokens.core) : [];
+    // The chart colours as Harmonic will judge them: errors stop a release there, warnings are only said. The file itself is unchanged.
+    const charts = file.tokens ? checkChartColours(Object.fromEntries(Object.entries(file.tokens.core).map(([id, v]) => [id, v.value]))) : [];
+    const chartErrors = charts.filter((c) => c.level === 'error' && !c.pass);
+    const chartWarnings = charts.filter((c) => c.level === 'warning' && !c.pass);
     const summary = {
         file: where,
         tokens: file.tokens ? { read: file.tokens.read, found: found.filter((v) => v.how !== 'default').length, defaults: found.filter((v) => v.how === 'default').length } : null,
         components: file.components.map((c) => ({ from: c.from, count: c.items.filter((i) => i.kind === 'component').length })),
         system: file.system,
+        chartColours: file.tokens ? { errors: chartErrors.map((c) => c.id), warnings: chartWarnings.map((c) => c.id) } : null,
         problems,
     };
     if (json)
@@ -118,6 +123,9 @@ function importCommand(flags, lists, cwd, json) {
         lines.push(`Tokens: ${summary.tokens.read} read; ${summary.tokens.found} core tokens found, ${summary.tokens.defaults} left at the core default`);
     for (const c of summary.components)
         lines.push(`Components: ${c.count} from ${c.from}`);
+    if (file.tokens) {
+        lines.push(chartErrors.length ? `Chart colours: ${chartErrors.length} to fix before Harmonic will release them:\n${chartErrors.map((c) => `  ${c.label}: ${c.detail}`).join('\n')}` : `Chart colours: every check that blocks a release passes${chartWarnings.length ? ` (${chartWarnings.length} to note: ${chartWarnings.map((c) => c.label.toLowerCase()).join(', ')})` : ''}`);
+    }
     if (file.system)
         lines.push(`Recognised as ${file.system === 'carbon' ? 'Carbon' : 'the shadcn/ui starter'}: Harmonic offers its slot mappings`);
     lines.push(problems.length ? `Fix before uploading:\n${problems.map((p) => `  ${p}`).join('\n')}` : 'No problems: upload it in Harmonic, Import.');

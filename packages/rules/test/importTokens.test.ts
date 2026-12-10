@@ -3,12 +3,14 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
-import { CORE_TOKENS, detectFormat, importTokens, parseColor, flatten, type TokenImport } from '@higherwave/design-rules'
+import { CHART_TOKENS, CORE_TOKENS, checkChartColours, detectFormat, importTokens, parseColor, flatten, type TokenImport } from '@higherwave/design-rules'
 
 const fixture = (name: string) => ({ name, text: readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8') })
-const values = (r: TokenImport) => Object.fromEntries(Object.entries(r.core).map(([k, v]) => [k, v.value]))
+// The page, type and shape tokens; chart colours are tested on their own below.
+const values = (r: TokenImport) => Object.fromEntries(Object.entries(r.core).filter(([k]) => !CHART_TOKENS.includes(k)).map(([k, v]) => [k, v.value]))
 const how = (r: TokenImport) => Object.fromEntries(Object.entries(r.core).map(([k, v]) => [k, v.how]))
-const COLORS = CORE_TOKENS.filter((t) => t.type === 'color').map((t) => t.id)
+// The page colours: chart colours are optional in a system (Signal Flow has none yet) and are tested on their own.
+const COLORS = CORE_TOKENS.filter((t) => t.type === 'color' && !CHART_TOKENS.includes(t.id)).map((t) => t.id)
 
 test('Carbon, as DTCG: every colour from Carbon\'s own names, nothing to fix', () => {
   const r = importTokens([fixture('carbon-white.tokens.json')])
@@ -129,4 +131,22 @@ test('a value the owner states: Carbon\'s square corners, set rather than defaul
   const bad = importTokens([fixture('carbon-white.tokens.json')], { set: { radius: 'square' }, map: { corner: '--radius' } })
   assert.deepEqual(bad.problems, ['map names corner, which is not a core token', 'radius is set to "square", which is not a length'])
   assert.equal(bad.core.radius.how, 'default')
+})
+
+test('chart colours: shadcn\'s --chart-N names and status words are found, the rest keep the core value and say so', () => {
+  const r = importTokens([{ name: 'tokens.css', text: ':root { --background: #ffffff; --foreground: #0a0a0a; --chart-1: #2563eb; --chart-2: #ea580c; --chart-3: #db2777; --success: #15803d; --destructive: #dc2626; }' }])
+  assert.deepEqual([r.core['chart-1'], r.core['chart-3']].map((v) => [v.value, v.how, v.from]), [['#2563eb', 'found', '--chart-1'], ['#db2777', 'found', '--chart-3']])
+  assert.deepEqual([r.core['status-good'].from, r.core['status-bad'].how, r.core['status-bad'].from], ['--success', 'derived', 'destructive'])
+  assert.equal(r.core['chart-4'].how, 'default')
+  assert.ok(r.notes.some((n) => n.includes('chart-4')), 'the defaults are named')
+})
+
+test('chart colours: shadcn\'s own five are caught (two under 3:1, two that look alike), and the core defaults release with warnings only', () => {
+  const shadcn = { background: '#ffffff', 'chart-1': '#f54900', 'chart-2': '#009689', 'chart-3': '#104e64', 'chart-4': '#ffb900', 'chart-5': '#fe9a00' }
+  const failing = checkChartColours(shadcn).filter((c) => !c.pass && c.level === 'error').map((c) => c.id)
+  assert.deepEqual(failing, ['series-contrast', 'series-cvd', 'series-normal'])
+  const core = Object.fromEntries(CORE_TOKENS.map((t) => [t.id, t.default]))
+  const checks = checkChartColours(core)
+  assert.deepEqual(checks.filter((c) => !c.pass && c.level === 'error'), [])
+  assert.deepEqual(checks.filter((c) => !c.pass).map((c) => c.id), ['series-cvd-target', 'series-lightness', 'series-chroma', 'status-cvd'])
 })

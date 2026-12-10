@@ -31,7 +31,22 @@ export type Slot = {
     a11y: string[];
     /** True when a pattern may place other slots inside this one (a panel, a wizard step). */
     children?: boolean;
+    /** Where the Design system catalog lists it: the Slots section unless it shows data (key figures, charts). */
+    section?: SlotSection;
+    /** True for a chart: it carries the whole chart contract (CHART_CONTRACT) as well as its own props, states and requirements. */
+    chart?: boolean;
 };
+export declare const SLOT_SECTIONS: readonly ['slots', 'data-visualization'];
+export type SlotSection = (typeof SLOT_SECTIONS)[number];
+/** What every chart shares, whatever it draws: a title and a written summary, the units, its series and rows (the same rows draw the
+ *  "Show as table" view), and the states it shows in place of the plot. A chart slot adds its own props to these (chartSlot). */
+export declare const CHART_CONTRACT: {
+    props: Record<string, PropSpec>;
+    states: SlotState[];
+    a11y: string[];
+};
+/** A chart slot: its own props, states and requirements on top of the whole chart contract. */
+export declare function chartSlot(slot: Omit<Slot, 'chart' | 'section'>): Slot;
 /** How one design system fills one slot. Data only: the code that renders it lives with the system, never in a pack. */
 export type SlotMapping = {
     slot: string;

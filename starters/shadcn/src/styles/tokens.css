@@ -26,4 +26,22 @@
   --border: #e5e5e5;
   --input: #8a8a8a; /* shadcn: #e5e5e5, 1.26:1 against the page */
   --ring: #171717; /* shadcn: #a1a1a1; its half-opacity halo was 1.5:1, now 3.4:1 */
+
+  /* Charts: Tailwind's 600-700 steps, ordered so neighbouring series stay apart for colour-blind readers (Harmonic checks them). shadcn ships five chart colours; two are under 3:1 and two look alike, so these replace them. Then the scales and status colours. */
+  --chart-1: #2563eb;
+  --chart-2: #ea580c;
+  --chart-3: #db2777;
+  --chart-4: #a16207;
+  --chart-5: #0d9488;
+  --chart-6: #dc2626;
+  --chart-7: #7c3aed;
+  --chart-8: #15803d;
+  --chart-sequential-low: #dbeafe;
+  --chart-sequential-high: #1d4ed8;
+  --chart-diverging-negative: #dc2626;
+  --chart-diverging-neutral: #d4d4d4;
+  --chart-diverging-positive: #2563eb;
+  --status-good: #15803d;
+  --status-warning: #ca8a04;
+  --status-bad: #dc2626;
 }

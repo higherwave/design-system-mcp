@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { checkContrast, checkTokens, importTokens, validatePage } from '@higherwave/design-rules'
+import { CATEGORICAL, checkChartColours, checkContrast, checkTokens, importTokens, validatePage } from '@higherwave/design-rules'
 import { compareWithAllowlist, readFolderInventory } from '@higherwave/design-rules/inventory'
 import { optionsFromPack, readPack, registryFiles, writePack } from '@higherwave/design-rules/pack'
 
@@ -76,5 +76,18 @@ test('the starter builds into a pack, and the source rules read its one import p
     assert.deepEqual(rules(page(`import { Button, Card, Calendar } from '@/components/ui'`)), ['component-not-in-allowlist'])
   } finally {
     rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('the starter\'s chart colours pass every chart check, errors and warnings, in both themes, in the same series order', () => {
+  // The dark file's block is read as the page's own theme, so its values are judged against its own (dark) background.
+  const themeValues = (file: string) => {
+    const r = importTokens([{ name: file, text: read(`src/styles/${file}`).replace(/\.dark\s*\{/, ':root {') }])
+    assert.ok(CATEGORICAL.every((id) => r.core[id].how === 'found'), `${file} defines all eight series`)
+    return Object.fromEntries(Object.entries(r.core).map(([id, v]) => [id, v.value]))
+  }
+  for (const file of ['tokens.css', 'tokens-dark.css']) {
+    const failing = checkChartColours(themeValues(file)).filter((c) => !c.pass)
+    assert.deepEqual(failing.map((c) => `${c.label}: ${c.detail}`), [], file)
   }
 })

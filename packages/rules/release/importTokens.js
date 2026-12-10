@@ -39,11 +39,21 @@ export const CANDIDATES = {
     'spacing-base': ['spacing', 'spacing-base', 'space-unit', 'spacing-02', 'space-xxs'],
     'type-scale': ['type-scale', 'font-scale'],
     density: ['density'],
+    ...Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8].map((n) => [`chart-${n}`, [`chart-${n}`, `chart-categorical-${n}`, `categorical-${n}`, `data-viz-${n}`, `viz-${n}`, `series-${n}`]])),
+    'chart-sequential-low': ['chart-sequential-low', 'sequential-low', 'chart-sequential-1'],
+    'chart-sequential-high': ['chart-sequential-high', 'sequential-high'],
+    'chart-diverging-negative': ['chart-diverging-negative', 'diverging-negative', 'chart-diverging-low'],
+    'chart-diverging-neutral': ['chart-diverging-neutral', 'diverging-neutral', 'chart-diverging-mid', 'diverging-mid'],
+    'chart-diverging-positive': ['chart-diverging-positive', 'diverging-positive', 'chart-diverging-high'],
+    'status-good': ['status-good', 'status-success', 'support-success', 'success', 'positive'],
+    'status-warning': ['status-warning', 'support-warning', 'warning', 'caution'],
+    'status-bad': ['status-bad', 'status-error', 'support-error', 'danger', 'critical'],
 };
 /** When nothing goes by a usual name: which core token stands in. */
 const DERIVED = {
     'secondary-foreground': 'foreground', 'accent-foreground': 'foreground', 'destructive-foreground': 'primary-foreground',
     secondary: 'muted', muted: 'secondary', accent: 'muted', 'input-border': 'border', ring: 'primary', border: 'input-border',
+    'status-bad': 'destructive',
 };
 /** A surface must keep the foreground readable on it, and a secondary text colour readable on the background; a candidate that does not is the wrong kind of token. */
 const READABLE = {
@@ -256,9 +266,14 @@ export function importTokens(sources, options = {}) {
             picked = { value: token.default, how: 'default', from: null };
         core[id] = picked;
     }
-    const defaulted = order.filter((id) => core[id].how === 'default');
+    // Chart colours are said apart: many systems have none yet, and a list of sixteen would hide the page tokens that are missing.
+    const isChart = (id) => /^(chart|status)-/.test(id);
+    const defaulted = order.filter((id) => core[id].how === 'default' && !isChart(id));
     if (defaulted.length)
         notes.push(`Not in these files, so Harmonic's defaults are used: ${defaulted.join(', ')}`);
+    const chartDefaults = order.filter((id) => core[id].how === 'default' && isChart(id));
+    if (chartDefaults.length)
+        notes.push(`Chart colours not in these files, so Harmonic's (Carbon's) are used: ${chartDefaults.join(', ')}`);
     for (const [id, v] of Object.entries(core))
         if (v.note)
             notes.push(`${id}: ${v.note}`);

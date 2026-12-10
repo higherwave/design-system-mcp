@@ -20,4 +20,22 @@
   --border: #ffffff1a;
   --input: #6b6b6b; /* shadcn: #ffffff26, 1.48:1 against the page */
   --ring: #d4d4d4; /* shadcn: #737373; its half-opacity halo was 1.85:1, now 3.9:1 */
+
+  /* Charts: the same order as the light theme (each series keeps its colour), Tailwind's 500-600 steps for the dark page. Then the scales (light end high on a dark page) and status colours. */
+  --chart-1: #3b82f6;
+  --chart-2: #ea580c;
+  --chart-3: #ec4899;
+  --chart-4: #d97706;
+  --chart-5: #0d9488;
+  --chart-6: #ef4444;
+  --chart-7: #8b5cf6;
+  --chart-8: #16a34a;
+  --chart-sequential-low: #1e3a8a;
+  --chart-sequential-high: #93c5fd;
+  --chart-diverging-negative: #ef4444;
+  --chart-diverging-neutral: #525252;
+  --chart-diverging-positive: #3b82f6;
+  --status-good: #4ade80;
+  --status-warning: #eab308;
+  --status-bad: #ef4444;
 }

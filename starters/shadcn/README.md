@@ -36,6 +36,14 @@ The dark theme (`tokens-dark.css`) had the same two non-text gaps: `--input` is 
 (the halo was 1.85:1, now 3.9:1). A team that imports shadcn with its defaults sees these gaps listed in Harmonic's Import wizard, and cannot
 release the version until they are fixed.
 
+### Chart colours
+
+shadcn ships five chart colours. Two are under 3:1 against the page (#ffb900 at 1.72:1, #fe9a00 at 2.13:1) and two of them look alike even
+with full colour vision, so Harmonic would not release them. The starter has eight series colours (`--chart-1` to `--chart-8`) from
+Tailwind's own 600 and 700 steps, ordered so that neighbouring series stay apart for colour-blind readers, plus a sequential and a diverging
+scale and status colours. The dark theme keeps the same order, so a series keeps its colour in both. Every chart check passes in both
+themes (`packages/rules/test/starter.test.ts`).
+
 ## Updating the components
 
 They are shadcn's `new-york-v4` sources with `cn` imported from `@/lib/utils`. A test (`packages/rules/test/starter.test.ts`) checks the

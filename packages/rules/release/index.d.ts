@@ -7,5 +7,6 @@ export * from './starterSlots.js';
 export * from './coreTokens.js';
 export * from './importTokens.js';
 export * from './importFile.js';
+export * from './chartColours.js';
 export { parseColor, flatten, type ParsedColor } from './color.js';
 export { parseTokens, profileTokens, type TokenProfile } from './scss.js';

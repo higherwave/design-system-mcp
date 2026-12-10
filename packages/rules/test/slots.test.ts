@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { STARTER_PATTERNS, STARTER_SLOTS, bindPattern, slotsUsed, validatePattern, validateSlots, type PagePattern, type Slot, type SlotMapping } from '@higherwave/design-rules'
+import { CHART_CONTRACT, STARTER_PATTERNS, STARTER_SLOTS, bindPattern, chartSlot, slotsUsed, validatePattern, validateSlots, type PagePattern, type Slot, type SlotMapping } from '@higherwave/design-rules'
 import { readPack, writePack } from '@higherwave/design-rules/pack'
 
 const pattern = (slots: PagePattern['slots']): PagePattern => ({ id: 'p', job: 'A job', title: 'A page', slots })
@@ -121,4 +121,27 @@ test('bindPattern names data that is missing or the wrong shape', () => {
   const { problems } = bindPattern(STARTER_PATTERNS[0], data, STARTER_SLOTS)
   assert.ok(problems.some((p) => p.includes('page-banner') && p.includes('nothing at "notice.title"')), problems.join('\n'))
   assert.ok(problems.some((p) => p.includes('bulk-action-table') && p.includes('rows must be a list of rows')), problems.join('\n'))
+})
+
+test('a chart slot carries the whole chart contract: title, summary, units, series, rows, the four states and every requirement', () => {
+  const trend = chartSlot({ id: 'trend-over-time', group: 'understand', job: 'See how a number is changing', props: { target: { type: 'number', description: 'A goal line' } }, states: ['default', 'many'], a11y: ['The target line is named in the legend'] })
+  assert.deepEqual(validateSlots([trend]), [])
+  assert.equal(trend.section, 'data-visualization')
+  assert.deepEqual(Object.keys(trend.props), [...Object.keys(CHART_CONTRACT.props), 'target'])
+  assert.deepEqual(trend.states, ['default', 'empty', 'loading', 'error', 'many'])
+  assert.ok(trend.a11y.includes('The same numbers as a table ("Show as table"), with the units in the column headers'))
+  // Dropping part of the contract is refused, so no chart ships without its table, its summary or its states.
+  const { summary: _s, ...rest } = trend.props
+  const broken: Slot = { ...trend, props: { ...rest, units: { type: 'text', description: 'Optional now' } }, states: ['default'], a11y: ['Something else'] }
+  const problems = validateSlots([broken])
+  assert.ok(problems.includes("slot trend-over-time: a chart needs the contract's summary prop"), problems.join(' | '))
+  assert.ok(problems.includes("slot trend-over-time: prop units must be the contract's (text, required)"))
+  assert.ok(problems.includes('slot trend-over-time: a chart shows the empty state'))
+  assert.ok(problems.some((p) => p.includes('keeps the contract\'s requirement "The same numbers as a table')))
+  assert.deepEqual(validateSlots([{ ...trend, section: 'slots' }]), ['slot trend-over-time: a chart is listed under data-visualization'])
+})
+
+test('key figures is listed under data visualization; every other starter slot under slots', () => {
+  assert.deepEqual(STARTER_SLOTS.filter((s) => s.section === 'data-visualization').map((s) => s.id), ['key-figures'])
+  assert.equal(STARTER_SLOTS.length, 18)
 })
