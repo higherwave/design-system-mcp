@@ -1,4 +1,4 @@
-import type { PagePattern, Slot } from './slots.js';
+import { type PagePattern, type Slot } from './slots.js';
 export declare const STARTER_SLOTS: Slot[];
 /**
  * The first page pattern, and the one the first release's gate renders in every system: review a list of requests, narrow it, act on

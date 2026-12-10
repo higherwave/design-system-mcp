@@ -1,3 +1,9 @@
+// The starter slots: the organisms the first release maps in every design system (18 of the 32 drawn from pages Signal Flow ships; decided
+// Dec 9, 2026), and the chart slots (data visualization, from Dec 10, 2026: trend over time and compare categories first). The other 14 (step-rail, grouped-list, recommendation-strip, trend-row, evidence-list, journey-map, priority-tree,
+// approval-steps, measure-card, verdict-panel, writer-with-preview, long-text-clamp, activity-log, connection-card) come in a later release.
+//
+// Changing a slot's id, removing a prop or making a prop required breaks every pattern and mapping that uses it: add, don't change.
+import { chartSlot } from './slots.js';
 const text = (description, required = false) => ({ type: 'text', description, ...(required ? { required } : {}) });
 const action = (description, required = false) => ({ type: 'action', description, ...(required ? { required } : {}) });
 const columns = {
@@ -93,6 +99,27 @@ export const STARTER_SLOTS = [
         states: ['default', 'loading'],
         a11y: ['Each value is read with its label', 'A trend is said in words as well as by an arrow'],
     },
+    // Charts: each is a job, not a chart type, and carries the whole chart contract (title, summary, units, series, rows, the table view and
+    // the empty, loading and error states). Interactions: tooltips on hover and keyboard focus, legend toggles, "Show as table"; no drill-down.
+    chartSlot({
+        id: 'trend-over-time', group: 'understand', job: 'How a measure moves over time, one line per series, against a target when there is one',
+        props: {
+            x: text('The row field that holds the period (a month, a week, a date), oldest row first', true),
+            target: { type: 'number', description: 'A level to compare against, drawn as a labelled line across the plot' },
+            targetLabel: text('What the target is called, shown on its line ("Target 75")'),
+        },
+        states: [],
+        a11y: ['Time runs left to right, oldest first, with the periods named on the axis', 'A target is a labelled line, never only a colour or a shaded band'],
+    }),
+    chartSlot({
+        id: 'compare-categories', group: 'understand', job: 'Compare one measure across categories, as bars that start at zero',
+        props: {
+            category: text('The row field that names each bar', true),
+            sort: { type: 'enum', values: ['value', 'name'], description: 'The order the bars start in (largest first, or by name); the reader can change it' },
+        },
+        states: [],
+        a11y: ['Bars start at zero, so their lengths compare honestly', 'The sort is a control that says which order is on, in words'],
+    }),
     // Decide and approve
     {
         id: 'choice-cards', group: 'decide-and-approve', job: 'Pick one of a few options, see which is picked',

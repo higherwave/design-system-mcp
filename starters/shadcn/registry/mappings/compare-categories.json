@@ -1,0 +1,143 @@
+{
+  "slot": "compare-categories",
+  "components": [
+    {
+      "name": "Card",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "CardHeader",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "CardTitle",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "CardDescription",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "CardContent",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "CardFooter",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "ChartContainer",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "ChartTooltip",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "ChartTooltipContent",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "ChartLegend",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "ChartLegendContent",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Tabs",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "TabsList",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "TabsTrigger",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "TabsContent",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Table",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "TableHeader",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "TableRow",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "TableHead",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "TableBody",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "TableCell",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Skeleton",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Alert",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "AlertDescription",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Button",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "BarChart",
+      "import": "recharts"
+    },
+    {
+      "name": "Bar",
+      "import": "recharts"
+    },
+    {
+      "name": "CartesianGrid",
+      "import": "recharts"
+    },
+    {
+      "name": "XAxis",
+      "import": "recharts"
+    },
+    {
+      "name": "YAxis",
+      "import": "recharts"
+    }
+  ],
+  "props": {
+    "title": "CardTitle",
+    "summary": "CardDescription; also the chart's accessible description",
+    "units": "The YAxis label, the tooltip value and the table headers (\"Health (score)\")",
+    "series": "ChartContainer config: one entry per series key, label = name, color = var(--chart-N) in order; a hidden series keeps its colour",
+    "rows": "The Recharts data, and the Table under the \"Table\" tab",
+    "asOf": "\"As of\" line in the CardFooter, text-muted-foreground",
+    "category": "XAxis dataKey; the YAxis domain starts at 0",
+    "sort": "The order of the rows passed in; a ghost Button beside the tabs changes it and says the order that is on (\"Sorted by value\")"
+  },
+  "states": {
+    "default": "The chart in a Card, with Tabs (Chart | Table) above it",
+    "empty": "A short paragraph in place of the plot (\"No data for this period\"); the title and summary stay",
+    "loading": "Skeleton the plot's size in place of the plot",
+    "error": "Alert (variant destructive) in place of the plot, saying what could not load"
+  },
+  "gaps": [],
+  "confirmedBy": null
+}

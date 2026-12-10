@@ -1,0 +1,75 @@
+{
+  "slot": "trend-over-time",
+  "components": [
+    {
+      "name": "LineChart",
+      "import": "@carbon/charts-react"
+    },
+    {
+      "name": "ContentSwitcher",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "Switch",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "DataTable",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "Table",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "TableHead",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "TableRow",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "TableHeader",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "TableBody",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "TableCell",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "SkeletonPlaceholder",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "InlineNotification",
+      "import": "@carbon/react"
+    }
+  ],
+  "props": {
+    "title": "Our own heading above the chart (role('heading-4')); the chart's own title option is left off so it is not said twice",
+    "summary": "A paragraph under the title, in role('body'); also the chart's accessible description",
+    "units": "The value axis title, the tooltip value and the table headers (\"Health (score)\")",
+    "series": "Rows are reshaped to Carbon Charts' long form ({ group: series name, key, value }); series order sets colour order",
+    "rows": "The plot's data and the DataTable under the \"Table\" switch",
+    "asOf": "\"As of\" line under the summary, in role('label')",
+    "x": "The bottom axis (scaleType labels), titled by the period",
+    "target": "axes.left.thresholds: a dashed line at the value",
+    "targetLabel": "The threshold's label, shown on the line and in its tooltip"
+  },
+  "states": {
+    "default": "The chart, with a ContentSwitcher (Chart | Table) above it",
+    "empty": "A short paragraph in place of the plot (\"No data for this period\"); the title and summary stay",
+    "loading": "SkeletonPlaceholder the plot's size in place of the plot",
+    "error": "InlineNotification (kind error, low contrast) in place of the plot, saying what could not load"
+  },
+  "gaps": [
+    "Carbon Charts draws with its own palette (Carbon's categorical order), not the chart tokens; the chart tokens' defaults are the same colours, so a team that changes them must pass them to the chart's color.scale option",
+    "Keyboard: the plot's points are not reached by Tab, so tooltips open on hover only; the Table view carries every value for keyboard and screen-reader users"
+  ],
+  "confirmedBy": null
+}

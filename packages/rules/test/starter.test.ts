@@ -55,12 +55,12 @@ test('the allowlist is exactly the components the folder holds, and the barrel e
 })
 
 test('the component sources use only the starter\'s dependencies', () => {
-  const deps = new Set(['react', 'radix-ui', 'class-variance-authority', 'lucide-react', '@/lib/utils', './button'])
+  const deps = new Set(['react', 'radix-ui', 'class-variance-authority', 'lucide-react', 'recharts', '@/lib/utils', './button'])
   for (const f of readdirSync(ui).filter((f) => f.endsWith('.tsx'))) {
     for (const m of read(`src/components/ui/${f}`).matchAll(/from "([^"]+)"/g)) assert.ok(deps.has(m[1]), `${f} imports ${m[1]}`)
   }
   const pkg = json('package.json')
-  for (const d of ['react', 'radix-ui', 'class-variance-authority', 'lucide-react', 'clsx', 'tailwind-merge', 'tailwindcss', 'tw-animate-css']) assert.ok(pkg.dependencies[d] ?? pkg.devDependencies?.[d], d)
+  for (const d of ['react', 'radix-ui', 'class-variance-authority', 'lucide-react', 'recharts', 'clsx', 'tailwind-merge', 'tailwindcss', 'tw-animate-css']) assert.ok(pkg.dependencies[d] ?? pkg.devDependencies?.[d], d)
 })
 
 test('the starter builds into a pack, and the source rules read its one import path', () => {

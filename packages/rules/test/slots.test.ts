@@ -10,11 +10,12 @@ import { readPack, writePack } from '@higherwave/design-rules/pack'
 
 const pattern = (slots: PagePattern['slots']): PagePattern => ({ id: 'p', job: 'A job', title: 'A page', slots })
 
-test('the starter slots are the 18 decided for the first release, grouped by job', () => {
-  assert.deepEqual(STARTER_SLOTS.map((s) => s.id).sort(), [
+test('the starter slots are the 18 decided for the first release and the chart slots, grouped by job', () => {
+  assert.deepEqual(STARTER_SLOTS.filter((s) => !s.chart).map((s) => s.id).sort(), [
     'bulk-action-table', 'choice-cards', 'confirm-dialog', 'data-table', 'detail-panel', 'edit-bar', 'empty-state', 'expandable-table', 'filter-rail',
     'form-section', 'inline-notice', 'key-figures', 'loading-skeleton', 'page-banner', 'page-title-region', 'people-and-roles', 'setup-wizard', 'status-card-grid',
   ])
+  assert.deepEqual(STARTER_SLOTS.filter((s) => s.chart).map((s) => s.id), ['trend-over-time', 'compare-categories'])
   assert.deepEqual(validateSlots(STARTER_SLOTS), [])
   // Every list a person scans must be able to show empty, loading and many: the states previews switch between.
   for (const id of ['data-table', 'expandable-table', 'bulk-action-table']) {
@@ -141,7 +142,8 @@ test('a chart slot carries the whole chart contract: title, summary, units, seri
   assert.deepEqual(validateSlots([{ ...trend, section: 'slots' }]), ['slot trend-over-time: a chart is listed under data-visualization'])
 })
 
-test('key figures is listed under data visualization; every other starter slot under slots', () => {
-  assert.deepEqual(STARTER_SLOTS.filter((s) => s.section === 'data-visualization').map((s) => s.id), ['key-figures'])
-  assert.equal(STARTER_SLOTS.length, 18)
+test('key figures and the charts are listed under data visualization; every other starter slot under slots', () => {
+  assert.deepEqual(STARTER_SLOTS.filter((s) => s.section === 'data-visualization').map((s) => s.id), ['key-figures', 'trend-over-time', 'compare-categories'])
+  assert.equal(STARTER_SLOTS.length, 20)
+  for (const s of STARTER_SLOTS.filter((x) => x.chart)) for (const st of ['default', 'empty', 'loading', 'error'] as const) assert.ok(s.states.includes(st), `${s.id} shows ${st}`)
 })

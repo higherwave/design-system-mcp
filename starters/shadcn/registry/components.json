@@ -156,6 +156,34 @@
       "import": "@/components/ui"
     },
     {
+      "name": "ChartContainer",
+      "import": "@/components/ui",
+      "notes": "Every chart: holds the series config (label and colour per series, colour from --chart-1 to --chart-8 in order) and sizes the Recharts chart inside it. Recharts primitives (LineChart, BarChart, Line, Bar, axes) come from recharts."
+    },
+    {
+      "name": "ChartLegend",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "ChartLegendContent",
+      "import": "@/components/ui",
+      "notes": "Always with two or more series, so series are never told apart by colour alone."
+    },
+    {
+      "name": "ChartStyle",
+      "import": "@/components/ui",
+      "notes": "Used inside ChartContainer; not needed in a page."
+    },
+    {
+      "name": "ChartTooltip",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "ChartTooltipContent",
+      "import": "@/components/ui",
+      "notes": "The tooltip: exact value with its series name. Keep Recharts' accessibilityLayer on so it also opens from the keyboard."
+    },
+    {
       "name": "Checkbox",
       "import": "@/components/ui",
       "notes": "Filters and row selection. Always with a Label."

@@ -44,6 +44,10 @@ Tailwind's own 600 and 700 steps, ordered so that neighbouring series stay apart
 scale and status colours. The dark theme keeps the same order, so a series keeps its colour in both. Every chart check passes in both
 themes (`packages/rules/test/starter.test.ts`).
 
+Charts are shadcn's own `chart.tsx` (ChartContainer, tooltip and legend, from the new-york-v4 registry; only its `cn` import is changed to
+`@/lib/utils`) around Recharts, so the app needs `recharts`. Give each series `color: "var(--chart-N)"` in order, and keep Recharts'
+`accessibilityLayer` on so tooltips open from the keyboard. The chart slots' mappings say how each part of the chart contract is drawn.
+
 ## Updating the components
 
 They are shadcn's `new-york-v4` sources with `cn` imported from `@/lib/utils`. A test (`packages/rules/test/starter.test.ts`) checks the
