@@ -4,4 +4,7 @@ export * from './contrast.js';
 export * from './rendered.js';
 export * from './slots.js';
 export * from './starterSlots.js';
+export * from './coreTokens.js';
+export * from './importTokens.js';
+export { parseColor, flatten, type ParsedColor } from './color.js';
 export { parseTokens, profileTokens, type TokenProfile } from './scss.js';

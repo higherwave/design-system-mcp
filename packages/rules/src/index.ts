@@ -3,6 +3,7 @@
 //   tokens     the token registry against the stylesheet that defines the tokens
 //   contrast   WCAG contrast, and the registry's colour pairs against that stylesheet
 //   rendered   rules over a snapshot of a page a browser has drawn (reading the snapshot is the caller's job)
+//   import     tokens from DTCG, CSS variables or Tailwind v4 read into the core tokens (coreTokens.ts)
 //   slots      slots and page patterns (the vocabulary every design system maps), with the starter slots and patterns
 // Every rule is deterministic: the same input gives the same result, everywhere.
 export * from './source.ts'
@@ -11,4 +12,7 @@ export * from './contrast.ts'
 export * from './rendered.ts'
 export * from './slots.ts'
 export * from './starterSlots.ts'
+export * from './coreTokens.ts'
+export * from './importTokens.ts'
+export { parseColor, flatten, type ParsedColor } from './color.ts'
 export { parseTokens, profileTokens, type TokenProfile } from './scss.ts'

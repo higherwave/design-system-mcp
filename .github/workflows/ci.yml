@@ -36,5 +36,5 @@ jobs:
         run: npx design-rules tokens app/src/theme.scss --pack dist/pack
       - name: Colour pairs are readable (contrast)
         run: npx design-rules contrast app/src/theme.scss --pack dist/pack
-      - name: The registry and the app's stylesheet agree (package tests, with the app checked out)
-        run: APP_THEME=app/src/theme.scss node --experimental-strip-types --no-warnings --test packages/rules/test/checks.test.ts
+      - name: The registry, token import and core tokens agree with the app (package tests, with the app checked out)
+        run: APP_THEME=app/src/theme.scss APP_ROOT=app node --experimental-strip-types --no-warnings --test packages/rules/test/checks.test.ts packages/rules/test/importTokens.test.ts

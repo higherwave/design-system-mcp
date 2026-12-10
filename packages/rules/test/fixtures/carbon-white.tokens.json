@@ -1,0 +1,756 @@
+{
+  "$description": "Carbon white theme (IBM, Apache-2.0) as DTCG, generated from @carbon/themes 11.86.0, @carbon/type and @carbon/layout. A test fixture for token import.",
+  "color": {
+    "$type": "color",
+    "ai-aura-end": {
+      "$value": "rgba(255, 255, 255, 0)"
+    },
+    "ai-aura-hover-background": {
+      "$value": "#edf5ff"
+    },
+    "ai-aura-hover-end": {
+      "$value": "rgba(255, 255, 255, 0)"
+    },
+    "ai-aura-hover-start": {
+      "$value": "rgba(69, 137, 255, 0.32)"
+    },
+    "ai-aura-start": {
+      "$value": "rgba(69, 137, 255, 0.1)"
+    },
+    "ai-aura-start-sm": {
+      "$value": "rgba(69, 137, 255, 0.16)"
+    },
+    "ai-border-end": {
+      "$value": "#78a9ff"
+    },
+    "ai-border-start": {
+      "$value": "rgba(166, 200, 255, 0.64)"
+    },
+    "ai-border-strong": {
+      "$value": "#4589ff"
+    },
+    "ai-drop-shadow": {
+      "$value": "rgba(15, 98, 254, 0.1)"
+    },
+    "ai-inner-shadow": {
+      "$value": "rgba(69, 137, 255, 0.1)"
+    },
+    "ai-overlay": {
+      "$value": "rgba(0, 17, 65, 0.5)"
+    },
+    "ai-popover-background": {
+      "$value": "#ffffff"
+    },
+    "ai-popover-caret-bottom": {
+      "$value": "#78a9ff"
+    },
+    "ai-popover-caret-bottom-background": {
+      "$value": "#eaf1ff"
+    },
+    "ai-popover-caret-bottom-background-actions": {
+      "$value": "#e9effa"
+    },
+    "ai-popover-caret-center": {
+      "$value": "#a0c3ff"
+    },
+    "ai-popover-shadow-outer-01": {
+      "$value": "rgba(0, 67, 206, 0.06)"
+    },
+    "ai-popover-shadow-outer-02": {
+      "$value": "rgba(0, 0, 0, 0.04)"
+    },
+    "ai-skeleton-background": {
+      "$value": "#d0e2ff"
+    },
+    "ai-skeleton-element-background": {
+      "$value": "#4589ff"
+    },
+    "background": {
+      "$value": "#ffffff"
+    },
+    "background-active": {
+      "$value": "rgba(141, 141, 141, 0.5)"
+    },
+    "background-brand": {
+      "$value": "#0f62fe"
+    },
+    "background-hover": {
+      "$value": "rgba(141, 141, 141, 0.12)"
+    },
+    "background-inverse": {
+      "$value": "#393939"
+    },
+    "background-inverse-hover": {
+      "$value": "#474747"
+    },
+    "background-selected": {
+      "$value": "rgba(141, 141, 141, 0.2)"
+    },
+    "background-selected-hover": {
+      "$value": "rgba(141, 141, 141, 0.32)"
+    },
+    "border-disabled": {
+      "$value": "#c6c6c6"
+    },
+    "border-interactive": {
+      "$value": "#0f62fe"
+    },
+    "border-inverse": {
+      "$value": "#161616"
+    },
+    "border-strong-01": {
+      "$value": "#8d8d8d"
+    },
+    "border-strong-02": {
+      "$value": "#8d8d8d"
+    },
+    "border-strong-03": {
+      "$value": "#8d8d8d"
+    },
+    "border-subtle-00": {
+      "$value": "#e0e0e0"
+    },
+    "border-subtle-01": {
+      "$value": "#c6c6c6"
+    },
+    "border-subtle-02": {
+      "$value": "#e0e0e0"
+    },
+    "border-subtle-03": {
+      "$value": "#c6c6c6"
+    },
+    "border-subtle-selected-01": {
+      "$value": "#c6c6c6"
+    },
+    "border-subtle-selected-02": {
+      "$value": "#c6c6c6"
+    },
+    "border-subtle-selected-03": {
+      "$value": "#c6c6c6"
+    },
+    "border-tile-01": {
+      "$value": "#c6c6c6"
+    },
+    "border-tile-02": {
+      "$value": "#a8a8a8"
+    },
+    "border-tile-03": {
+      "$value": "#c6c6c6"
+    },
+    "chat-avatar-agent": {
+      "$value": "#393939"
+    },
+    "chat-avatar-bot": {
+      "$value": "#6f6f6f"
+    },
+    "chat-avatar-user": {
+      "$value": "#0f62fe"
+    },
+    "chat-bubble-agent": {
+      "$value": "#ffffff"
+    },
+    "chat-bubble-agent-text": {
+      "$value": "#161616"
+    },
+    "chat-bubble-border": {
+      "$value": "#e0e0e0"
+    },
+    "chat-bubble-user": {
+      "$value": "#e0e0e0"
+    },
+    "chat-bubble-user-text": {
+      "$value": "#161616"
+    },
+    "chat-button": {
+      "$value": "#0f62fe"
+    },
+    "chat-button-active": {
+      "$value": "rgba(141, 141, 141, 0.5)"
+    },
+    "chat-button-hover": {
+      "$value": "rgba(141, 141, 141, 0.12)"
+    },
+    "chat-button-selected": {
+      "$value": "rgba(141, 141, 141, 0.2)"
+    },
+    "chat-button-text-hover": {
+      "$value": "#0043ce"
+    },
+    "chat-button-text-selected": {
+      "$value": "#525252"
+    },
+    "chat-header-background": {
+      "$value": "#ffffff"
+    },
+    "chat-header-text": {
+      "$value": "#161616"
+    },
+    "chat-prompt-background": {
+      "$value": "#ffffff"
+    },
+    "chat-prompt-border-end": {
+      "$value": "rgba(244, 244, 244, 0)"
+    },
+    "chat-prompt-border-start": {
+      "$value": "#f4f4f4"
+    },
+    "chat-prompt-text": {
+      "$value": "#161616"
+    },
+    "chat-shell-background": {
+      "$value": "#ffffff"
+    },
+    "field-01": {
+      "$value": "#f4f4f4"
+    },
+    "field-02": {
+      "$value": "#ffffff"
+    },
+    "field-03": {
+      "$value": "#f4f4f4"
+    },
+    "field-hover-01": {
+      "$value": "#e8e8e8"
+    },
+    "field-hover-02": {
+      "$value": "#e8e8e8"
+    },
+    "field-hover-03": {
+      "$value": "#e8e8e8"
+    },
+    "focus": {
+      "$value": "#0f62fe"
+    },
+    "focus-inset": {
+      "$value": "#ffffff"
+    },
+    "focus-inverse": {
+      "$value": "#ffffff"
+    },
+    "highlight": {
+      "$value": "#d0e2ff"
+    },
+    "icon-disabled": {
+      "$value": "rgba(22, 22, 22, 0.25)"
+    },
+    "icon-interactive": {
+      "$value": "#0f62fe"
+    },
+    "icon-inverse": {
+      "$value": "#ffffff"
+    },
+    "icon-on-color": {
+      "$value": "#ffffff"
+    },
+    "icon-on-color-disabled": {
+      "$value": "#8d8d8d"
+    },
+    "icon-primary": {
+      "$value": "#161616"
+    },
+    "icon-secondary": {
+      "$value": "#525252"
+    },
+    "interactive": {
+      "$value": "#0f62fe"
+    },
+    "layer-01": {
+      "$value": "#f4f4f4"
+    },
+    "layer-02": {
+      "$value": "#ffffff"
+    },
+    "layer-03": {
+      "$value": "#f4f4f4"
+    },
+    "layer-accent-01": {
+      "$value": "#e0e0e0"
+    },
+    "layer-accent-02": {
+      "$value": "#e0e0e0"
+    },
+    "layer-accent-03": {
+      "$value": "#e0e0e0"
+    },
+    "layer-accent-active-01": {
+      "$value": "#a8a8a8"
+    },
+    "layer-accent-active-02": {
+      "$value": "#a8a8a8"
+    },
+    "layer-accent-active-03": {
+      "$value": "#a8a8a8"
+    },
+    "layer-accent-hover-01": {
+      "$value": "#d1d1d1"
+    },
+    "layer-accent-hover-02": {
+      "$value": "#d1d1d1"
+    },
+    "layer-accent-hover-03": {
+      "$value": "#d1d1d1"
+    },
+    "layer-active-01": {
+      "$value": "#c6c6c6"
+    },
+    "layer-active-02": {
+      "$value": "#c6c6c6"
+    },
+    "layer-active-03": {
+      "$value": "#c6c6c6"
+    },
+    "layer-background-01": {
+      "$value": "#ffffff"
+    },
+    "layer-background-02": {
+      "$value": "#f4f4f4"
+    },
+    "layer-background-03": {
+      "$value": "#ffffff"
+    },
+    "layer-hover-01": {
+      "$value": "#e8e8e8"
+    },
+    "layer-hover-02": {
+      "$value": "#e8e8e8"
+    },
+    "layer-hover-03": {
+      "$value": "#e8e8e8"
+    },
+    "layer-selected-01": {
+      "$value": "#e0e0e0"
+    },
+    "layer-selected-02": {
+      "$value": "#e0e0e0"
+    },
+    "layer-selected-03": {
+      "$value": "#e0e0e0"
+    },
+    "layer-selected-disabled": {
+      "$value": "#8d8d8d"
+    },
+    "layer-selected-hover-01": {
+      "$value": "#d1d1d1"
+    },
+    "layer-selected-hover-02": {
+      "$value": "#d1d1d1"
+    },
+    "layer-selected-hover-03": {
+      "$value": "#d1d1d1"
+    },
+    "layer-selected-inverse": {
+      "$value": "#161616"
+    },
+    "link-inverse": {
+      "$value": "#78a9ff"
+    },
+    "link-inverse-active": {
+      "$value": "#f4f4f4"
+    },
+    "link-inverse-hover": {
+      "$value": "#a6c8ff"
+    },
+    "link-inverse-visited": {
+      "$value": "#be95ff"
+    },
+    "link-primary": {
+      "$value": "#0f62fe"
+    },
+    "link-primary-hover": {
+      "$value": "#0043ce"
+    },
+    "link-secondary": {
+      "$value": "#0043ce"
+    },
+    "link-visited": {
+      "$value": "#8a3ffc"
+    },
+    "overlay": {
+      "$value": "rgba(0, 0, 0, 0.6)"
+    },
+    "shadow": {
+      "$value": "rgba(0, 0, 0, 0.3)"
+    },
+    "skeleton-background": {
+      "$value": "#e8e8e8"
+    },
+    "skeleton-element": {
+      "$value": "#c6c6c6"
+    },
+    "support-caution-major": {
+      "$value": "#ff832b"
+    },
+    "support-caution-minor": {
+      "$value": "#f1c21b"
+    },
+    "support-caution-undefined": {
+      "$value": "#8a3ffc"
+    },
+    "support-error": {
+      "$value": "#da1e28"
+    },
+    "support-error-inverse": {
+      "$value": "#fa4d56"
+    },
+    "support-info": {
+      "$value": "#0043ce"
+    },
+    "support-info-inverse": {
+      "$value": "#4589ff"
+    },
+    "support-success": {
+      "$value": "#24a148"
+    },
+    "support-success-inverse": {
+      "$value": "#42be65"
+    },
+    "support-warning": {
+      "$value": "#f1c21b"
+    },
+    "support-warning-inverse": {
+      "$value": "#f1c21b"
+    },
+    "syntax-angle-bracket": {
+      "$value": "#697077"
+    },
+    "syntax-annotation": {
+      "$value": "#007d79"
+    },
+    "syntax-arithmetic-operator": {
+      "$value": "#343a3f"
+    },
+    "syntax-atom": {
+      "$value": "#161616"
+    },
+    "syntax-attribute": {
+      "$value": "#00539a"
+    },
+    "syntax-attribute-name": {
+      "$value": "#00539a"
+    },
+    "syntax-attribute-value": {
+      "$value": "#161616"
+    },
+    "syntax-bitwise-operator": {
+      "$value": "#343a3f"
+    },
+    "syntax-block-comment": {
+      "$value": "#198038"
+    },
+    "syntax-bool": {
+      "$value": "#161616"
+    },
+    "syntax-brace": {
+      "$value": "#343a3f"
+    },
+    "syntax-bracket": {
+      "$value": "#343a3f"
+    },
+    "syntax-character": {
+      "$value": "#161616"
+    },
+    "syntax-class-name": {
+      "$value": "#007d79"
+    },
+    "syntax-color": {
+      "$value": "#161616"
+    },
+    "syntax-comment": {
+      "$value": "#198038"
+    },
+    "syntax-compare-operator": {
+      "$value": "#343a3f"
+    },
+    "syntax-constant": {
+      "$value": "#0f62fe"
+    },
+    "syntax-content": {
+      "$value": "#161616"
+    },
+    "syntax-content-separator": {
+      "$value": "#343a3f"
+    },
+    "syntax-control-keyword": {
+      "$value": "#6929c4"
+    },
+    "syntax-control-operator": {
+      "$value": "#6929c4"
+    },
+    "syntax-definition": {
+      "$value": "#00539a"
+    },
+    "syntax-definition-keyword": {
+      "$value": "#00539a"
+    },
+    "syntax-definition-operator": {
+      "$value": "#00539a"
+    },
+    "syntax-deleted": {
+      "$value": "#ffd7d9"
+    },
+    "syntax-deref-operator": {
+      "$value": "#343a3f"
+    },
+    "syntax-doc-comment": {
+      "$value": "#198038"
+    },
+    "syntax-doc-string": {
+      "$value": "#161616"
+    },
+    "syntax-document-meta": {
+      "$value": "#198038"
+    },
+    "syntax-emphasis": {
+      "$value": "#161616"
+    },
+    "syntax-escape": {
+      "$value": "#343a3f"
+    },
+    "syntax-float": {
+      "$value": "#198038"
+    },
+    "syntax-function": {
+      "$value": "#8e6a00"
+    },
+    "syntax-heading": {
+      "$value": "#00539a"
+    },
+    "syntax-heading-1": {
+      "$value": "#00539a"
+    },
+    "syntax-heading-2": {
+      "$value": "#00539a"
+    },
+    "syntax-heading-3": {
+      "$value": "#00539a"
+    },
+    "syntax-heading-4": {
+      "$value": "#00539a"
+    },
+    "syntax-heading-5": {
+      "$value": "#00539a"
+    },
+    "syntax-heading-6": {
+      "$value": "#00539a"
+    },
+    "syntax-inserted": {
+      "$value": "#a7f0ba"
+    },
+    "syntax-integer": {
+      "$value": "#198038"
+    },
+    "syntax-invalid": {
+      "$value": "#da1e28"
+    },
+    "syntax-keyword": {
+      "$value": "#0f62fe"
+    },
+    "syntax-label-name": {
+      "$value": "#0f62fe"
+    },
+    "syntax-line-comment": {
+      "$value": "#198038"
+    },
+    "syntax-link": {
+      "$value": "#0f62fe"
+    },
+    "syntax-list": {
+      "$value": "#161616"
+    },
+    "syntax-literal": {
+      "$value": "#161616"
+    },
+    "syntax-local": {
+      "$value": "#0f62fe"
+    },
+    "syntax-logic-operator": {
+      "$value": "#343a3f"
+    },
+    "syntax-macro-name": {
+      "$value": "#161616"
+    },
+    "syntax-meta": {
+      "$value": "#198038"
+    },
+    "syntax-modifier": {
+      "$value": "#0f62fe"
+    },
+    "syntax-module-keyword": {
+      "$value": "#6929c4"
+    },
+    "syntax-monospace": {
+      "$value": "#161616"
+    },
+    "syntax-name": {
+      "$value": "#0f62fe"
+    },
+    "syntax-namespace": {
+      "$value": "#007d79"
+    },
+    "syntax-null": {
+      "$value": "#161616"
+    },
+    "syntax-number": {
+      "$value": "#198038"
+    },
+    "syntax-operator": {
+      "$value": "#343a3f"
+    },
+    "syntax-operator-keyword": {
+      "$value": "#0f62fe"
+    },
+    "syntax-paren": {
+      "$value": "#343a3f"
+    },
+    "syntax-processing-instruction": {
+      "$value": "#161616"
+    },
+    "syntax-property-name": {
+      "$value": "#00539a"
+    },
+    "syntax-punctuation": {
+      "$value": "#343a3f"
+    },
+    "syntax-quote": {
+      "$value": "#198038"
+    },
+    "syntax-regexp": {
+      "$value": "#6929c4"
+    },
+    "syntax-self": {
+      "$value": "#007d79"
+    },
+    "syntax-separator": {
+      "$value": "#343a3f"
+    },
+    "syntax-special": {
+      "$value": "#0f62fe"
+    },
+    "syntax-special-string": {
+      "$value": "#8a3ffc"
+    },
+    "syntax-square-bracket": {
+      "$value": "#343a3f"
+    },
+    "syntax-standard": {
+      "$value": "#0f62fe"
+    },
+    "syntax-strikethrough": {
+      "$value": "#161616"
+    },
+    "syntax-string": {
+      "$value": "#161616"
+    },
+    "syntax-strong": {
+      "$value": "#161616"
+    },
+    "syntax-tag": {
+      "$value": "#007d79"
+    },
+    "syntax-tag-name": {
+      "$value": "#007d79"
+    },
+    "syntax-type": {
+      "$value": "#007d79"
+    },
+    "syntax-type-name": {
+      "$value": "#007d79"
+    },
+    "syntax-type-operator": {
+      "$value": "#007d79"
+    },
+    "syntax-unit": {
+      "$value": "#198038"
+    },
+    "syntax-update-operator": {
+      "$value": "#343a3f"
+    },
+    "syntax-url": {
+      "$value": "#343a3f"
+    },
+    "syntax-variable": {
+      "$value": "#0f62fe"
+    },
+    "syntax-variable-name": {
+      "$value": "#0f62fe"
+    },
+    "text-disabled": {
+      "$value": "rgba(22, 22, 22, 0.25)"
+    },
+    "text-error": {
+      "$value": "#da1e28"
+    },
+    "text-helper": {
+      "$value": "#6f6f6f"
+    },
+    "text-inverse": {
+      "$value": "#ffffff"
+    },
+    "text-on-color": {
+      "$value": "#ffffff"
+    },
+    "text-on-color-disabled": {
+      "$value": "#8d8d8d"
+    },
+    "text-placeholder": {
+      "$value": "rgba(22, 22, 22, 0.4)"
+    },
+    "text-primary": {
+      "$value": "#161616"
+    },
+    "text-secondary": {
+      "$value": "#525252"
+    },
+    "toggle-off": {
+      "$value": "#8d8d8d"
+    }
+  },
+  "font": {
+    "$type": "fontFamily",
+    "family-sans": {
+      "$value": "'IBM Plex Sans', system-ui, -apple-system, BlinkMacSystemFont, '.SFNSText-Regular', sans-serif"
+    }
+  },
+  "spacing": {
+    "10": {
+      "$value": "4rem"
+    },
+    "11": {
+      "$value": "5rem"
+    },
+    "12": {
+      "$value": "6rem"
+    },
+    "13": {
+      "$value": "10rem"
+    },
+    "$type": "dimension",
+    "01": {
+      "$value": "0.125rem"
+    },
+    "02": {
+      "$value": "0.25rem"
+    },
+    "03": {
+      "$value": "0.5rem"
+    },
+    "04": {
+      "$value": "0.75rem"
+    },
+    "05": {
+      "$value": "1rem"
+    },
+    "06": {
+      "$value": "1.5rem"
+    },
+    "07": {
+      "$value": "2rem"
+    },
+    "08": {
+      "$value": "2.5rem"
+    },
+    "09": {
+      "$value": "3rem"
+    }
+  }
+}

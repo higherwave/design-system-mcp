@@ -1,0 +1,42 @@
+// The core tokens, release 1.0: the names every design system is read into, whatever it calls them (primary, muted, radius...). Previews,
+// slot mappings and contrast pairs speak this vocabulary, so a system imported from DTCG, CSS variables or Tailwind looks the same to them.
+// The hosted app keeps the same list (server/timbre-core.ts in Signal Flow, with tiers and descriptions); a test keeps the two in step.
+
+export type CoreTokenType = 'color' | 'font' | 'length' | 'number' | 'enum'
+
+export type CoreToken = {
+  id: string
+  type: CoreTokenType
+  default: string
+  /** Bounded numbers and lengths: the range a value may take. */
+  min?: number
+  max?: number
+  unit?: string
+  options?: string[]
+}
+
+const color = (id: string, def: string): CoreToken => ({ id, type: 'color', default: def })
+
+export const CORE_TOKENS: CoreToken[] = [
+  color('background', '#ffffff'),
+  color('foreground', '#0f172a'),
+  color('primary', '#2563eb'),
+  color('primary-foreground', '#ffffff'),
+  color('secondary', '#f1f5f9'),
+  color('secondary-foreground', '#0f172a'),
+  color('muted', '#f1f5f9'),
+  color('muted-foreground', '#475569'),
+  color('accent', '#f1f5f9'),
+  color('accent-foreground', '#0f172a'),
+  color('destructive', '#dc2626'),
+  color('destructive-foreground', '#ffffff'),
+  color('border', '#e2e8f0'),
+  color('input-border', '#e2e8f0'),
+  color('ring', '#2563eb'),
+  { id: 'font-sans', type: 'font', default: 'Inter, system-ui, sans-serif' },
+  { id: 'radius', type: 'length', default: '8px', min: 0, max: 16, unit: 'px' },
+  { id: 'density', type: 'enum', default: 'comfortable', options: ['compact', 'comfortable', 'spacious'] },
+  { id: 'font-size-base', type: 'number', default: '16', min: 14, max: 18, unit: 'px' },
+  { id: 'type-scale', type: 'number', default: '1.2', min: 1.1, max: 1.333 },
+  { id: 'spacing-base', type: 'number', default: '4', min: 3, max: 6, unit: 'px' },
+]

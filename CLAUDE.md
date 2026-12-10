@@ -22,6 +22,8 @@ This repo is the kit: brand-neutral code that governs a Carbon-based design syst
   JavaScript, since Node will not strip types under `node_modules`), and `test/release.test.ts` fails when they are behind.
 - Slots (`packages/rules/src/starterSlots.ts`) are a contract every pattern and mapping depends on: add slots and optional props, never
   rename an id, remove a prop or make one required. Every starter pattern must pass `validatePattern` (a test checks).
+- `coreTokens.ts` must match the hosted app's list (Signal Flow `server/timbre-core.ts`); a test compares them when the app is checked
+  out. Token import never runs a team's code, and a token it cannot place is a stated default or a problem, never a silent guess.
 - A new or changed rule needs a test (`test/validate.test.ts` for source rules, `packages/rules/test/` for the others), and every pattern snippet in `registry/patterns/` must still pass.
 - Changing `registry/tokens.json`? The app's `theme.scss` must agree: CI checks it against the app named by the repository variable
   `APP_REPO` (`npm run check:tokens -- <theme.scss>` locally). Where the app deliberately differs from the
