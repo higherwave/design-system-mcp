@@ -25,7 +25,7 @@ test('a clean page has no findings and scores 100', () => {
 })
 
 test('every rule is in the published pack with a reason and a fix, and no finding names a rule that is not', () => {
-  assert.equal(RULE_PACK, '1.0')
+  assert.equal(RULE_PACK, '1.1')
   assert.ok(CORE_RULES.length >= 10 && CORE_RULES.every((r) => r.reason.length > 40 && r.fix.length > 10))
   assert.equal(new Set(CORE_RULES.map((r) => r.id)).size, CORE_RULES.length)
   const s = clean()
@@ -167,4 +167,27 @@ test('an owner’s rule is scoped to a product, can be switched off, and an exce
   assert.deepEqual(set.findings.find((f) => f.rule === 'custom:x')!.excepted, { reason: 'Legacy page', until: '2027-01-01' }, 'still listed, with the reason')
   const core = evaluate({ ...s, page: { ...s.page, lang: false } }, PALETTE, 'Inter', { exceptions: { 'page-language': { reason: 'Prototype only', until: '2027-01-01' } } })
   assert.equal(core.errors, 0, 'a core rule can be set aside for one page too')
+})
+
+test('charts: a name and a summary or table, words for two or more colours, bars from zero, five slices at most', () => {
+  const s = clean()
+  const good = { sel: 'figure.ok', named: true, alternative: true, colours: 2, legend: 2, bars: { count: 4, base: 0 }, slices: 0 }
+  s.charts = [
+    good,
+    { ...good, sel: 'svg.bare', named: false, alternative: false, legend: 0, bars: { count: 6, base: 50 } }, // no name, no summary, 2 colours no legend, bars from 50
+    { ...good, sel: 'svg.pie', bars: null, slices: 7, colours: 7, legend: 7 }, // seven slices
+    { ...good, sel: 'canvas.one', alternative: false, colours: 0, legend: 0, bars: null }, // named, but no summary or table
+    { ...good, sel: 'svg.axisless', bars: { count: 3, base: null } }, // no axis label at the base: not guessed at
+  ]
+  const r = evaluate(s, PALETTE, 'Inter, system-ui, sans-serif')
+  const by = (id: string) => r.findings.find((f) => f.rule === id)
+  assert.deepEqual(by('chart-text-alternative')?.examples, ['svg.bare: no name, no summary or table', 'canvas.one: no summary or table'])
+  assert.equal(by('chart-text-alternative')?.severity, 'error')
+  assert.deepEqual(by('chart-legend')?.examples, ['svg.bare: 2 colours and no legend'])
+  assert.deepEqual(by('bars-from-zero')?.examples, ['svg.bare: bars start at 50'])
+  assert.deepEqual(by('pie-slices')?.examples, ['svg.pie: 7 slices'])
+  // A snapshot from before pack 1.1 has no charts: nothing is found and nothing is guessed.
+  const old = clean()
+  delete old.charts
+  assert.ok(!evaluate(old, PALETTE, 'Inter').findings.some((f) => f.rule.startsWith('chart') || f.rule === 'bars-from-zero' || f.rule === 'pie-slices'))
 })

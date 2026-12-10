@@ -5,7 +5,7 @@
 // These are the rules every workspace gets and none can switch off (owners add their own from TEMPLATES). Each carries its reason and its fix, because a rule people cannot
 // understand gets worked around. They help find problems that matter for accessibility; passing them is evidence, never a claim that a page is "compliant".
 import { contrastRatio } from './contrast.js';
-export const RULE_PACK = '1.0';
+export const RULE_PACK = '1.1';
 export const CORE_RULES = [
     { id: 'text-contrast', title: 'Text is readable against its background', severity: 'error', reason: 'Low-contrast text is hard or impossible to read for many people, in bright light, and on poor screens. WCAG asks for 4.5 to 1 (3 to 1 for large text).', fix: 'Use a text and background pair from the design system, which are checked at release.', appliesTo: 'Every piece of text on a plain background' },
     { id: 'image-alt', title: 'Images have a text alternative', severity: 'error', reason: 'A screen reader announces an image with no alternative as its file name, or skips it. An empty alt marks a purely decorative image and is fine.', fix: 'Add alt text that says what the image shows, or alt="" when it is only decoration.', appliesTo: 'Every image' },
@@ -18,6 +18,11 @@ export const CORE_RULES = [
     { id: 'target-size', title: 'Controls are large enough to hit', severity: 'warning', reason: 'A small target is hard to tap or click for people with limited dexterity, on touch screens and with a tremor. WCAG 2.2 asks for at least 24 by 24 pixels.', fix: 'Make the control at least 24 by 24 pixels, or leave space around it.', appliesTo: 'Every control that is not a link inside a line of text' },
     { id: 'heading-order', title: 'Headings go in order', severity: 'warning', reason: 'People who move by headings rely on the levels to understand the page. A jump from a heading 2 to a heading 4 hides a level.', fix: 'Do not skip heading levels, and start the page with a heading 1.', appliesTo: 'Every heading' },
     { id: 'page-structure', title: 'The page has a title and a main area', severity: 'warning', reason: 'A title names the page in a tab and to a screen reader; a main landmark lets people skip straight to the content.', fix: 'Add a title element and wrap the page content in a main element.', appliesTo: 'The page' },
+    // Charts (pack 1.1): what the chart contract asks of every chart slot, checked on the drawn page.
+    { id: 'chart-text-alternative', title: 'Charts have a name and a text alternative', severity: 'error', reason: 'A chart is a picture of numbers. Without a name and a written summary or the same numbers as a table, a screen reader announces "image" or reads a jumble of axis labels, and the finding is lost.', fix: 'Name the chart (aria-labelledby its title) and give it a one-sentence summary (aria-describedby) or a "Show as table" view.', appliesTo: 'Every chart' },
+    { id: 'chart-legend', title: 'Series are not told apart by colour alone', severity: 'warning', reason: 'About one man in twelve does not see some colours apart, and colours vanish in print and high-contrast modes. A chart with two or more colours needs words that say which is which.', fix: 'Add a legend whose entries name each series, or label each series on the chart.', appliesTo: 'Every chart drawn in two or more colours' },
+    { id: 'bars-from-zero', title: 'Bars start at zero', severity: 'warning', reason: 'People compare bars by their length. When the axis starts above zero, a small difference looks large and the chart misleads, even when every number on it is right.', fix: 'Start the value axis at zero, or show the values as a line or dots, which do not need a zero.', appliesTo: 'Every bar chart' },
+    { id: 'pie-slices', title: 'Pies have five slices at most', severity: 'warning', reason: 'Angles are hard to compare, and past five slices the small ones cannot be read or told apart; their colours run out too.', fix: 'Fold the smallest parts into "Other", or show the parts as sorted bars.', appliesTo: 'Every pie and donut chart' },
 ];
 const MAX_EXAMPLES = 5;
 const LARGE_PX = 24;
@@ -63,6 +68,11 @@ export function evaluate(snap, palette, fontFamily, extra = {}) {
     found.push(finding('heading-order', 'warning', jumps));
     const structure = [...(snap.page.title ? [] : ['no title']), ...(snap.page.main ? [] : ['no main area']), ...(snap.page.h1 === 0 ? ['no heading 1'] : [])];
     found.push(finding('page-structure', 'warning', structure));
+    const charts = snap.charts ?? [];
+    found.push(finding('chart-text-alternative', 'error', charts.flatMap((c) => (!c.named || !c.alternative ? [`${c.sel}: ${[!c.named && 'no name', !c.alternative && 'no summary or table'].filter(Boolean).join(', ')}`] : []))));
+    found.push(finding('chart-legend', 'warning', charts.flatMap((c) => (c.colours >= 2 && c.legend === 0 ? [`${c.sel}: ${c.colours} colours and no legend`] : []))));
+    found.push(finding('bars-from-zero', 'warning', charts.flatMap((c) => (c.bars && c.bars.count >= 2 && c.bars.base !== null && c.bars.base !== 0 ? [`${c.sel}: bars start at ${c.bars.base}`] : []))));
+    found.push(finding('pie-slices', 'warning', charts.flatMap((c) => (c.slices > 5 ? [`${c.sel}: ${c.slices} slices`] : []))));
     for (const rule of extra.custom ?? []) {
         if (rule.enabled === false || (rule.product !== null && rule.product !== extra.product))
             continue;

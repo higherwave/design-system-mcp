@@ -6,11 +6,27 @@
 // understand gets worked around. They help find problems that matter for accessibility; passing them is evidence, never a claim that a page is "compliant".
 import { contrastRatio } from './contrast.ts'
 
-export const RULE_PACK = '1.0'
+export const RULE_PACK = '1.1'
 export type Severity = 'error' | 'warning'
 
 export type TextFact = { sel: string; fg: string; bg: string | null; size: number; bold: boolean; family: string }
 export type ControlFact = { sel: string; tag: string; kind: 'link' | 'button' | 'field'; named: boolean; w: number; h: number; inline: boolean }
+/** A chart the browser found on the page (a chart library's drawing, or an SVG of bars on one baseline or of pie slices; a canvas from a chart library). */
+export type ChartFact = {
+  sel: string
+  /** It has a name: aria-label, aria-labelledby, an SVG title, or the caption of the figure it is in. */
+  named: boolean
+  /** It has a written summary or the same numbers as a table: aria-describedby, an SVG desc, a figcaption, or a table or "table" control beside it. */
+  alternative: boolean
+  /** How many distinct colours its marks are drawn in (greys, black and white left out: those are axes, gridlines and labels). */
+  colours: number
+  /** How many legend entries name its series (text inside an element marked as a legend). */
+  legend: number
+  /** Its bars, when it draws them: how many, and the value its axis shows where the bars start (null when no axis label sits there). */
+  bars: { count: number; base: number | null } | null
+  /** How many slices, when it draws a pie or donut. */
+  slices: number
+}
 export type Snapshot = {
   page: { lang: boolean; title: boolean; main: boolean; h1: number }
   /** Text on the page with the colors it is drawn in. `bg` is null where the background is a picture or gradient, which cannot be measured. */
@@ -27,6 +43,8 @@ export type Snapshot = {
   fakeControls: string[]
   /** True when the page had more than the snapshot keeps, so the counts are a floor. */
   truncated: boolean
+  /** Charts on the page. Missing in snapshots taken before rule pack 1.1: the chart rules then find nothing rather than guess. */
+  charts?: ChartFact[]
 }
 
 export type RuleDef = { id: string; title: string; severity: Severity; reason: string; fix: string; appliesTo: string }
@@ -42,6 +60,11 @@ export const CORE_RULES: RuleDef[] = [
   { id: 'target-size', title: 'Controls are large enough to hit', severity: 'warning', reason: 'A small target is hard to tap or click for people with limited dexterity, on touch screens and with a tremor. WCAG 2.2 asks for at least 24 by 24 pixels.', fix: 'Make the control at least 24 by 24 pixels, or leave space around it.', appliesTo: 'Every control that is not a link inside a line of text' },
   { id: 'heading-order', title: 'Headings go in order', severity: 'warning', reason: 'People who move by headings rely on the levels to understand the page. A jump from a heading 2 to a heading 4 hides a level.', fix: 'Do not skip heading levels, and start the page with a heading 1.', appliesTo: 'Every heading' },
   { id: 'page-structure', title: 'The page has a title and a main area', severity: 'warning', reason: 'A title names the page in a tab and to a screen reader; a main landmark lets people skip straight to the content.', fix: 'Add a title element and wrap the page content in a main element.', appliesTo: 'The page' },
+  // Charts (pack 1.1): what the chart contract asks of every chart slot, checked on the drawn page.
+  { id: 'chart-text-alternative', title: 'Charts have a name and a text alternative', severity: 'error', reason: 'A chart is a picture of numbers. Without a name and a written summary or the same numbers as a table, a screen reader announces "image" or reads a jumble of axis labels, and the finding is lost.', fix: 'Name the chart (aria-labelledby its title) and give it a one-sentence summary (aria-describedby) or a "Show as table" view.', appliesTo: 'Every chart' },
+  { id: 'chart-legend', title: 'Series are not told apart by colour alone', severity: 'warning', reason: 'About one man in twelve does not see some colours apart, and colours vanish in print and high-contrast modes. A chart with two or more colours needs words that say which is which.', fix: 'Add a legend whose entries name each series, or label each series on the chart.', appliesTo: 'Every chart drawn in two or more colours' },
+  { id: 'bars-from-zero', title: 'Bars start at zero', severity: 'warning', reason: 'People compare bars by their length. When the axis starts above zero, a small difference looks large and the chart misleads, even when every number on it is right.', fix: 'Start the value axis at zero, or show the values as a line or dots, which do not need a zero.', appliesTo: 'Every bar chart' },
+  { id: 'pie-slices', title: 'Pies have five slices at most', severity: 'warning', reason: 'Angles are hard to compare, and past five slices the small ones cannot be read or told apart; their colours run out too.', fix: 'Fold the smallest parts into "Other", or show the parts as sorted bars.', appliesTo: 'Every pie and donut chart' },
 ]
 
 /** `title` is set for an owner's rule (a core rule's title is looked up by its id); `excepted` marks a finding an exception covers: it is shown, with its reason, but costs nothing. */
@@ -95,6 +118,12 @@ export function evaluate(snap: Snapshot, palette: string[], fontFamily: string, 
   found.push(finding('heading-order', 'warning', jumps))
   const structure = [...(snap.page.title ? [] : ['no title']), ...(snap.page.main ? [] : ['no main area']), ...(snap.page.h1 === 0 ? ['no heading 1'] : [])]
   found.push(finding('page-structure', 'warning', structure))
+
+  const charts = snap.charts ?? []
+  found.push(finding('chart-text-alternative', 'error', charts.flatMap((c) => (!c.named || !c.alternative ? [`${c.sel}: ${[!c.named && 'no name', !c.alternative && 'no summary or table'].filter(Boolean).join(', ')}`] : []))))
+  found.push(finding('chart-legend', 'warning', charts.flatMap((c) => (c.colours >= 2 && c.legend === 0 ? [`${c.sel}: ${c.colours} colours and no legend`] : []))))
+  found.push(finding('bars-from-zero', 'warning', charts.flatMap((c) => (c.bars && c.bars.count >= 2 && c.bars.base !== null && c.bars.base !== 0 ? [`${c.sel}: bars start at ${c.bars.base}`] : []))))
+  found.push(finding('pie-slices', 'warning', charts.flatMap((c) => (c.slices > 5 ? [`${c.sel}: ${c.slices} slices`] : []))))
 
   for (const rule of extra.custom ?? []) {
     if (rule.enabled === false || (rule.product !== null && rule.product !== extra.product)) continue

@@ -1,4 +1,4 @@
-export declare const RULE_PACK = "1.0";
+export declare const RULE_PACK = "1.1";
 export type Severity = 'error' | 'warning';
 export type TextFact = {
     sel: string;
@@ -16,6 +16,25 @@ export type ControlFact = {
     w: number;
     h: number;
     inline: boolean;
+};
+/** A chart the browser found on the page (a chart library's drawing, or an SVG of bars on one baseline or of pie slices; a canvas from a chart library). */
+export type ChartFact = {
+    sel: string;
+    /** It has a name: aria-label, aria-labelledby, an SVG title, or the caption of the figure it is in. */
+    named: boolean;
+    /** It has a written summary or the same numbers as a table: aria-describedby, an SVG desc, a figcaption, or a table or "table" control beside it. */
+    alternative: boolean;
+    /** How many distinct colours its marks are drawn in (greys, black and white left out: those are axes, gridlines and labels). */
+    colours: number;
+    /** How many legend entries name its series (text inside an element marked as a legend). */
+    legend: number;
+    /** Its bars, when it draws them: how many, and the value its axis shows where the bars start (null when no axis label sits there). */
+    bars: {
+        count: number;
+        base: number | null;
+    } | null;
+    /** How many slices, when it draws a pie or donut. */
+    slices: number;
 };
 export type Snapshot = {
     page: {
@@ -47,6 +66,8 @@ export type Snapshot = {
     fakeControls: string[];
     /** True when the page had more than the snapshot keeps, so the counts are a floor. */
     truncated: boolean;
+    /** Charts on the page. Missing in snapshots taken before rule pack 1.1: the chart rules then find nothing rather than guess. */
+    charts?: ChartFact[];
 };
 export type RuleDef = {
     id: string;
