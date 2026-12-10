@@ -19,12 +19,14 @@
     }
   ],
   "props": {
-    "figures": "One Tile per figure: label in role('label'), value in role('heading-3') marked not-a-heading, change and the trend in words (\"up 4% on last month\")"
+    "figures": "One Tile per figure: label in role('label'), value in role('heading-3') marked not-a-heading, change and the trend in words (\"up 4% on last month\"). history: a small line under the value (an SVG polyline in the text colour, aria-hidden)"
   },
   "states": {
     "default": "A row of tiles",
     "loading": "SkeletonText in each tile"
   },
-  "gaps": [],
+  "gaps": [
+    "Carbon has no sparkline: a figure's history is drawn as a plain SVG line, not a Carbon Charts component"
+  ],
   "confirmedBy": null
 }

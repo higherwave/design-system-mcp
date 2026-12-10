@@ -24,10 +24,22 @@
     {
       "name": "Skeleton",
       "import": "@/components/ui"
+    },
+    {
+      "name": "ChartContainer",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "LineChart",
+      "import": "recharts"
+    },
+    {
+      "name": "Line",
+      "import": "recharts"
     }
   ],
   "props": {
-    "figures": "One Card per figure in a grid: label -> CardDescription, value -> CardTitle className=\"text-3xl tabular-nums\" (not a heading: render it as a p), change and the trend in words in CardContent (\"up 4% on last month\")"
+    "figures": "One Card per figure in a grid: label -> CardDescription, value -> CardTitle className=\"text-3xl tabular-nums\" (not a heading: render it as a p), change and the trend in words in CardContent (\"up 4% on last month\"). history: a Recharts LineChart in a small ChartContainer under the value, no axes or tooltip, aria-hidden, in --chart-1"
   },
   "states": {
     "default": "A row of cards",

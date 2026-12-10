@@ -11,7 +11,10 @@ const columns: PropSpec = {
   type: 'list',
   required: true,
   description: 'The columns, in order',
-  of: { key: text('The row field the column shows', true), label: text('The column heading', true), sortable: { type: 'boolean', description: 'Whether people can sort by it' }, align: { type: 'enum', values: ['start', 'end'], description: 'Numbers align to the end' } },
+  of: {
+    key: text('The row field the column shows', true), label: text('The column heading', true), sortable: { type: 'boolean', description: 'Whether people can sort by it' }, align: { type: 'enum', values: ['start', 'end'], description: 'Numbers align to the end' },
+    kind: { type: 'enum', values: ['text', 'trend'], description: 'trend: the row field holds recent values, oldest first, drawn as a small line with the latest value and its direction in words' },
+  },
 }
 const rows: PropSpec = { type: 'records', required: true, description: 'The rows, each with a field per column key and an id' }
 
@@ -25,9 +28,11 @@ export const STARTER_SLOTS: Slot[] = [
       tabs: { type: 'list', description: 'Views of the page', of: { id: text('Stable id', true), label: text('Tab label', true) } },
       selectedTab: text('Id of the tab showing'),
       primaryAction: action('The one main action for the page'),
+      ranges: { type: 'list', description: 'Time ranges the whole page can show; one control for every chart and figure on it', of: { id: text('Stable id', true), label: text('Range label ("Last 90 days")', true) } },
+      selectedRange: text('Id of the range showing'),
     },
     states: ['default'],
-    a11y: ['The title is the page\'s only level-one heading', 'Tabs are a tab list: arrow keys move between them and the selected one is announced'],
+    a11y: ['The title is the page\'s only level-one heading', 'Tabs are a tab list: arrow keys move between them and the selected one is announced', 'A time range is one labelled control ("Time range") that applies to the whole page'],
   },
   {
     id: 'detail-panel', group: 'orient', job: 'Open one item beside the list without leaving it', children: true,
@@ -97,9 +102,9 @@ export const STARTER_SLOTS: Slot[] = [
   // Understand
   {
     id: 'key-figures', group: 'understand', section: 'data-visualization', job: 'The few numbers that matter first, each named',
-    props: { figures: { type: 'list', required: true, description: 'The figures', of: { label: text('What it measures', true), value: text('The value, formatted', true), change: text('Change, formatted'), trend: { type: 'enum', values: ['up', 'down', 'flat'], description: 'Direction' } } } },
+    props: { figures: { type: 'list', required: true, description: 'The figures', of: { label: text('What it measures', true), value: text('The value, formatted', true), change: text('Change, formatted'), trend: { type: 'enum', values: ['up', 'down', 'flat'], description: 'Direction' }, history: { type: 'list', description: 'Recent values, oldest first, drawn as a small line under the figure', of: { value: { type: 'number', required: true, description: 'One value' } } } } } },
     states: ['default', 'loading'],
-    a11y: ['Each value is read with its label', 'A trend is said in words as well as by an arrow'],
+    a11y: ['Each value is read with its label', 'A trend is said in words as well as by an arrow', 'A small line of recent values is decoration: what it shows is said in the change text'],
   },
   // Charts: each is a job, not a chart type, and carries the whole chart contract (title, summary, units, series, rows, the table view and
   // the empty, loading and error states). Interactions: tooltips on hover and keyboard focus, legend toggles, "Show as table"; no drill-down.
@@ -121,6 +126,15 @@ export const STARTER_SLOTS: Slot[] = [
     },
     states: [],
     a11y: ['Bars start at zero, so their lengths compare honestly', 'The sort is a control that says which order is on, in words'],
+  }),
+  chartSlot({
+    id: 'part-of-whole', group: 'understand', job: 'How a total splits into a few parts, each with its share',
+    props: {
+      category: text('The row field that names each part', true),
+      status: text('The row field that holds each part\'s status (good, warning, bad), when the parts are statuses: they then take the status colours'),
+    },
+    states: [],
+    a11y: ['Five parts at most; smaller ones fold into "Other"', 'Each part says its share in words (a percent) as well as its size', 'Parts that are statuses take the status colours and are always named, never told apart by colour alone'],
   }),
   // Decide and approve
   {
@@ -213,6 +227,23 @@ export const STARTER_PATTERNS: PagePattern[] = [
         ],
       },
       { slot: 'confirm-dialog', props: { title: 'Reject the chosen requests?', message: { $data: 'confirm.message' }, confirm: 'Reject requests', cancel: 'Keep them', danger: true, open: { $data: 'confirm.open' } } },
+    ],
+  },
+  /**
+   * The dashboard: see how things are going over a chosen time range and find what needs attention. One range for the whole page, the few
+   * figures that matter first, a trend against its target, a comparison, a split, and the rows to act on with their own small trends.
+   */
+  {
+    id: 'monitor-performance',
+    job: 'See how things are going over a chosen time range, and find what needs attention',
+    title: 'Monitor performance',
+    slots: [
+      { slot: 'page-title-region', area: 'header', props: { title: { $data: 'title' }, description: { $data: 'description' }, ranges: { $data: 'ranges' }, selectedRange: { $data: 'selectedRange' } } },
+      { slot: 'key-figures', props: { figures: { $data: 'figures' } } },
+      { slot: 'trend-over-time', props: { title: { $data: 'trend.title' }, summary: { $data: 'trend.summary' }, units: { $data: 'trend.units' }, x: { $data: 'trend.x' }, series: { $data: 'trend.series' }, rows: { $data: 'trend.rows' }, target: { $data: 'trend.target' }, targetLabel: { $data: 'trend.targetLabel' }, asOf: { $data: 'asOf' } } },
+      { slot: 'compare-categories', props: { title: { $data: 'compare.title' }, summary: { $data: 'compare.summary' }, units: { $data: 'compare.units' }, category: { $data: 'compare.category' }, series: { $data: 'compare.series' }, rows: { $data: 'compare.rows' }, sort: 'value', asOf: { $data: 'asOf' } } },
+      { slot: 'part-of-whole', props: { title: { $data: 'split.title' }, summary: { $data: 'split.summary' }, units: { $data: 'split.units' }, category: { $data: 'split.category' }, status: { $data: 'split.status' }, series: { $data: 'split.series' }, rows: { $data: 'split.rows' }, asOf: { $data: 'asOf' } } },
+      { slot: 'data-table', props: { title: { $data: 'table.title' }, columns: { $data: 'table.columns' }, rows: { $data: 'table.rows' }, open: 'Open account' } },
     ],
   },
 ]

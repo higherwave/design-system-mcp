@@ -15,7 +15,7 @@ test('the starter slots are the 18 decided for the first release and the chart s
     'bulk-action-table', 'choice-cards', 'confirm-dialog', 'data-table', 'detail-panel', 'edit-bar', 'empty-state', 'expandable-table', 'filter-rail',
     'form-section', 'inline-notice', 'key-figures', 'loading-skeleton', 'page-banner', 'page-title-region', 'people-and-roles', 'setup-wizard', 'status-card-grid',
   ])
-  assert.deepEqual(STARTER_SLOTS.filter((s) => s.chart).map((s) => s.id), ['trend-over-time', 'compare-categories'])
+  assert.deepEqual(STARTER_SLOTS.filter((s) => s.chart).map((s) => s.id), ['trend-over-time', 'compare-categories', 'part-of-whole'])
   assert.deepEqual(validateSlots(STARTER_SLOTS), [])
   // Every list a person scans must be able to show empty, loading and many: the states previews switch between.
   for (const id of ['data-table', 'expandable-table', 'bulk-action-table']) {
@@ -143,7 +143,13 @@ test('a chart slot carries the whole chart contract: title, summary, units, seri
 })
 
 test('key figures and the charts are listed under data visualization; every other starter slot under slots', () => {
-  assert.deepEqual(STARTER_SLOTS.filter((s) => s.section === 'data-visualization').map((s) => s.id), ['key-figures', 'trend-over-time', 'compare-categories'])
-  assert.equal(STARTER_SLOTS.length, 20)
+  assert.deepEqual(STARTER_SLOTS.filter((s) => s.section === 'data-visualization').map((s) => s.id), ['key-figures', 'trend-over-time', 'compare-categories', 'part-of-whole'])
+  assert.equal(STARTER_SLOTS.length, 21)
   for (const s of STARTER_SLOTS.filter((x) => x.chart)) for (const st of ['default', 'empty', 'loading', 'error'] as const) assert.ok(s.states.includes(st), `${s.id} shows ${st}`)
+})
+
+test('the starter patterns are review-a-list and monitor-performance, and each is valid', () => {
+  assert.deepEqual(STARTER_PATTERNS.map((p) => p.id), ['review-a-list', 'monitor-performance'])
+  for (const p of STARTER_PATTERNS) assert.deepEqual(validatePattern(p, STARTER_SLOTS), [], p.id)
+  assert.deepEqual(slotsUsed(STARTER_PATTERNS[1]).sort(), ['compare-categories', 'data-table', 'key-figures', 'page-title-region', 'part-of-whole', 'trend-over-time'])
 })

@@ -48,11 +48,23 @@
     {
       "name": "Skeleton",
       "import": "@/components/ui"
+    },
+    {
+      "name": "ChartContainer",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "LineChart",
+      "import": "recharts"
+    },
+    {
+      "name": "Line",
+      "import": "recharts"
     }
   ],
   "props": {
     "title": "TableCaption",
-    "columns": "One TableHead per column: label -> its text; sortable -> a Button variant=\"ghost\" inside it, with aria-sort on the TableHead; align end -> className=\"text-right\" on TableHead and TableCell; a first TableHead holds the select-all Checkbox (aria-label \"Select all rows\", checked=\"indeterminate\" when some are chosen)",
+    "columns": "One TableHead per column: label -> its text; sortable -> a Button variant=\"ghost\" inside it, with aria-sort on the TableHead; align end -> className=\"text-right\" on TableHead and TableCell; a first TableHead holds the select-all Checkbox (aria-label \"Select all rows\", checked=\"indeterminate\" when some are chosen). A trend column (kind trend) draws a small Recharts LineChart in a ChartContainer (aria-hidden) beside the latest value and its direction in words (\"63, up 8\")",
     "rows": "One TableRow per row (key = its id), a TableCell per column key; a first TableCell holds a Checkbox with aria-label \"Select <row>\"",
     "bulkActions": "A bar above the table, shown once rows are chosen: \"3 selected\" in an aria-live=\"polite\" line, then a Button per action (intent danger -> variant=\"destructive\", which opens the confirm-dialog slot first)"
   },

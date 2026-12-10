@@ -16,6 +16,10 @@
     {
       "name": "Button",
       "import": "@carbon/react"
+    },
+    {
+      "name": "Dropdown",
+      "import": "@carbon/react"
     }
   ],
   "props": {
@@ -23,7 +27,9 @@
     "description": "A p styled with role('body-md') under the title",
     "tabs": "One Tab per tab inside TabList; id -> the Tab key, label -> its text",
     "selectedTab": "Tabs selectedIndex: the index of the tab with that id",
-    "primaryAction": "Button kind=\"primary\" at the end of the title row"
+    "primaryAction": "Button kind=\"primary\" at the end of the title row",
+    "ranges": "Dropdown labelled \"Time range\" at the end of the title row; it applies to every chart and figure on the page",
+    "selectedRange": "The Dropdown's selectedItem"
   },
   "states": {
     "default": "The title row and, when there are tabs, the tab list under it"

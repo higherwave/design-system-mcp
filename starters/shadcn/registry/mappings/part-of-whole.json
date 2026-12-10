@@ -1,0 +1,133 @@
+{
+  "slot": "part-of-whole",
+  "components": [
+    {
+      "name": "Card",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "CardHeader",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "CardTitle",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "CardDescription",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "CardContent",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "CardFooter",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "ChartContainer",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "ChartTooltip",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "ChartTooltipContent",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "ChartLegend",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "ChartLegendContent",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Tabs",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "TabsList",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "TabsTrigger",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "TabsContent",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Table",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "TableHeader",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "TableRow",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "TableHead",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "TableBody",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "TableCell",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Skeleton",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Alert",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "AlertDescription",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "PieChart",
+      "import": "recharts"
+    },
+    {
+      "name": "Pie",
+      "import": "recharts"
+    },
+    {
+      "name": "Cell",
+      "import": "recharts"
+    }
+  ],
+  "props": {
+    "title": "CardTitle",
+    "summary": "CardDescription; also the chart's accessible description",
+    "units": "The YAxis label, the tooltip value and the table headers (\"Health (score)\")",
+    "series": "One series: its key names the row field with each part's size; each part is a Cell filled var(--chart-N) in order, or its status colour",
+    "rows": "The Recharts data, and the Table under the \"Table\" tab",
+    "asOf": "\"As of\" line in the CardFooter, text-muted-foreground",
+    "category": "The Pie's nameKey; more than five parts fold into \"Other\"",
+    "status": "Each Cell filled var(--status-good), var(--status-warning) or var(--status-bad) by the part's status"
+  },
+  "states": {
+    "default": "The chart in a Card, with Tabs (Chart | Table) above it",
+    "empty": "A short paragraph in place of the plot (\"No data for this period\"); the title and summary stay",
+    "loading": "Skeleton the plot's size in place of the plot",
+    "error": "Alert (variant destructive) in place of the plot, saying what could not load"
+  },
+  "gaps": [
+    "Legend items do not hide a part: shadcn's ChartLegendContent is not clickable; the Table tab shows every part"
+  ],
+  "confirmedBy": null
+}

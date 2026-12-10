@@ -1,4 +1,4 @@
-// Slot mappings: Carbon (registry/, Signal Flow's system) and the shadcn starter each fill all 20 starter slots (the first release's 18 and the chart slots) with components their own
+// Slot mappings: Carbon (registry/, Signal Flow's system) and the shadcn starter each fill all 21 starter slots (the first release's 18 and the chart slots) with components their own
 // allowlist allows, map every required prop and say how every state is shown; validateMapping catches each way a mapping can fall short;
 // a pack build refuses bad slot data.
 import { test } from 'node:test'
@@ -23,7 +23,7 @@ for (const sys of SYSTEMS) {
     const r = checkMappings(mappingsOf(sys.dir), STARTER_SLOTS, { package: sys.package, allowed: allowedOf(sys.dir) })
     assert.deepEqual(r.problems, [])
     assert.deepEqual(r.unmapped, [])
-    assert.equal(r.mapped.length, 20)
+    assert.equal(r.mapped.length, 21)
     assert.deepEqual(slotReport(registryFiles(sys.dir)).problems, [])
   })
 
@@ -82,7 +82,7 @@ test('the pack build refuses bad slot data and builds the starter', () => {
   try {
     const good = build(join(repo, 'starters/shadcn/registry'))
     assert.equal(good.status, 0, good.stderr)
-    assert.match(good.stdout, /20 slots mapped, 9 with gaps/)
+    assert.match(good.stdout, /21 slots mapped, 10 with gaps/)
     cpSync(join(repo, 'starters/shadcn/registry'), join(tmp, 'registry'), { recursive: true })
     writeFileSync(join(tmp, 'registry/mappings/empty-state.json'), JSON.stringify({ ...mappingsOf(join(repo, 'starters/shadcn/registry')).find((m) => m.slot === 'empty-state'), components: [{ name: 'Empty', import: '@/components/ui' }] }))
     const bad = build(join(tmp, 'registry'))

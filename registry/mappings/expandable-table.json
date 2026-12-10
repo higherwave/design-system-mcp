@@ -52,7 +52,7 @@
   ],
   "props": {
     "title": "TableContainer title",
-    "columns": "One TableHeader per column: label -> its text; sortable -> isSortable and sortDirection on that TableHeader, the page keeping the sort; align end -> a CSS Module class on TableHeader and TableCell (Carbon has no align prop)",
+    "columns": "One TableHeader per column: label -> its text; sortable -> isSortable and sortDirection on that TableHeader, the page keeping the sort; align end -> a CSS Module class on TableHeader and TableCell (Carbon has no align prop). A trend column (kind trend) draws a small SVG line (aria-hidden) beside the latest value and its direction in words (\"63, up 8\")",
     "rows": "One TableRow per row (key = its id), a TableCell per column key",
     "detailKey": "TableExpandedRow colSpan = columns + 1, showing that row field"
   },
@@ -64,6 +64,8 @@
     "many": "The table scrolls inside TableContainer",
     "expanded": "TableExpandRow isExpanded, its TableExpandedRow after it; the expand button's aria-label names the row (ariaLabel)"
   },
-  "gaps": [],
+  "gaps": [
+    "A trend column is a plain SVG line: Carbon has no sparkline component"
+  ],
   "confirmedBy": null
 }

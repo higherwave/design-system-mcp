@@ -56,11 +56,23 @@
     {
       "name": "Skeleton",
       "import": "@/components/ui"
+    },
+    {
+      "name": "ChartContainer",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "LineChart",
+      "import": "recharts"
+    },
+    {
+      "name": "Line",
+      "import": "recharts"
     }
   ],
   "props": {
     "title": "TableCaption",
-    "columns": "One TableHead per column: label -> its text; sortable -> a Button variant=\"ghost\" inside it, with aria-sort on the TableHead; align end -> className=\"text-right\" on TableHead and TableCell",
+    "columns": "One TableHead per column: label -> its text; sortable -> a Button variant=\"ghost\" inside it, with aria-sort on the TableHead; align end -> className=\"text-right\" on TableHead and TableCell. A trend column (kind trend) draws a small Recharts LineChart in a ChartContainer (aria-hidden) beside the latest value and its direction in words (\"63, up 8\")",
     "rows": "One TableRow per row (key = its id), a TableCell per column key; each row is a Collapsible asChild around its own tbody, so the row and its detail stay together",
     "detailKey": "A second TableRow inside CollapsibleContent asChild, one TableCell colSpan over every column showing that row field"
   },

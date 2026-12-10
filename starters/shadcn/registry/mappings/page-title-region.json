@@ -16,6 +16,30 @@
     {
       "name": "Button",
       "import": "@/components/ui"
+    },
+    {
+      "name": "Select",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "SelectTrigger",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "SelectValue",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "SelectContent",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "SelectItem",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Label",
+      "import": "@/components/ui"
     }
   ],
   "props": {
@@ -23,7 +47,9 @@
     "description": "A p with className=\"text-muted-foreground\" under it",
     "tabs": "One TabsTrigger per tab inside TabsList; id -> value, label -> its text",
     "selectedTab": "Tabs value",
-    "primaryAction": "Button (variant default) at the end of the title row"
+    "primaryAction": "Button (variant default) at the end of the title row",
+    "ranges": "Select with a visible Label \"Time range\" at the end of the title row; it applies to every chart and figure on the page",
+    "selectedRange": "The Select's value"
   },
   "states": {
     "default": "The title row and, when there are tabs, the tab list under it"
