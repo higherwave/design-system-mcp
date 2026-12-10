@@ -1,0 +1,19 @@
+{
+  "profile": 1,
+  "name": "Tailwind and shadcn/ui starter",
+  "owner": "Harmonic",
+  "description": "A starting design system for teams without one: Tailwind v4 with shadcn/ui's components and its neutral theme. Components are imported from one path, @/components/ui; tokens are plain CSS variables in tokens.css.",
+  "library": {
+    "package": "@/components/ui",
+    "icons": "lucide-react"
+  },
+  "tokens": {
+    "prefix": "--",
+    "typeMixin": "role",
+    "section": "shadcn"
+  },
+  "components": {
+    "restricted": []
+  },
+  "rules": {}
+}

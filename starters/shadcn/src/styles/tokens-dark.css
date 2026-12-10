@@ -1,0 +1,23 @@
+/* The dark theme: the same names as tokens.css with dark values, applied under a .dark class on <html>. Kept in its own file so each file
+   defines a token once and the token check can read the light theme without guessing which definition wins. */
+.dark {
+  --background: #0a0a0a;
+  --foreground: #fafafa;
+  --card: #171717;
+  --card-foreground: #fafafa;
+  --popover: #171717;
+  --popover-foreground: #fafafa;
+  --primary: #e5e5e5;
+  --primary-foreground: #171717;
+  --secondary: #262626;
+  --secondary-foreground: #fafafa;
+  --muted: #262626;
+  --muted-foreground: #a1a1a1;
+  --accent: #262626;
+  --accent-foreground: #fafafa;
+  --destructive: #ff6467;
+  --destructive-foreground: #0a0a0a;
+  --border: #ffffff1a;
+  --input: #ffffff26;
+  --ring: #737373;
+}

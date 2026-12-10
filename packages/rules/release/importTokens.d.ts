@@ -5,7 +5,7 @@ export type TokenSource = {
 export type TokenFormat = 'dtcg' | 'css' | 'tailwind';
 export type CoreValue = {
     value: string;
-    how: 'mapped' | 'found' | 'derived' | 'default';
+    how: 'set' | 'mapped' | 'found' | 'derived' | 'default';
     from: string | null;
     note?: string;
 };
@@ -27,4 +27,5 @@ export declare function detectFormat(source: TokenSource): TokenFormat | {
 };
 export declare function importTokens(sources: TokenSource[], options?: {
     map?: Record<string, string>;
+    set?: Record<string, string>;
 }): TokenImport;

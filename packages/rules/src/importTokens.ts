@@ -2,6 +2,8 @@
 // tokens (coreTokens.ts), so the rest of Harmonic sees one vocabulary whatever the system calls things.
 //
 // How a core token is found, in order:
+//   0. set       the design-system owner gave the value itself (options.set): what a system says by convention, not in a token, such as
+//                Carbon's square corners (radius 0)
 //   1. mapped    the design-system owner named the source token for it (options.map)
 //   2. found     a source token goes by one of its usual names, in shadcn, Carbon, Tailwind or Material words (CANDIDATES); a colour is only
 //                taken if text stays readable on it (a "muted" that is really a text colour is passed over for the next candidate)
@@ -17,7 +19,7 @@ import { CORE_TOKENS, type CoreToken } from './coreTokens.ts'
 
 export type TokenSource = { name: string; text: string }
 export type TokenFormat = 'dtcg' | 'css' | 'tailwind'
-export type CoreValue = { value: string; how: 'mapped' | 'found' | 'derived' | 'default'; from: string | null; note?: string }
+export type CoreValue = { value: string; how: 'set' | 'mapped' | 'found' | 'derived' | 'default'; from: string | null; note?: string }
 export type TokenImport = {
   formats: TokenFormat[]
   /** How many tokens the sources define. */
@@ -146,8 +148,12 @@ function dtcgValue(v: any, type: string | undefined, path: string[]): string {
 
 const kebab = (s: string) => s.replace(/([a-z0-9])([A-Z])/g, '$1-$2').replace(/[._\s]+/g, '-').toLowerCase()
 
-export function importTokens(sources: TokenSource[], options: { map?: Record<string, string> } = {}): TokenImport {
+export function importTokens(sources: TokenSource[], options: { map?: Record<string, string>; set?: Record<string, string> } = {}): TokenImport {
   const problems: string[] = []
+  const known = new Set(CORE_TOKENS.map((t) => t.id))
+  for (const [kind, given] of [['map', options.map], ['set', options.set]] as const) {
+    for (const id of Object.keys(given ?? {})) if (!known.has(id)) problems.push(`${kind} names ${id}, which is not a core token`)
+  }
   const notes: string[] = []
   const formats: TokenFormat[] = []
   const raws: Raw[] = []
@@ -187,6 +193,12 @@ export function importTokens(sources: TokenSource[], options: { map?: Record<str
 
   for (const id of order) {
     const token = byId.get(id)!
+    const stated = options.set?.[id]
+    if (stated !== undefined) {
+      const v = convert(token, stated, bg())
+      if (v) { core[id] = { value: v.value, how: 'set', from: null, ...(v.note ? { note: v.note } : {}) }; continue }
+      problems.push(`${id} is set to "${stated}", which is not a ${token.type}`)
+    }
     const mapped = options.map?.[id]
     if (mapped) {
       const name = kebab(mapped.replace(/^--/, ''))

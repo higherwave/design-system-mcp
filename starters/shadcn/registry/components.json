@@ -1,0 +1,413 @@
+{
+  "allowed": [
+    {
+      "name": "Alert",
+      "import": "@/components/ui",
+      "notes": "Page banners and inline notices. destructive is the only other variant: say a warning or success in words, not colour alone."
+    },
+    {
+      "name": "AlertDescription",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "AlertDialog",
+      "import": "@/components/ui",
+      "notes": "Confirm dialogs: an action that cannot be undone."
+    },
+    {
+      "name": "AlertDialogAction",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "AlertDialogCancel",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "AlertDialogContent",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "AlertDialogDescription",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "AlertDialogFooter",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "AlertDialogHeader",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "AlertDialogMedia",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "AlertDialogOverlay",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "AlertDialogPortal",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "AlertDialogTitle",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "AlertDialogTrigger",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "AlertTitle",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Avatar",
+      "import": "@/components/ui",
+      "notes": "People and roles."
+    },
+    {
+      "name": "AvatarBadge",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "AvatarFallback",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "AvatarGroup",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "AvatarGroupCount",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "AvatarImage",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Badge",
+      "import": "@/components/ui",
+      "notes": "Status tags. Use the variant prop; do not colour one by hand."
+    },
+    {
+      "name": "Breadcrumb",
+      "import": "@/components/ui",
+      "notes": "The trail above a page title."
+    },
+    {
+      "name": "BreadcrumbEllipsis",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "BreadcrumbItem",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "BreadcrumbLink",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "BreadcrumbList",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "BreadcrumbPage",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "BreadcrumbSeparator",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Button",
+      "import": "@/components/ui",
+      "notes": "Use the variant prop (default, secondary, outline, ghost, destructive, link) instead of custom button classes. One default (primary) Button per view."
+    },
+    {
+      "name": "Card",
+      "import": "@/components/ui",
+      "notes": "Status cards, key figures, setup steps."
+    },
+    {
+      "name": "CardAction",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "CardContent",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "CardDescription",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "CardFooter",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "CardHeader",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "CardTitle",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Checkbox",
+      "import": "@/components/ui",
+      "notes": "Filters and row selection. Always with a Label."
+    },
+    {
+      "name": "Collapsible",
+      "import": "@/components/ui",
+      "notes": "Rows that expand in an expandable table."
+    },
+    {
+      "name": "CollapsibleContent",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "CollapsibleTrigger",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "DropdownMenu",
+      "import": "@/components/ui",
+      "notes": "Row actions and overflow menus."
+    },
+    {
+      "name": "DropdownMenuCheckboxItem",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "DropdownMenuContent",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "DropdownMenuGroup",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "DropdownMenuItem",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "DropdownMenuLabel",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "DropdownMenuPortal",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "DropdownMenuRadioGroup",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "DropdownMenuRadioItem",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "DropdownMenuSeparator",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "DropdownMenuShortcut",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "DropdownMenuSub",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "DropdownMenuSubContent",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "DropdownMenuSubTrigger",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "DropdownMenuTrigger",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Input",
+      "import": "@/components/ui",
+      "notes": "A one-line text field. Always with a Label."
+    },
+    {
+      "name": "Label",
+      "import": "@/components/ui",
+      "notes": "Every form control has one."
+    },
+    {
+      "name": "Progress",
+      "import": "@/components/ui",
+      "notes": "Progress through a setup wizard or a long task."
+    },
+    {
+      "name": "RadioGroup",
+      "import": "@/components/ui",
+      "notes": "Choice cards and single choices. Always with a Label per item."
+    },
+    {
+      "name": "RadioGroupItem",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Select",
+      "import": "@/components/ui",
+      "notes": "A single choice from a list."
+    },
+    {
+      "name": "SelectContent",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "SelectGroup",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "SelectItem",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "SelectLabel",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "SelectScrollDownButton",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "SelectScrollUpButton",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "SelectSeparator",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "SelectTrigger",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "SelectValue",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Separator",
+      "import": "@/components/ui",
+      "notes": "A rule between groups."
+    },
+    {
+      "name": "Sheet",
+      "import": "@/components/ui",
+      "notes": "Detail panels that open beside a list."
+    },
+    {
+      "name": "SheetClose",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "SheetContent",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "SheetDescription",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "SheetFooter",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "SheetHeader",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "SheetTitle",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "SheetTrigger",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Skeleton",
+      "import": "@/components/ui",
+      "notes": "Loading placeholders in the shape of what is coming."
+    },
+    {
+      "name": "Switch",
+      "import": "@/components/ui",
+      "notes": "An on/off setting that takes effect at once."
+    },
+    {
+      "name": "Table",
+      "import": "@/components/ui",
+      "notes": "Data tables, expandable tables and bulk-action tables. Selection uses Checkbox in the first column."
+    },
+    {
+      "name": "TableBody",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "TableCaption",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "TableCell",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "TableFooter",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "TableHead",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "TableHeader",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "TableRow",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Tabs",
+      "import": "@/components/ui",
+      "notes": "Tabs under a page title."
+    },
+    {
+      "name": "TabsContent",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "TabsList",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "TabsTrigger",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Textarea",
+      "import": "@/components/ui",
+      "notes": "A text field of several lines. Always with a Label."
+    }
+  ],
+  "disallowed_raw_elements": [
+    "button",
+    "input",
+    "select",
+    "textarea",
+    "table"
+  ]
+}

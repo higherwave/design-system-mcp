@@ -120,3 +120,13 @@ test('the core tokens match the hosted app\'s list (Signal Flow\'s server/timbre
   const ours = CORE_TOKENS.map((t) => ({ id: t.id, type: t.type, default: t.default, min: t.min, max: t.max, unit: t.unit, options: t.options }))
   assert.deepEqual(ours, theirs)
 })
+
+test('a value the owner states: Carbon\'s square corners, set rather than defaulted; a bad value or an unknown name is a problem', () => {
+  const r = importTokens([fixture('carbon-white.tokens.json')], { set: { radius: '0' } })
+  assert.deepEqual(r.problems, [])
+  assert.deepEqual(r.core.radius, { value: '0px', how: 'set', from: null })
+  assert.ok(!r.notes.some((n) => n.includes('defaults are used: radius')))
+  const bad = importTokens([fixture('carbon-white.tokens.json')], { set: { radius: 'square' }, map: { corner: '--radius' } })
+  assert.deepEqual(bad.problems, ['map names corner, which is not a core token', 'radius is set to "square", which is not a length'])
+  assert.equal(bad.core.radius.how, 'default')
+})

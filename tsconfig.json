@@ -41,6 +41,7 @@
     "test",
     "scripts",
     "packages/*/test",
-    "packages/*/release"
+    "packages/*/release",
+    "starters"
   ]
 }

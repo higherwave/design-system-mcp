@@ -24,6 +24,9 @@ This repo is the kit: brand-neutral code that governs a Carbon-based design syst
   rename an id, remove a prop or make one required. Every starter pattern must pass `validatePattern` (a test checks).
 - `coreTokens.ts` must match the hosted app's list (Signal Flow `server/timbre-core.ts`); a test compares them when the app is checked
   out. Token import never runs a team's code, and a token it cannot place is a stated default or a problem, never a silent guess.
+- `starters/shadcn` is a starter teams copy, not part of this app (tsconfig leaves it out). Its allowlist must list exactly the components
+  in its folder and its registry must agree with `tokens.css` (`packages/rules/test/starter.test.ts`). Keep its components shadcn's own
+  sources; a colour that fails contrast is changed by the design owner or stays marked `known`, never quietly dropped from the pairs.
 - A new or changed rule needs a test (`test/validate.test.ts` for source rules, `packages/rules/test/` for the others), and every pattern snippet in `registry/patterns/` must still pass.
 - Changing `registry/tokens.json`? The app's `theme.scss` must agree: CI checks it against the app named by the repository variable
   `APP_REPO` (`npm run check:tokens -- <theme.scss>` locally). Where the app deliberately differs from the
