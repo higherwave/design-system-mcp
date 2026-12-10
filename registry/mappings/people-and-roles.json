@@ -2,10 +2,6 @@
   "slot": "people-and-roles",
   "components": [
     {
-      "name": "DataTable",
-      "import": "@carbon/react"
-    },
-    {
       "name": "TableContainer",
       "import": "@carbon/react"
     },

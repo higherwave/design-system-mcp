@@ -2,10 +2,6 @@
   "slot": "expandable-table",
   "components": [
     {
-      "name": "DataTable",
-      "import": "@carbon/react"
-    },
-    {
       "name": "TableContainer",
       "import": "@carbon/react"
     },
@@ -56,8 +52,8 @@
   ],
   "props": {
     "title": "TableContainer title",
-    "columns": "DataTable headers: key -> key, label -> header; sortable -> isSortable on DataTable with sortRow, read per column; align end -> a CSS Module class on TableHeader and TableCell (Carbon has no align prop)",
-    "rows": "DataTable rows (each needs an id)",
+    "columns": "One TableHeader per column: label -> its text; sortable -> isSortable and sortDirection on that TableHeader, the page keeping the sort; align end -> a CSS Module class on TableHeader and TableCell (Carbon has no align prop)",
+    "rows": "One TableRow per row (key = its id), a TableCell per column key",
     "detailKey": "TableExpandedRow colSpan = columns + 1, showing that row field"
   },
   "states": {
