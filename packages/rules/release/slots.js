@@ -191,3 +191,44 @@ export function slotsUsed(pattern) {
     walk(pattern.slots ?? []);
     return out;
 }
+/**
+ * A pattern with its data filled in: every { $data } binding replaced by the value at its path in `data` (fixtures in a preview, the real
+ * API's answer once wired), then checked against the slot contracts, so a binding to data that is missing or the wrong shape is a problem
+ * in words, never a blank or broken drawing. The pattern itself is not changed.
+ */
+export function bindPattern(pattern, data, slots) {
+    const problems = [];
+    const lookup = (path, at) => {
+        let v = data;
+        for (const key of path.split('.')) {
+            if (!v || typeof v !== 'object' || Array.isArray(v) || !Object.prototype.hasOwnProperty.call(v, key)) {
+                problems.push(`${at}: the data has nothing at "${path}"`);
+                return undefined;
+            }
+            v = v[key];
+        }
+        return v;
+    };
+    const fill = (v, at) => {
+        if (isBinding(v))
+            return typeof v.$data === 'string' && DATA_PATH.test(v.$data) ? lookup(v.$data, at) : v;
+        if (Array.isArray(v))
+            return v.map((item, i) => fill(item, `${at}[${i}]`) ?? null);
+        if (v && typeof v === 'object')
+            return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fill(x, `${at}.${k}`) ?? null]));
+        return v;
+    };
+    const walk = (nodes, path) => nodes.map((node, i) => {
+        const at = `${path}[${i}] (${node.slot})`;
+        const props = {};
+        for (const [name, v] of Object.entries(node.props ?? {})) {
+            const filled = fill(v, `${at}: ${name}`);
+            if (filled !== undefined)
+                props[name] = filled;
+        }
+        return { ...node, props, ...(node.children ? { children: walk(node.children, `${at}.children`) } : {}) };
+    });
+    const bound = { ...pattern, slots: walk(pattern.slots ?? [], 'slots') };
+    problems.push(...validatePattern(bound, slots));
+    return { pattern: bound, problems };
+}

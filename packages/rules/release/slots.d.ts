@@ -94,3 +94,12 @@ export declare function checkMappings(mappings: SlotMapping[], slots: Slot[], li
 };
 /** The slot ids a pattern uses, in first-use order (children included): what a system must map before the pattern renders there. */
 export declare function slotsUsed(pattern: PagePattern): string[];
+/**
+ * A pattern with its data filled in: every { $data } binding replaced by the value at its path in `data` (fixtures in a preview, the real
+ * API's answer once wired), then checked against the slot contracts, so a binding to data that is missing or the wrong shape is a problem
+ * in words, never a blank or broken drawing. The pattern itself is not changed.
+ */
+export declare function bindPattern(pattern: PagePattern, data: Record<string, unknown>, slots: Slot[]): {
+    pattern: PagePattern;
+    problems: string[];
+};

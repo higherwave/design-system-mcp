@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { STARTER_PATTERNS, STARTER_SLOTS, slotsUsed, validatePattern, validateSlots, type PagePattern, type Slot, type SlotMapping } from '@higherwave/design-rules'
+import { STARTER_PATTERNS, STARTER_SLOTS, bindPattern, slotsUsed, validatePattern, validateSlots, type PagePattern, type Slot, type SlotMapping } from '@higherwave/design-rules'
 import { readPack, writePack } from '@higherwave/design-rules/pack'
 
 const pattern = (slots: PagePattern['slots']): PagePattern => ({ id: 'p', job: 'A job', title: 'A page', slots })
@@ -89,4 +89,36 @@ test('a pack carries page patterns and mappings as data, read back as they were 
   assert.deepEqual(pack.pagePatterns, [STARTER_PATTERNS[0]])
   assert.deepEqual(pack.mappings, [mapping])
   assert.deepEqual(pack.patterns, [])
+})
+
+// The gate pattern's data, as a preview's fixtures would give it.
+const reviewData = () => ({
+  notice: { title: 'Two requests are past due', message: 'Decide on them today or hand them to someone who can.' },
+  figures: [{ label: 'Waiting', value: '12' }, { label: 'Past due', value: '2', trend: 'up', change: '+1' }],
+  facets: [{ id: 'status', label: 'Status', options: [{ value: 'open', label: 'Open', count: 9 }] }],
+  applied: [{ facet: 'status', value: 'open' }],
+  requests: [{ id: 'r1', title: 'Extend the trial', owner: 'Sam Rivera', status: 'Open', updated: '2026-12-01' }],
+  selected: { title: 'Extend the trial', open: true, note: 'The account renews in three weeks.' },
+  confirm: { message: 'Rejected requests go back to their owners.', open: false },
+})
+
+test('bindPattern fills every binding of the gate pattern and the result meets the slot contracts', () => {
+  const [pattern] = STARTER_PATTERNS
+  const before = JSON.stringify(pattern)
+  const { pattern: bound, problems } = bindPattern(pattern, reviewData(), STARTER_SLOTS)
+  assert.deepEqual(problems, [])
+  assert.equal(JSON.stringify(pattern), before, 'the pattern itself is not changed')
+  assert.ok(!JSON.stringify(bound).includes('$data'), 'no binding is left')
+  const panel = bound.slots.find((n) => n.slot === 'detail-panel')!
+  assert.equal(panel.props!.open, true)
+  assert.equal(panel.children![0].props!.message, 'The account renews in three weeks.')
+})
+
+test('bindPattern names data that is missing or the wrong shape', () => {
+  const data: Record<string, unknown> = reviewData()
+  delete (data.notice as Record<string, unknown>).title
+  data.requests = 'not rows'
+  const { problems } = bindPattern(STARTER_PATTERNS[0], data, STARTER_SLOTS)
+  assert.ok(problems.some((p) => p.includes('page-banner') && p.includes('nothing at "notice.title"')), problems.join('\n'))
+  assert.ok(problems.some((p) => p.includes('bulk-action-table') && p.includes('rows must be a list of rows')), problems.join('\n'))
 })
