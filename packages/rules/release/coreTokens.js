@@ -16,7 +16,7 @@ export const CORE_TOKENS = [
     color('destructive', '#dc2626'),
     color('destructive-foreground', '#ffffff'),
     color('border', '#e2e8f0'),
-    color('input-border', '#e2e8f0'),
+    color('input-border', '#7d8ba0'), // 3.46:1 on the background: a field's border must be seen (WCAG 1.4.11)
     color('ring', '#2563eb'),
     { id: 'font-sans', type: 'font', default: 'Inter, system-ui, sans-serif' },
     { id: 'radius', type: 'length', default: '8px', min: 0, max: 16, unit: 'px' },

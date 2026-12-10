@@ -1,5 +1,6 @@
 /* The starter's design tokens, light theme: shadcn/ui's "neutral" base colour (MIT), written as hex so the token and contrast checks can read
-   every value. Change a value here and every component follows. The dark theme is in tokens-dark.css; globals.css hands both to Tailwind. */
+   every value. Change a value here and every component follows. The dark theme is in tokens-dark.css; globals.css hands both to Tailwind.
+   Three values are darker than shadcn ships them, so every pair meets WCAG 2 AA (see the README): --muted-foreground, --input and --ring. */
 :root {
   --font-sans: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
   --radius: 0.625rem;
@@ -17,12 +18,12 @@
   --secondary: #f5f5f5;
   --secondary-foreground: #171717;
   --muted: #f5f5f5;
-  --muted-foreground: #737373;
+  --muted-foreground: #6b6b6b; /* shadcn: #737373, 4.35:1 on --muted */
   --accent: #f5f5f5;
   --accent-foreground: #171717;
   --destructive: #e7000b;
   --destructive-foreground: #ffffff;
   --border: #e5e5e5;
-  --input: #e5e5e5;
-  --ring: #a1a1a1;
+  --input: #8a8a8a; /* shadcn: #e5e5e5, 1.26:1 against the page */
+  --ring: #171717; /* shadcn: #a1a1a1; its half-opacity halo was 1.5:1, now 3.4:1 */
 }

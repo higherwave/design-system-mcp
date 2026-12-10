@@ -24,14 +24,18 @@ test('the starter tokens import whole: every colour, the font, the corners, the 
   assert.match(r.core['font-sans'].value, /^ui-sans-serif/)
 })
 
-test('the starter registry agrees with its stylesheet, and its contrast gaps are listed, not hidden', () => {
+test('the starter registry agrees with its stylesheet, and every contrast pair passes in both themes (shadcn\'s three gaps are fixed)', () => {
   const profile = json('registry/profile.json')
   const tokens = json('registry/tokens.json')
   const css = read('src/styles/tokens.css')
   assert.deepEqual(checkTokens(css, tokens, profile).problems, [])
   const c = checkContrast(css, tokens, profile)
   assert.deepEqual(c.problems, [])
-  assert.deepEqual(c.known.map((k) => k.split(' is ')[0]), ['--muted-foreground on --muted', '--input on --background', '--ring on --background'])
+  assert.deepEqual(c.known, [])
+  assert.equal(c.passing, c.total)
+  const dark = checkContrast(read('src/styles/tokens-dark.css'), tokens, profile)
+  assert.deepEqual(dark.problems, [])
+  assert.equal(dark.passing, dark.total)
 })
 
 test('the dark theme defines the same tokens as the light one', () => {

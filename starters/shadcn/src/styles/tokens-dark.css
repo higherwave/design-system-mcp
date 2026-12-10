@@ -18,6 +18,6 @@
   --destructive: #ff6467;
   --destructive-foreground: #0a0a0a;
   --border: #ffffff1a;
-  --input: #ffffff26;
-  --ring: #737373;
+  --input: #6b6b6b; /* shadcn: #ffffff26, 1.48:1 against the page */
+  --ring: #d4d4d4; /* shadcn: #737373; its half-opacity halo was 1.85:1, now 3.9:1 */
 }

@@ -21,16 +21,20 @@ Build the pack with the `design-rules` command (or `writePack(registryFiles("sta
     design-rules tokens src/styles/tokens.css --pack <pack>
     design-rules contrast src/styles/tokens.css --pack <pack>
 
-## Decisions left to the design owner
+## What Harmonic changed from shadcn's colours
 
-The colours are shadcn's as it ships them. Three pairs miss WCAG and are marked `known` in `registry/tokens.json`, so the contrast check
-lists them instead of failing:
+shadcn's default colours miss WCAG 2 AA in three places. Harmonic checks every colour pair before a version of a design system is released,
+so these were caught once, in the tokens, instead of on every page that uses them. The starter darkens three values; nothing else differs:
 
-- `--muted-foreground` on `--muted`: 4.35:1, needs 4.5:1 (`#6b6b6b` passes)
-- `--input` on `--background`, the border of a field: 1.26:1, needs 3:1 (`#8a8a8a` passes)
-- `--ring` on `--background`, the focus ring: 2.58:1, needs 3:1 (`#8a8a8a` passes)
+| Token | shadcn | Here | Why |
+|---|---|---|---|
+| `--muted-foreground` | `#737373` | `#6b6b6b` | Supporting text on a muted area was 4.35:1; text needs 4.5:1 (1.4.3). Now 4.89:1. |
+| `--input` | `#e5e5e5` | `#8a8a8a` | The border of a field, checkbox, radio or switch track was 1.26:1 against the page; it needs 3:1 (1.4.11). Now 3.45:1. |
+| `--ring` | `#a1a1a1` | `#171717` | Focus is a 1px border in the ring colour plus a 3px halo at half opacity; the halo was 1.5:1. Now the border is 17.9:1 and the halo 3.4:1. |
 
-Change the value in `tokens.css`, then remove `known` from the pair; the check fails while a fixed pair is still marked.
+The dark theme (`tokens-dark.css`) had the same two non-text gaps: `--input` is `#6b6b6b` (was 15% white, 1.48:1) and `--ring` is `#d4d4d4`
+(the halo was 1.85:1, now 3.9:1). A team that imports shadcn with its defaults sees these gaps listed in Harmonic's Import wizard, and cannot
+release the version until they are fixed.
 
 ## Updating the components
 
