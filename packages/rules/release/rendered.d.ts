@@ -22,7 +22,8 @@ export type ChartFact = {
     sel: string;
     /** It has a name: aria-label, aria-labelledby, an SVG title, or the caption of the figure it is in. */
     named: boolean;
-    /** It has a written summary or the same numbers as a table: aria-describedby, an SVG desc, a figcaption, or a table or "table" control beside it. */
+    /** It has a written summary or the same numbers as a table: aria-describedby, an SVG desc, a figure caption long enough to be a summary (40 characters or
+     *  more), or a table or a "table" control beside it. */
     alternative: boolean;
     /** How many distinct colours its marks are drawn in (greys, black and white left out: those are axes, gridlines and labels). */
     colours: number;
