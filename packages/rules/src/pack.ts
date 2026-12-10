@@ -6,7 +6,9 @@
 //   profile.json         which design system governs the product (library, token prefix, restricted components, rules)
 //   components.json      the allowlist of components
 //   tokens.json          the design tokens, as data
-//   patterns/*.json      registered page patterns (optional)
+//   patterns/*.json      registered page patterns, as source snippets in this system (optional)
+//   page-patterns/*.json page patterns as arrangements of slots, which render in any system that maps them (optional; slots.ts)
+//   mappings/*.json      how this system fills each slot (optional; slots.ts)
 //
 // `version` is the producer's name for the release (a design-system version number, a tag). `id` is computed from the files, so two
 // packs with the same id hold the same bytes, whatever they are called. Lives apart from index.ts because it reads files (node:fs).
@@ -14,6 +16,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { optionsFromProfile, type Profile, type ValidateOptions } from './source.ts'
+import type { PagePattern, SlotMapping } from './slots.ts'
 
 export const PACK_FORMAT = 1
 export const MANIFEST = 'pack.json'
@@ -35,6 +38,8 @@ export type Pack = {
   components: { allowed: { name: string }[]; disallowed_raw_elements?: string[] } & Record<string, unknown>
   tokens: Record<string, any>
   patterns: unknown[]
+  pagePatterns: PagePattern[]
+  mappings: SlotMapping[]
 }
 
 const sha256 = (s: string) => createHash('sha256').update(s).digest('hex')
@@ -90,8 +95,8 @@ export function readPack(dir: string): Pack {
   const problems = verifyPack(manifest, files)
   if (problems.length) throw new PackError(dir, problems)
   const json = (name: string) => JSON.parse(files[name])
-  const patterns = Object.keys(files).filter((f) => f.startsWith('patterns/') && f.endsWith('.json')).sort().map(json)
-  return { manifest, profile: json('profile.json'), components: json('components.json'), tokens: json('tokens.json'), patterns }
+  const folder = (name: string) => Object.keys(files).filter((f) => f.startsWith(`${name}/`) && f.endsWith('.json')).sort().map(json)
+  return { manifest, profile: json('profile.json'), components: json('components.json'), tokens: json('tokens.json'), patterns: folder('patterns'), pagePatterns: folder('page-patterns'), mappings: folder('mappings') }
 }
 
 /** The source-rule options a pack describes, with an app's own extra restrictions on top (it can restrict more, never allow more). */
@@ -99,7 +104,10 @@ export function optionsFromPack(pack: Pack, local: Parameters<typeof optionsFrom
   return optionsFromProfile(pack.profile, pack.components, pack.tokens, local)
 }
 
-/** A registry folder's pack files: the required files and patterns/*.json, as pack paths -> text. What a pack is built from. */
+/** The optional folders of JSON files a pack can carry. */
+export const PACK_FOLDERS = ['patterns', 'page-patterns', 'mappings'] as const
+
+/** A registry folder's pack files: the required files and the optional folders' *.json, as pack paths -> text. What a pack is built from. */
 export function registryFiles(registryDir: string): Record<string, string> {
   const files: Record<string, string> = {}
   for (const name of REQUIRED_FILES) {
@@ -107,8 +115,10 @@ export function registryFiles(registryDir: string): Record<string, string> {
     if (!existsSync(path)) throw new PackError(registryDir, [`the registry has no ${name}`])
     files[name] = readFileSync(path, 'utf8')
   }
-  const patterns = join(registryDir, 'patterns')
-  if (existsSync(patterns)) for (const f of readdirSync(patterns).filter((f) => f.endsWith('.json')).sort()) files[`patterns/${f}`] = readFileSync(join(patterns, f), 'utf8')
+  for (const folder of PACK_FOLDERS) {
+    const dir = join(registryDir, folder)
+    if (existsSync(dir)) for (const f of readdirSync(dir).filter((f) => f.endsWith('.json')).sort()) files[`${folder}/${f}`] = readFileSync(join(dir, f), 'utf8')
+  }
   return files
 }
 

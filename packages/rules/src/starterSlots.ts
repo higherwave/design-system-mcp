@@ -1,0 +1,197 @@
+// The starter slots: the organisms the first release maps in every design system (18 of the 32 drawn from pages Signal Flow ships; decided
+// Dec 9, 2026). The other 14 (step-rail, grouped-list, recommendation-strip, trend-row, evidence-list, journey-map, priority-tree,
+// approval-steps, measure-card, verdict-panel, writer-with-preview, long-text-clamp, activity-log, connection-card) come in a later release.
+//
+// Changing a slot's id, removing a prop or making a prop required breaks every pattern and mapping that uses it: add, don't change.
+import type { PagePattern, PropSpec, Slot } from './slots.ts'
+
+const text = (description: string, required = false): PropSpec => ({ type: 'text', description, ...(required ? { required } : {}) })
+const action = (description: string, required = false): PropSpec => ({ type: 'action', description, ...(required ? { required } : {}) })
+const columns: PropSpec = {
+  type: 'list',
+  required: true,
+  description: 'The columns, in order',
+  of: { key: text('The row field the column shows', true), label: text('The column heading', true), sortable: { type: 'boolean', description: 'Whether people can sort by it' }, align: { type: 'enum', values: ['start', 'end'], description: 'Numbers align to the end' } },
+}
+const rows: PropSpec = { type: 'records', required: true, description: 'The rows, each with a field per column key and an id' }
+
+export const STARTER_SLOTS: Slot[] = [
+  // Orient
+  {
+    id: 'page-title-region', group: 'orient', job: 'Name the page and split it into views',
+    props: {
+      title: text('The page name', true),
+      description: text('One line on what the page is for'),
+      tabs: { type: 'list', description: 'Views of the page', of: { id: text('Stable id', true), label: text('Tab label', true) } },
+      selectedTab: text('Id of the tab showing'),
+      primaryAction: action('The one main action for the page'),
+    },
+    states: ['default'],
+    a11y: ['The title is the page\'s only level-one heading', 'Tabs are a tab list: arrow keys move between them and the selected one is announced'],
+  },
+  {
+    id: 'detail-panel', group: 'orient', job: 'Open one item beside the list without leaving it', children: true,
+    props: { title: text('What the panel shows', true), open: { type: 'boolean', description: 'Whether it is open' }, closeLabel: text('Name of the close button (default "Close")') },
+    states: ['open', 'closed'],
+    a11y: ['Focus moves into the panel when it opens and back to what opened it when it closes', 'Escape closes it', 'The panel is labelled by its title'],
+  },
+  {
+    id: 'edit-bar', group: 'orient', job: 'Hold staged changes until saved or cancelled',
+    props: { changes: { type: 'number', required: true, description: 'How many changes are staged' }, save: action('Save the changes', true), cancel: action('Discard them', true), error: text('Why saving failed') },
+    states: ['dirty', 'saving', 'error'],
+    a11y: ['The number of staged changes is announced politely when it changes', 'It does not trap focus; Save and Cancel are reachable by keyboard'],
+  },
+  {
+    id: 'page-banner', group: 'orient', job: 'Say something about the whole page until dealt with',
+    props: { kind: { type: 'enum', values: ['info', 'success', 'warning', 'error'], required: true, description: 'How serious it is' }, title: text('The point, in a few words', true), message: text('What it means and what to do', true), action: action('The way to deal with it'), dismissible: { type: 'boolean', description: 'Whether people can close it' } },
+    states: ['default'],
+    a11y: ['Errors are announced as alerts, the rest as status', 'The kind is said in words or an icon with a name, never by colour alone', 'A close button has an accessible name'],
+  },
+  {
+    id: 'inline-notice', group: 'orient', job: 'Flag one item, next to it, with its fix',
+    props: { kind: { type: 'enum', values: ['info', 'warning', 'error'], required: true, description: 'How serious it is' }, message: text('What is wrong', true), fix: text('How to put it right') },
+    states: ['default'],
+    a11y: ['It is tied to the item it describes (described-by)', 'Not conveyed by colour alone'],
+  },
+  // Find and compare
+  {
+    id: 'filter-rail', group: 'find-and-compare', job: 'Narrow a long list by a few facets',
+    props: {
+      facets: { type: 'list', required: true, description: 'The facets', of: { id: text('Stable id', true), label: text('Facet name', true), options: { type: 'list', required: true, description: 'Its values', of: { value: text('Value', true), label: text('Label', true), count: { type: 'number', description: 'How many items have it' } } } } },
+      applied: { type: 'records', description: 'The filters on now: { facet, value }' },
+      clear: action('Remove every filter'),
+    },
+    states: ['default', 'selected', 'empty'],
+    a11y: ['Each facet is a labelled group', 'The number of filters on is announced', 'A clear-all control is reachable by keyboard'],
+  },
+  {
+    id: 'data-table', group: 'find-and-compare', job: 'Scan and sort rows, open one',
+    props: { title: text('What the rows are'), columns, rows, open: action('Open a row') },
+    states: ['default', 'empty', 'loading', 'error', 'many'],
+    a11y: ['A real table with header cells', 'Sortable headers are buttons that announce the sort direction', 'Opening a row works from the keyboard'],
+  },
+  {
+    id: 'expandable-table', group: 'find-and-compare', job: 'See more about a row in place',
+    props: { title: text('What the rows are'), columns, rows, detailKey: text('The row field shown when a row is expanded', true) },
+    states: ['default', 'empty', 'loading', 'error', 'many', 'expanded'],
+    a11y: ['Each expand control says whether it is expanded and names its row', 'The expanded detail follows its row in reading order'],
+  },
+  {
+    id: 'bulk-action-table', group: 'find-and-compare', job: 'Choose rows and act on all of them',
+    props: {
+      title: text('What the rows are'), columns, rows,
+      bulkActions: { type: 'list', required: true, description: 'What can be done to the chosen rows', of: { label: text('Action label', true), intent: { type: 'enum', values: ['primary', 'danger'], description: 'Danger asks for confirmation' } } },
+    },
+    states: ['default', 'empty', 'loading', 'error', 'many', 'selected'],
+    a11y: ['The select-all box and every row box are labelled (each by its row)', 'How many rows are chosen is announced', 'Bulk actions appear in reading order after the selection'],
+  },
+  {
+    id: 'status-card-grid', group: 'find-and-compare', job: 'Browse items as cards with where each stands',
+    props: {
+      cards: { type: 'list', required: true, description: 'The cards', of: { id: text('Stable id', true), title: text('Card title', true), status: text('Where it stands, in words'), statusKind: { type: 'enum', values: ['neutral', 'info', 'success', 'warning', 'error'], description: 'Tone of the status' }, meta: text('A short line under the title'), description: text('A sentence about it') } },
+      open: action('Open a card'),
+    },
+    states: ['default', 'empty', 'loading', 'many'],
+    a11y: ['The cards are a list; each card is one link or button named by its title', 'Status is said in words, never by colour alone'],
+  },
+  // Understand
+  {
+    id: 'key-figures', group: 'understand', job: 'The few numbers that matter first, each named',
+    props: { figures: { type: 'list', required: true, description: 'The figures', of: { label: text('What it measures', true), value: text('The value, formatted', true), change: text('Change, formatted'), trend: { type: 'enum', values: ['up', 'down', 'flat'], description: 'Direction' } } } },
+    states: ['default', 'loading'],
+    a11y: ['Each value is read with its label', 'A trend is said in words as well as by an arrow'],
+  },
+  // Decide and approve
+  {
+    id: 'choice-cards', group: 'decide-and-approve', job: 'Pick one of a few options, see which is picked',
+    props: { label: text('The question', true), options: { type: 'list', required: true, description: 'The options', of: { id: text('Stable id', true), title: text('Option title', true), description: text('What choosing it means') } }, selected: text('Id of the chosen option') },
+    states: ['default', 'selected', 'disabled'],
+    a11y: ['A radio group with the question as its label', 'The chosen option is announced; arrow keys move between options'],
+  },
+  {
+    id: 'confirm-dialog', group: 'decide-and-approve', job: 'Confirm an action that is hard to undo',
+    props: { title: text('What is about to happen', true), message: text('The consequence, in a sentence', true), confirm: action('The action, named by what it does ("Delete 3 projects")', true), cancel: action('Back out'), danger: { type: 'boolean', description: 'Whether it destroys something' }, open: { type: 'boolean', description: 'Whether it is showing' } },
+    states: ['open', 'closed', 'saving'],
+    a11y: ['An alert dialog, labelled by its title and described by its message', 'Focus starts on the least destructive choice; Escape cancels', 'Focus returns to what opened it'],
+  },
+  // Create and edit
+  {
+    id: 'setup-wizard', group: 'create-and-edit', job: 'Do a set-up in ordered steps, resumable', children: true,
+    props: {
+      steps: { type: 'list', required: true, description: 'The steps', of: { id: text('Stable id', true), title: text('Step title', true), status: { type: 'enum', values: ['todo', 'current', 'done', 'error'], required: true, description: 'Where the step stands' } } },
+      next: action('Go to the next step'), back: action('Go back a step'),
+    },
+    states: ['default', 'saving', 'error', 'done'],
+    a11y: ['The step list marks the current step (aria-current) and says progress in words ("Step 2 of 4")', 'Moving between steps puts focus on the step\'s heading'],
+  },
+  {
+    id: 'form-section', group: 'create-and-edit', job: 'A titled group of fields that saves together',
+    props: {
+      title: text('What the fields are about', true), description: text('One line of help'),
+      fields: { type: 'list', required: true, description: 'The fields', of: { name: text('Field name', true), label: text('Visible label', true), kind: { type: 'enum', values: ['text', 'number', 'textarea', 'select', 'checkbox', 'date'], required: true, description: 'Kind of input' }, required: { type: 'boolean', description: 'Whether it must be filled' }, help: text('Help under the field'), error: text('What is wrong with the value') } },
+      submit: action('Save the section'),
+    },
+    states: ['default', 'error', 'saving', 'disabled'],
+    a11y: ['Every field has a visible label', 'An error is tied to its field and announced', 'Required is said in words, not only by an asterisk'],
+  },
+  // Collaborate and administer
+  {
+    id: 'people-and-roles', group: 'collaborate-and-administer', job: 'Who has access and with what role',
+    props: {
+      people: { type: 'list', required: true, description: 'The people', of: { id: text('Stable id', true), name: text('Name', true), email: text('Email'), role: text('Role id', true) } },
+      roles: { type: 'list', required: true, description: 'Roles people can have', of: { id: text('Stable id', true), label: text('Role name', true) } },
+      invite: action('Invite someone'),
+    },
+    states: ['default', 'empty', 'loading', 'many'],
+    a11y: ['Each role control is labelled with the person\'s name', 'A role change is confirmed in words'],
+  },
+  // States every page needs
+  {
+    id: 'empty-state', group: 'states', job: 'Explain why nothing is here and what to do',
+    props: { title: text('Why it is empty', true), message: text('What to do about it', true), action: action('The way to fill it') },
+    states: ['default'],
+    a11y: ['Its heading sits at the right level for the page', 'The action is a real button or link'],
+  },
+  {
+    id: 'loading-skeleton', group: 'states', job: 'Hold the layout while data arrives',
+    props: { shape: { type: 'enum', values: ['table', 'cards', 'panel', 'form'], required: true, description: 'What is loading' }, rows: { type: 'number', description: 'How many placeholder rows' } },
+    states: ['loading'],
+    a11y: ['The region is marked busy and loading is announced once, not per placeholder', 'Any shimmer stops when people ask for reduced motion'],
+  },
+]
+
+/**
+ * The first page pattern, and the one the first release's gate renders in every system: review a list of requests, narrow it, act on
+ * several, open one beside the list. Its data comes from bindings ({ $data }), so fixtures fill it in a preview and the real API once wired.
+ */
+export const STARTER_PATTERNS: PagePattern[] = [
+  {
+    id: 'review-a-list',
+    job: 'Review a list of requests, narrow it, act on several and open one',
+    title: 'Review requests',
+    slots: [
+      { slot: 'page-title-region', area: 'header', props: { title: 'Requests', description: 'Everything waiting for a decision', tabs: [{ id: 'open', label: 'Open' }, { id: 'closed', label: 'Closed' }], selectedTab: 'open', primaryAction: 'New request' } },
+      { slot: 'page-banner', props: { kind: 'warning', title: { $data: 'notice.title' }, message: { $data: 'notice.message' } } },
+      { slot: 'key-figures', props: { figures: { $data: 'figures' } } },
+      { slot: 'filter-rail', area: 'aside', props: { facets: { $data: 'facets' }, applied: { $data: 'applied' }, clear: 'Clear filters' } },
+      {
+        slot: 'bulk-action-table',
+        props: {
+          title: 'Requests',
+          columns: [{ key: 'title', label: 'Request', sortable: true }, { key: 'owner', label: 'Owner' }, { key: 'status', label: 'Status' }, { key: 'updated', label: 'Updated', sortable: true, align: 'end' }],
+          rows: { $data: 'requests' },
+          bulkActions: [{ label: 'Approve', intent: 'primary' }, { label: 'Reject', intent: 'danger' }],
+        },
+      },
+      {
+        slot: 'detail-panel',
+        props: { title: { $data: 'selected.title' }, open: { $data: 'selected.open' } },
+        children: [
+          { slot: 'inline-notice', props: { kind: 'info', message: { $data: 'selected.note' } } },
+          { slot: 'form-section', props: { title: 'Decision', fields: [{ name: 'decision', label: 'Decision', kind: 'select', required: true }, { name: 'reason', label: 'Reason', kind: 'textarea' }], submit: 'Save decision' } },
+        ],
+      },
+      { slot: 'confirm-dialog', props: { title: 'Reject the chosen requests?', message: { $data: 'confirm.message' }, confirm: 'Reject requests', cancel: 'Keep them', danger: true, open: { $data: 'confirm.open' } } },
+    ],
+  },
+]

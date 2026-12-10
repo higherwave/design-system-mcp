@@ -3,9 +3,12 @@
 //   tokens     the token registry against the stylesheet that defines the tokens
 //   contrast   WCAG contrast, and the registry's colour pairs against that stylesheet
 //   rendered   rules over a snapshot of a page a browser has drawn (reading the snapshot is the caller's job)
+//   slots      slots and page patterns (the vocabulary every design system maps), with the starter slots and patterns
 // Every rule is deterministic: the same input gives the same result, everywhere.
 export * from './source.ts'
 export * from './tokens.ts'
 export * from './contrast.ts'
 export * from './rendered.ts'
+export * from './slots.ts'
+export * from './starterSlots.ts'
 export { parseTokens, profileTokens, type TokenProfile } from './scss.ts'

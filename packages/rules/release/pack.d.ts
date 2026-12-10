@@ -1,4 +1,5 @@
 import { optionsFromProfile, type Profile, type ValidateOptions } from './source.js';
+import type { PagePattern, SlotMapping } from './slots.js';
 export declare const PACK_FORMAT = 1;
 export declare const MANIFEST = "pack.json";
 export declare const REQUIRED_FILES: readonly ['profile.json', 'components.json', 'tokens.json'];
@@ -28,6 +29,8 @@ export type Pack = {
     } & Record<string, unknown>;
     tokens: Record<string, any>;
     patterns: unknown[];
+    pagePatterns: PagePattern[];
+    mappings: SlotMapping[];
 };
 /** The manifest for a set of files (name -> text). Names are paths inside the pack, with forward slashes. */
 export declare function makeManifest(files: Record<string, string>, meta: {
@@ -47,7 +50,9 @@ export declare class PackError extends Error {
 export declare function readPack(dir: string): Pack;
 /** The source-rule options a pack describes, with an app's own extra restrictions on top (it can restrict more, never allow more). */
 export declare function optionsFromPack(pack: Pack, local?: Parameters<typeof optionsFromProfile>[3]): ValidateOptions;
-/** A registry folder's pack files: the required files and patterns/*.json, as pack paths -> text. What a pack is built from. */
+/** The optional folders of JSON files a pack can carry. */
+export declare const PACK_FOLDERS: readonly ['patterns', 'page-patterns', 'mappings'];
+/** A registry folder's pack files: the required files and the optional folders' *.json, as pack paths -> text. What a pack is built from. */
 export declare function registryFiles(registryDir: string): Record<string, string>;
 /** Writes a pack folder: the files and their manifest. */
 export declare function writePack(dir: string, files: Record<string, string>, meta: Parameters<typeof makeManifest>[1]): PackManifest;

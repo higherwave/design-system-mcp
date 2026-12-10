@@ -20,6 +20,8 @@ This repo is the kit: brand-neutral code that governs a Carbon-based design syst
   `register_pattern`) are hosted only and stay out of the shared list.
 - Changed anything in `packages/*/src`? Run `npm run release:build` and commit the `release/` folders with it: apps install those (plain
   JavaScript, since Node will not strip types under `node_modules`), and `test/release.test.ts` fails when they are behind.
+- Slots (`packages/rules/src/starterSlots.ts`) are a contract every pattern and mapping depends on: add slots and optional props, never
+  rename an id, remove a prop or make one required. Every starter pattern must pass `validatePattern` (a test checks).
 - A new or changed rule needs a test (`test/validate.test.ts` for source rules, `packages/rules/test/` for the others), and every pattern snippet in `registry/patterns/` must still pass.
 - Changing `registry/tokens.json`? The app's `theme.scss` must agree: CI checks it against the app named by the repository variable
   `APP_REPO` (`npm run check:tokens -- <theme.scss>` locally). Where the app deliberately differs from the
