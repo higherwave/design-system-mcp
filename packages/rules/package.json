@@ -7,7 +7,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./pack": "./src/pack.ts",
-    "./config": "./src/config.ts"
+    "./config": "./src/config.ts",
+    "./inventory": "./src/inventory.ts"
   },
   "files": [
     "src"

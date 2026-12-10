@@ -15,6 +15,10 @@
     "./config": {
       "types": "./config.d.ts",
       "default": "./config.js"
+    },
+    "./inventory": {
+      "types": "./inventory.d.ts",
+      "default": "./inventory.js"
     }
   }
 }
