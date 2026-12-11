@@ -48,6 +48,8 @@ export declare class PackError extends Error {
 }
 /** Reads and verifies a pack folder. Throws PackError rather than check anything against a pack that is not exactly what was released. */
 export declare function readPack(dir: string): Pack;
+/** A rule mode a profile cannot mean is refused, not read as the default: "warning" must not quietly become enforce, nor "enforced" warn. */
+export declare function profileModeProblems(profile: Pick<Profile, 'rules' | 'defaultMode'>): string[];
 /** The source-rule options a pack describes, with an app's own extra restrictions on top (it can restrict more, never allow more). */
 export declare function optionsFromPack(pack: Pack, local?: Parameters<typeof optionsFromProfile>[3]): ValidateOptions;
 /** What a pack's slot data says: its mappings checked against the starter slots and its own allowlist, its page patterns against the

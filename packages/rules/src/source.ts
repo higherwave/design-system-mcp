@@ -1,5 +1,23 @@
+/**
+ * What a rule does when it finds something (Harmonic step 3, 2026-12-11). off: not checked. warn: reported, and the check still passes. enforce:
+ * reported, and the check fails (a CI job goes red). 'error' is the older word for enforce and still reads as it.
+ */
+export type RuleMode = 'off' | 'warn' | 'enforce'
+export const RULE_MODES: readonly RuleMode[] = ['off', 'warn', 'enforce']
+/** A mode as a profile may write it: 'error' is read as enforce. Anything else unknown is refused by modeOf's callers, so it reads as the default. */
+export type ProfileRuleMode = RuleMode | 'error'
+
+/** The mode a rule runs in: its own entry if it has one, else the profile's default, else enforce (as before modes existed). */
+export function modeOf(rule: string, rules: Record<string, ProfileRuleMode> | undefined, fallback: RuleMode = 'enforce'): RuleMode {
+  const m = rules?.[rule]
+  if (m === 'error') return 'enforce'
+  return m === 'off' || m === 'warn' || m === 'enforce' ? m : fallback
+}
+
 export type Violation = {
   rule: string
+  /** warn or enforce: only an enforced violation fails the check. Set by validatePage. */
+  mode?: Exclude<RuleMode, 'off'>
   message: string
   /** First few 1-based line numbers where the rule matched (comments are ignored). */
   lines?: number[]
@@ -71,8 +89,10 @@ export type ValidateOptions = {
   layerTokens?: string[]
   /** A name for the design system, for the messages. */
   designSystem?: string
-  /** Rules a profile switches off. Everything else is on. */
-  rules?: Record<string, 'off' | 'error'>
+  /** Each rule's mode (off, warn, enforce; 'error' means enforce). A rule not named runs in defaultMode. */
+  rules?: Record<string, ProfileRuleMode>
+  /** The mode of every rule the profile does not name. Default enforce. */
+  defaultMode?: RuleMode
 }
 
 /** What a design-system profile declares (registry/profile.json). */
@@ -81,7 +101,9 @@ export type Profile = {
   library: { package: string }
   tokens: { prefix: string; typeMixin: string; section: string }
   components?: { restricted?: { name: string; reason: string; instead?: string }[] }
-  rules?: Record<string, 'off' | 'error'>
+  /** Each rule's mode; see RuleMode. An imported system starts with defaultMode warn, so nothing fails until a rule is promoted to enforce. */
+  rules?: Record<string, ProfileRuleMode>
+  defaultMode?: RuleMode
 }
 
 /**
@@ -106,6 +128,7 @@ export function optionsFromProfile(
     restrictedComponents: [...(profile.components?.restricted ?? []), ...(local.restricted ?? [])],
     designSystem: profile.name,
     rules: profile.rules,
+    defaultMode: profile.defaultMode,
   }
 }
 
@@ -373,6 +396,19 @@ export function validatePage(source: string, options: ValidateOptions = {}): { p
     })
   }
 
-  const kept = violations.filter((v) => options.rules?.[v.rule] !== 'off')
-  return { pass: kept.length === 0, violations: kept }
+  const fallback = options.defaultMode ?? 'enforce'
+  const kept: Violation[] = []
+  for (const v of violations) {
+    const mode = modeOf(v.rule, options.rules, fallback)
+    if (mode !== 'off') kept.push({ ...v, mode })
+  }
+  // pass: nothing enforced was found. Warnings are still in violations, for the person (or agent) to see.
+  return { pass: !kept.some((v) => v.mode === 'enforce'), violations: kept }
 }
+
+/** Every rule validatePage applies to page source, by id, in the order a Rules screen lists them. */
+export const SOURCE_RULE_IDS = [
+  'no-inline-hex-colors', 'no-color-functions', 'no-inline-style', 'no-raw-px', 'no-raw-type-values', 'type-role-unknown', 'heading-roles',
+  'no-numeric-z-index', 'no-raw-html-primitives', 'component-not-in-allowlist', 'component-restricted', 'no-whole-library-import',
+  'no-hand-rolled-side-panel', 'no-design-component-markup', 'a11y-clickable-non-interactive', 'a11y-icon-button-label', 'a11y-missing-alt',
+] as const

@@ -5,6 +5,7 @@ export type Config = AppConfig;
 /** One rule that failed in one file: what crosses a boundary when results are reported. No code, no message (messages quote the code). */
 export type Finding = {
     rule: string;
+    mode: 'warn' | 'enforce';
     file: string;
     lines: number[];
     count: number;

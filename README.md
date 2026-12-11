@@ -43,6 +43,19 @@ An app does not need a checkout of this repo. Its `rules:sync` script pins, from
 `vendor/design-rules/` (see the app's README). Its checks are then the `design-rules` command. To publish a new rule, merge it here (with
 `npm run release:build` if a package changed), then run `rules:sync` in each app and commit the result.
 
+### Rule modes, page building and setting a repo up (Harmonic step 3)
+
+- **Rule modes.** Each rule in a profile is `off`, `warn` (reported, the check still passes) or `enforce` (fails the check and CI);
+  `defaultMode` covers the rules a profile does not name, and is `enforce` when unset, so existing apps are unchanged. `error` is read as
+  `enforce`. A pack with any other word is refused. `design-rules check` marks warned files `WARN` and exits 1 only on enforced findings;
+  `--json` gives each finding its `mode` and a `modes` map.
+- **Slots and page patterns over MCP.** `list_slots`, `get_slot`, `list_page_patterns` and `get_page_pattern` give an agent everything to
+  build a page from the tools alone: the pattern's slots in place, and for each slot the components and imports that fill it in this
+  system (or a note that it is not mapped yet).
+- **`design-rules init`** sets a team's repo up from its committed pack (default `design-rules/pack`): `design-rules.config.json`,
+  `.mcp.json`, a marked block in `CLAUDE.md` and `.github/workflows/design-rules.yml`. Safe to run again: a team's own settings, servers,
+  notes and a hand-written workflow are kept.
+
 ## Commands
 
     npm run dev            # MCP server on :3000

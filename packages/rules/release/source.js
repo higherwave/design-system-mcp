@@ -1,3 +1,11 @@
+export const RULE_MODES = ['off', 'warn', 'enforce'];
+/** The mode a rule runs in: its own entry if it has one, else the profile's default, else enforce (as before modes existed). */
+export function modeOf(rule, rules, fallback = 'enforce') {
+    const m = rules?.[rule];
+    if (m === 'error')
+        return 'enforce';
+    return m === 'off' || m === 'warn' || m === 'enforce' ? m : fallback;
+}
 // ---------------------------------------------------------------------------------------------
 // Rules for pages generated from a Design Component prototype (inline styles, raw hex, px) into
 // a design system. Which design system (its component package, token prefix, type mixin, forbidden elements, restricted components)
@@ -57,6 +65,7 @@ export function optionsFromProfile(profile, components, tokens, local = {}) {
         restrictedComponents: [...(profile.components?.restricted ?? []), ...(local.restricted ?? [])],
         designSystem: profile.name,
         rules: profile.rules,
+        defaultMode: profile.defaultMode,
     };
 }
 // role('body-md') or tokens.role("meta") in Sass (the mixin's name is the profile's). A name the mixin does not know stops the Sass build, but only after the linter has passed the file.
@@ -309,6 +318,19 @@ export function validatePage(source, options = {}) {
             lines: linesOf(imgsMissingAlt),
         });
     }
-    const kept = violations.filter((v) => options.rules?.[v.rule] !== 'off');
-    return { pass: kept.length === 0, violations: kept };
+    const fallback = options.defaultMode ?? 'enforce';
+    const kept = [];
+    for (const v of violations) {
+        const mode = modeOf(v.rule, options.rules, fallback);
+        if (mode !== 'off')
+            kept.push({ ...v, mode });
+    }
+    // pass: nothing enforced was found. Warnings are still in violations, for the person (or agent) to see.
+    return { pass: !kept.some((v) => v.mode === 'enforce'), violations: kept };
 }
+/** Every rule validatePage applies to page source, by id, in the order a Rules screen lists them. */
+export const SOURCE_RULE_IDS = [
+    'no-inline-hex-colors', 'no-color-functions', 'no-inline-style', 'no-raw-px', 'no-raw-type-values', 'type-role-unknown', 'heading-roles',
+    'no-numeric-z-index', 'no-raw-html-primitives', 'component-not-in-allowlist', 'component-restricted', 'no-whole-library-import',
+    'no-hand-rolled-side-panel', 'no-design-component-markup', 'a11y-clickable-non-interactive', 'a11y-icon-button-label', 'a11y-missing-alt',
+];

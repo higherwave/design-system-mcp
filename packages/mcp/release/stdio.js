@@ -32,7 +32,7 @@ try {
     if (!packDir)
         throw new Error('no rule pack: pass --pack <dir> or set "pack" in design-rules.config.json');
     const pack = readPack(packDir);
-    data = { profile: pack.profile, components: pack.components, tokens: pack.tokens, patterns: pack.patterns, localRestricted: config.restricted ?? [] };
+    data = { profile: pack.profile, components: pack.components, tokens: pack.tokens, patterns: pack.patterns, localRestricted: config.restricted ?? [], mappings: pack.mappings, pagePatterns: pack.pagePatterns };
     about = `${pack.manifest.name} ${pack.manifest.version} (pack ${pack.manifest.id.slice(0, 12)})`;
 }
 catch (e) {

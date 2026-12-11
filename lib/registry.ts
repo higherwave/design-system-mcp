@@ -27,6 +27,13 @@ export function loadPatterns(): Pattern[] {
     .map((file) => JSON.parse(fs.readFileSync(path.join(dir, file), 'utf-8')) as Pattern)
 }
 
+/** How the registry's system fills each slot (registry/mappings). */
+export function loadMappings(): NonNullable<DesignData['mappings']> {
+  const dir = path.join(REGISTRY_ROOT, 'mappings')
+  if (!fs.existsSync(dir)) return []
+  return fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort().map((f) => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf-8')))
+}
+
 /** Everything the shared MCP tools answer from, read fresh from registry/ on each call (so a merged registry change is live at once). */
 export function loadDesignData(): DesignData {
   return {
@@ -34,5 +41,6 @@ export function loadDesignData(): DesignData {
     components: loadComponents() as DesignData['components'],
     tokens: loadTokens() as DesignData['tokens'],
     patterns: loadPatterns(),
+    mappings: loadMappings(),
   }
 }

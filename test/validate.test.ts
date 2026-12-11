@@ -180,3 +180,15 @@ test('the whole library cannot be imported in a way that skips the allowlist; th
   assert.deepEqual(whole(`import * as UI from '@acme/ui'`, '@acme/ui'), ['no-whole-library-import'])
   assert.deepEqual(whole(`import * as C from '@carbon/react'`, '@acme/ui'), [])
 })
+
+// Rule modes (Harmonic step 3): SOURCE_RULE_IDS is the list a Rules screen offers modes for, so it must name every rule validatePage can report.
+test('SOURCE_RULE_IDS names every rule in source.ts, and modeOf reads off, warn, enforce and the older error', async () => {
+  const { SOURCE_RULE_IDS, modeOf } = await import('@higherwave/design-rules')
+  const src = readFileSync(new URL('../packages/rules/src/source.ts', import.meta.url), 'utf8')
+  const reported = [...new Set([...src.matchAll(/rule: '([a-z0-9-]+)'/g)].map((m) => m[1]))].sort()
+  assert.deepEqual([...SOURCE_RULE_IDS].sort(), reported)
+  assert.equal(modeOf('x', { x: 'error' }), 'enforce')
+  assert.equal(modeOf('x', { x: 'warn' }), 'warn')
+  assert.equal(modeOf('x', {}, 'warn'), 'warn')
+  assert.equal(modeOf('x', undefined), 'enforce', 'with no profile setting, a rule is enforced as before modes existed')
+})

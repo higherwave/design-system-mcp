@@ -15,7 +15,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { optionsFromProfile } from './source.js';
+import { optionsFromProfile, RULE_MODES } from './source.js';
 import { checkMappings, validatePattern } from './slots.js';
 import { STARTER_SLOTS } from './starterSlots.js';
 export const PACK_FORMAT = 1;
@@ -78,7 +78,22 @@ export function readPack(dir) {
         throw new PackError(dir, problems);
     const json = (name) => JSON.parse(files[name]);
     const folder = (name) => Object.keys(files).filter((f) => f.startsWith(`${name}/`) && f.endsWith('.json')).sort().map(json);
+    const modeProblems = profileModeProblems(json('profile.json'));
+    if (modeProblems.length)
+        throw new PackError(dir, modeProblems);
     return { manifest, profile: json('profile.json'), components: json('components.json'), tokens: json('tokens.json'), patterns: folder('patterns'), pagePatterns: folder('page-patterns'), mappings: folder('mappings') };
+}
+/** A rule mode a profile cannot mean is refused, not read as the default: "warning" must not quietly become enforce, nor "enforced" warn. */
+export function profileModeProblems(profile) {
+    const allowed = [...RULE_MODES, 'error'];
+    const problems = [];
+    if (profile.defaultMode !== undefined && !RULE_MODES.includes(profile.defaultMode))
+        problems.push(`profile.json: defaultMode "${profile.defaultMode}" is not one of ${RULE_MODES.join(', ')}`);
+    for (const [rule, mode] of Object.entries(profile.rules ?? {})) {
+        if (!allowed.includes(mode))
+            problems.push(`profile.json: rule ${rule} has mode "${mode}", not one of ${RULE_MODES.join(', ')}`);
+    }
+    return problems;
 }
 /** The source-rule options a pack describes, with an app's own extra restrictions on top (it can restrict more, never allow more). */
 export function optionsFromPack(pack, local = {}) {

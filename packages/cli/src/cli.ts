@@ -5,6 +5,7 @@
 //   design-rules tokens [theme.scss]   the pack's token registry against the stylesheet that defines the tokens
 //   design-rules contrast [theme.scss] the pack's colour pairs against that stylesheet
 //   design-rules pack                  verify the pack and say what it is
+//   design-rules init [paths...]       set a repo up for the checks: config, .mcp.json, a CLAUDE.md block, a CI workflow (see init.ts)
 //   design-rules import                read a design system on this machine into a Harmonic import file (no pack needed): token files
 //                                      (--tokens, repeatable), an installed package (--package) and/or a folder of components (--folder with
 //                                      --import-base); --map core=--source-token and --set core=value fix what the names cannot say. The
@@ -12,7 +13,7 @@
 //                                      import paths, problems. Exit 1 when it still has problems, so a person fixes them before uploading.
 //
 // Options: --pack <dir> (the pack folder), --config <file> (default design-rules.config.json), --json (results only: rule, file, line
-// numbers and counts; never a line of the code, so the output can leave the machine). Exit code 0 = pass, 1 = a rule failed,
+// numbers and counts; never a line of the code, so the output can leave the machine). Exit code 0 = pass (warned rules included), 1 = an enforced rule failed,
 // 2 = the command could not run (bad arguments, no pack, a pack that fails verification).
 //
 // Settings come from the app's design-rules.config.json (pack, include, exclude, extensions, theme, restricted): see
@@ -23,29 +24,32 @@ import { buildImportFile, checkChartColours, checkContrast, checkTokens, importP
 import { readFolderInventory, readPackageInventory, type Inventory } from '@higherwave/design-rules/inventory'
 import { optionsFromPack, PackError, readPack, readPackFiles, slotReport, type Pack } from '@higherwave/design-rules/pack'
 import { ConfigError, loadAppConfig, type AppConfig } from '@higherwave/design-rules/config'
+import { init, InitError } from './init.ts'
 
 export const DEFAULT_EXTENSIONS = ['.tsx', '.jsx', '.scss', '.css', '.html']
 
 export type Config = AppConfig
 
 /** One rule that failed in one file: what crosses a boundary when results are reported. No code, no message (messages quote the code). */
-export type Finding = { rule: string; file: string; lines: number[]; count: number }
+export type Finding = { rule: string; mode: 'warn' | 'enforce'; file: string; lines: number[]; count: number }
 
 export type Result = { code: 0 | 1 | 2; out: string }
 
 class UsageError extends Error {}
 
-const USAGE = `Usage: design-rules <check|tokens|contrast|pack|import> [args] [--pack <dir>] [--config <file>] [--json]
+const USAGE = `Usage: design-rules <check|tokens|contrast|pack|import|init> [args] [--pack <dir>] [--config <file>] [--json]
   check [paths...]       page source under the paths (default: config "include", else src)
   tokens [theme.scss]    the token registry against the stylesheet (default: config "theme")
   contrast [theme.scss]  the colour pairs against the stylesheet (default: config "theme")
   pack                   verify the pack and print what it is
   import                 read a design system into a Harmonic import file (results only, no code):
                            --tokens <file> (repeatable)  --package <name or dir>  --folder <dir> --import-base <path>
-                           --map <core>=<--token>  --set <core>=<value>  --out <file> (default harmonic-import.json)`
+                           --map <core>=<--token>  --set <core>=<value>  --out <file> (default harmonic-import.json)
+  init [paths...]        set this repo up for the checks (safe to run again): config, .mcp.json, a CLAUDE.md block, a CI workflow;
+                           --pack <dir> (default design-rules/pack, the committed release)  --theme <file>  --node <version>`
 
 const REPEATABLE = ['--tokens', '--map', '--set']
-const VALUED = ['--pack', '--config', '--package', '--folder', '--import-base', '--out']
+const VALUED = ['--pack', '--config', '--package', '--folder', '--import-base', '--out', '--theme', '--node']
 
 function parseArgs(argv: string[]) {
   const flags: Record<string, string | true> = {}
@@ -148,6 +152,12 @@ export function run(argv: string[], cwd = process.cwd()): Result {
     const { flags, lists, command, args } = parseArgs(argv)
     json = flags.json === true
     if (flags.help || !command) return { code: flags.help ? 0 : 2, out: USAGE }
+    // Init writes the repo's setup from its committed pack; it reads the pack itself (see init.ts).
+    if (command === 'init') {
+      const changes = init(cwd, { pack: flags.pack as string | undefined, include: args, theme: flags.theme as string | undefined, node: flags.node as string | undefined })
+      if (json) return { code: 0, out: JSON.stringify({ changes }, null, 2) }
+      return { code: 0, out: `${changes.map((c) => `  ${c.action.padEnd(9)} ${c.file}${c.note ? ` (${c.note})` : ''}`).join('\n')}\n\nThis repo is set up for the design rules. Commit these files; restart Claude Code to load the MCP server.` }
+    }
     // Import reads a team's own system, so it needs no pack.
     if (command === 'import') {
       if (args.length) throw new UsageError(`import takes options only, not "${args[0]}"`)
@@ -196,7 +206,7 @@ export function run(argv: string[], cwd = process.cwd()): Result {
 
     throw new UsageError(`unknown command "${command}"`)
   } catch (e) {
-    if (e instanceof PackError || e instanceof UsageError || e instanceof ConfigError) {
+    if (e instanceof PackError || e instanceof UsageError || e instanceof ConfigError || e instanceof InitError) {
       const problems = e instanceof PackError ? e.problems : [e.message]
       if (json) return { code: 2, out: JSON.stringify({ error: problems }, null, 2) }
       return { code: 2, out: e instanceof UsageError ? `design-rules: ${e.message}\n\n${USAGE}` : `design-rules: ${e.message}` }
@@ -219,21 +229,27 @@ function check(pack: Pack, config: Config, root: string, cwd: string, args: stri
   const lines: string[] = []
   const findings: Finding[] = []
   let failed = 0
+  let warned = 0
   for (const { abs, file } of files) {
     const r = validatePage(readFileSync(abs, 'utf8'), options)
-    if (r.pass) { lines.push(`  pass  ${file}`); continue }
-    failed++
-    lines.push(`  FAIL  ${file}`)
+    // A file FAILs on an enforced rule; a file with only warned rules is a WARN and still passes (rule modes, Harmonic step 3).
+    if (!r.violations.length) { lines.push(`  pass  ${file}`); continue }
+    if (r.pass) warned++
+    else failed++
+    lines.push(`  ${r.pass ? 'WARN' : 'FAIL'}  ${file}`)
     for (const v of r.violations) {
-      findings.push({ rule: v.rule, file, lines: v.lines ?? [], count: countOf(v) })
-      lines.push(`          ${v.rule} (lines ${v.lines?.join(', ')}): ${v.message}`)
+      const mode = v.mode ?? 'enforce'
+      findings.push({ rule: v.rule, mode, file, lines: v.lines ?? [], count: countOf(v) })
+      lines.push(`          ${mode === 'warn' ? '(warn) ' : ''}${v.rule} (lines ${v.lines?.join(', ')}): ${v.message}`)
     }
   }
   const code = failed ? 1 : 0
   if (json) {
     const byRule: Record<string, number> = {}
     for (const f of findings) byRule[f.rule] = (byRule[f.rule] ?? 0) + f.count
-    return { code, out: JSON.stringify({ pack: about, files: files.length, passed: files.length - failed, failed, byRule, findings }, null, 2) }
+    const modes = Object.fromEntries([...new Set(findings.map((f) => f.rule))].sort().map((rule) => [rule, findings.find((f) => f.rule === rule)!.mode]))
+    return { code, out: JSON.stringify({ pack: about, files: files.length, passed: files.length - failed, failed, warned, byRule, modes, findings }, null, 2) }
   }
-  return { code, out: `${header}\n${lines.join('\n')}\n\n${files.length - failed} of ${files.length} files pass` }
+  const note = warned ? ` (${warned} with warnings only)` : ''
+  return { code, out: `${header}\n${lines.join('\n')}\n\n${files.length - failed} of ${files.length} files pass${note}` }
 }

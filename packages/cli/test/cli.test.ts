@@ -66,12 +66,12 @@ test('--json is results only: rule, file, line numbers and counts, never a line 
   const r = run(['check', '--json'], dir)
   assert.equal(r.code, 1)
   const out = JSON.parse(r.out)
-  assert.deepEqual(Object.keys(out).sort(), ['byRule', 'failed', 'files', 'findings', 'pack', 'passed'])
+  assert.deepEqual(Object.keys(out).sort(), ['byRule', 'failed', 'files', 'findings', 'modes', 'pack', 'passed', 'warned'])
   assert.equal(out.pack.name, 'Acme')
   assert.equal(out.files, 2)
   assert.equal(out.failed, 1)
-  for (const f of out.findings) assert.deepEqual(Object.keys(f).sort(), ['count', 'file', 'lines', 'rule'])
-  assert.deepEqual(out.findings.find((f: { rule: string }) => f.rule === 'no-inline-hex-colors'), { rule: 'no-inline-hex-colors', file: 'src/Bad.tsx', lines: [1], count: 1 })
+  for (const f of out.findings) assert.deepEqual(Object.keys(f).sort(), ['count', 'file', 'lines', 'mode', 'rule'])
+  assert.deepEqual(out.findings.find((f: { rule: string }) => f.rule === 'no-inline-hex-colors'), { rule: 'no-inline-hex-colors', mode: 'enforce', file: 'src/Bad.tsx', lines: [1], count: 1 })
   assert.equal(out.byRule['no-inline-style'], 1)
   for (const secret of ['#ff00aa', '13px', 'Secret pricing', 'style=']) assert.ok(!r.out.includes(secret), `JSON output leaks "${secret}"`)
 })
@@ -199,4 +199,42 @@ test('import refuses what it cannot read as usage errors (exit 2)', () => {
   assert.equal(run(['import', '--tokens', 'missing.css'], dir).code, 2)
   assert.equal(run(['import', '--package', 'not-installed'], dir).code, 2)
   assert.equal(run(['import', '--tokens', 'x.css', '--set', 'radius'], dir).code, 2)
+})
+
+// Rule modes (Harmonic step 3): off is not checked, warn is reported and passes, enforce fails. 'error' is the older word for enforce.
+const withProfile = (extra: Record<string, unknown>) => ({ ...acmePack(), 'profile.json': JSON.stringify({ ...ACME_PROFILE, ...extra }) })
+
+test('a warned rule is reported and the check still passes; an enforced one fails it', () => {
+  const warnAll = app({ 'src/Bad.tsx': DIRTY }, { pack: 'pack' }, withProfile({ defaultMode: 'warn' }))
+  const w = run(['check'], warnAll)
+  assert.equal(w.code, 0, w.out)
+  assert.match(w.out, /WARN {2}src\/Bad\.tsx/)
+  assert.match(w.out, /\(warn\) no-inline-hex-colors/)
+  assert.match(w.out, /1 of 1 files pass \(1 with warnings only\)/)
+
+  const oneEnforced = app({ 'src/Bad.tsx': DIRTY }, { pack: 'pack' }, withProfile({ defaultMode: 'warn', rules: { 'no-inline-hex-colors': 'enforce' } }))
+  const e = run(['check', '--json'], oneEnforced)
+  assert.equal(e.code, 1)
+  const out = JSON.parse(e.out)
+  assert.equal(out.failed, 1)
+  assert.equal(out.modes['no-inline-hex-colors'], 'enforce')
+  assert.equal(out.modes['no-inline-style'], 'warn')
+  assert.ok(out.findings.every((f: any) => f.mode === (f.rule === 'no-inline-hex-colors' ? 'enforce' : 'warn')))
+
+  const legacy = app({ 'src/Bad.tsx': DIRTY }, { pack: 'pack' }, withProfile({ defaultMode: 'warn', rules: { 'no-inline-style': 'error' } }))
+  assert.equal(run(['check'], legacy).code, 1, "'error' still means enforce")
+
+  const off = app({ 'src/Bad.tsx': DIRTY }, { pack: 'pack' }, withProfile({ rules: { 'no-inline-hex-colors': 'off', 'no-inline-style': 'off', 'no-raw-px': 'off' } }))
+  const o = run(['check'], off)
+  assert.equal(o.code, 0, o.out)
+  assert.match(o.out, /pass {2}src\/Bad\.tsx/)
+})
+
+test('a pack whose profile names a mode that does not exist is refused, not read as the default', () => {
+  const dir = app({ 'src/Ok.tsx': CLEAN }, { pack: 'pack' }, withProfile({ rules: { 'no-raw-px': 'warning' } }))
+  const r = run(['check'], dir)
+  assert.equal(r.code, 2)
+  assert.match(r.out, /rule no-raw-px has mode "warning", not one of off, warn, enforce/)
+  const bad = app({ 'src/Ok.tsx': CLEAN }, { pack: 'pack' }, withProfile({ defaultMode: 'enforced' }))
+  assert.match(run(['check'], bad).out, /defaultMode "enforced"/)
 })

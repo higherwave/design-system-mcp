@@ -12,6 +12,7 @@ import { registerDesignTools, searchPatterns, SHARED_TOOLS, type DesignData, typ
 const repo = (path: string) => new URL(`../../../${path}`, import.meta.url).pathname
 const registryText = (name: string) => readFileSync(repo(`registry/${name}`), 'utf8')
 const patternFiles = () => readdirSync(repo('registry/patterns')).filter((f) => f.endsWith('.json')).sort()
+const mappingFiles = () => readdirSync(repo('registry/mappings')).filter((f) => f.endsWith('.json')).sort()
 const bin = new URL('../src/stdio.ts', import.meta.url).pathname
 const DIRTY = `import { Tabs } from '@carbon/react'\nexport const Bad = () => <div style={{ color: '#ff00aa' }}><Tabs /></div>\n`
 
@@ -22,6 +23,7 @@ function registryData(): DesignData {
     components: JSON.parse(registryText('components.json')),
     tokens: JSON.parse(registryText('tokens.json')),
     patterns: patternFiles().map((f) => JSON.parse(registryText(`patterns/${f}`)) as Pattern),
+    mappings: mappingFiles().map((f) => JSON.parse(registryText(`mappings/${f}`))),
   }
 }
 
@@ -31,6 +33,7 @@ function app(config: Record<string, unknown> = { pack: 'pack' }) {
   const files: Record<string, string> = {}
   for (const name of ['profile.json', 'components.json', 'tokens.json']) files[name] = registryText(name)
   for (const f of patternFiles()) files[`patterns/${f}`] = registryText(`patterns/${f}`)
+  for (const f of mappingFiles()) files[`mappings/${f}`] = registryText(`mappings/${f}`)
   writePack(join(dir, 'pack'), files, { name: 'Test pack', version: '9.9.9' })
   writeFileSync(join(dir, 'design-rules.config.json'), JSON.stringify(config))
   return dir
@@ -79,13 +82,15 @@ test('every shared tool answers the same from a pack as from registry/', async (
   const dir = app()
   const { readPack } = await import('@higherwave/design-rules/pack')
   const pack = readPack(join(dir, 'pack'))
-  const fromPack = handlers(() => ({ profile: pack.profile, components: pack.components, tokens: pack.tokens, patterns: pack.patterns as Pattern[] }))
+  const fromPack = handlers(() => ({ profile: pack.profile, components: pack.components, tokens: pack.tokens, patterns: pack.patterns as Pattern[], mappings: pack.mappings, pagePatterns: pack.pagePatterns }))
   assert.deepEqual([...fromRegistry.keys()], [...SHARED_TOOLS])
   assert.deepEqual([...fromPack.keys()], [...SHARED_TOOLS])
   const someId = registryData().patterns[0].id
   const calls: [string, Record<string, unknown>][] = [
     ['list_design_tokens', {}], ['get_design_system_profile', {}], ['list_components', {}],
     ['search_patterns', { tags: ['table', 'list'], pageType: 'list' }], ['get_pattern', { id: someId }], ['get_pattern', { id: 'nope' }],
+    ['list_slots', {}], ['list_slots', { group: 'find-and-compare' }], ['get_slot', { id: 'data-table' }], ['get_slot', { id: 'nope' }],
+    ['list_page_patterns', {}], ['get_page_pattern', { id: 'review-a-list' }], ['get_page_pattern', { id: 'nope' }],
     ['validate_page', { code: DIRTY }],
   ]
   for (const [name, args] of calls) assert.deepEqual(await fromPack.get(name)!(args), await fromRegistry.get(name)!(args), name)
@@ -136,4 +141,41 @@ test('search_patterns scores page type 3, each tag or component 1, and drops non
   const p = (id: string, pageType: string, tags: string[], componentsUsed: string[]) => ({ id, pageType, tags, componentsUsed } as Pattern)
   const ranked = searchPatterns([p('a', 'list', ['x'], []), p('b', 'detail', ['x', 'y'], ['Button']), p('c', 'form', [], [])], { pageType: 'list', tags: ['x', 'y'], componentsUsed: ['Button'] })
   assert.deepEqual(ranked.map((r) => [r.pattern.id, r.score]), [['a', 4], ['b', 3]])
+})
+
+// Building a page from the tools alone (Harmonic step 3): a page pattern names its slots, and each slot used comes with this system's components and imports.
+test('a page pattern comes with the components and imports that fill each of its slots; an unmapped slot says so', async () => {
+  const h = handlers(registryData)
+  const call = async (name: string, args: Record<string, unknown> = {}) => JSON.parse((await h.get(name)!(args)).content[0].text)
+  const patterns = await call('list_page_patterns')
+  assert.ok(patterns.some((p: any) => p.id === 'review-a-list' && p.slots.includes('bulk-action-table')))
+  const page = await call('get_page_pattern', { id: 'review-a-list' })
+  const table = page.slots.find((s: any) => s.slot === 'bulk-action-table')
+  assert.equal(table.mapped, true)
+  assert.ok(table.components.length && table.components.every((c: any) => typeof c.name === 'string' && typeof c.import === 'string'))
+  assert.deepEqual(page.unmapped, [])
+
+  const slots = await call('list_slots')
+  assert.ok(slots.every((s: any) => typeof s.mapped === 'boolean'))
+  const slot = await call('get_slot', { id: 'filter-rail' })
+  assert.equal(slot.slot.id, 'filter-rail')
+  assert.ok(slot.mapping.components.length)
+
+  // A system with no mappings: every slot says it is not mapped, and the page lists them.
+  const bare = handlers(() => ({ ...registryData(), mappings: [] }))
+  const bareSlot = JSON.parse((await bare.get('get_slot')!({ id: 'data-table' })).content[0].text)
+  assert.equal(bareSlot.mapping, null)
+  assert.match(bareSlot.note, /Not mapped in this design system yet/)
+  const barePage = JSON.parse((await bare.get('get_page_pattern')!({ id: 'review-a-list' })).content[0].text)
+  assert.ok(barePage.unmapped.includes('bulk-action-table'))
+})
+
+test('validate_page gives each violation its mode, and passes when only warned rules are found', async () => {
+  const warnAll = handlers(() => ({ ...registryData(), profile: { ...registryData().profile, defaultMode: 'warn' } }))
+  const r = JSON.parse((await warnAll.get('validate_page')!({ code: DIRTY })).content[0].text)
+  assert.equal(r.pass, true)
+  assert.ok(r.violations.length && r.violations.every((v: any) => v.mode === 'warn'))
+  const enforced = JSON.parse((await handlers(registryData).get('validate_page')!({ code: DIRTY })).content[0].text)
+  assert.equal(enforced.pass, false)
+  assert.ok(enforced.violations.every((v: any) => v.mode === 'enforce'))
 })
