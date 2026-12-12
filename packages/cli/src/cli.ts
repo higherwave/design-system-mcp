@@ -6,6 +6,8 @@
 //   design-rules contrast [theme.scss] the pack's colour pairs against that stylesheet
 //   design-rules pack                  verify the pack and say what it is
 //   design-rules init [paths...]       set a repo up for the checks: config, .mcp.json, a CLAUDE.md block, a CI workflow (see init.ts)
+//   design-rules pull                  download this workspace's rule pack from Harmonic, verify it and write it, to commit (see harmonic.ts)
+//   design-rules report [paths...]     check, print, and send the results (results only) to Harmonic when DESIGN_RULES_TOKEN is set
 //   design-rules import                read a design system on this machine into a Harmonic import file (no pack needed): token files
 //                                      (--tokens, repeatable), an installed package (--package) and/or a folder of components (--folder with
 //                                      --import-base); --map core=--source-token and --set core=value fix what the names cannot say. The
@@ -25,6 +27,7 @@ import { readFolderInventory, readPackageInventory, type Inventory } from '@high
 import { optionsFromPack, PackError, readPack, readPackFiles, slotReport, type Pack } from '@higherwave/design-rules/pack'
 import { ConfigError, loadAppConfig, type AppConfig } from '@higherwave/design-rules/config'
 import { init, InitError } from './init.ts'
+import { HarmonicError, pull, send, type Fetch } from './harmonic.ts'
 
 export const DEFAULT_EXTENSIONS = ['.tsx', '.jsx', '.scss', '.css', '.html']
 
@@ -37,7 +40,7 @@ export type Result = { code: 0 | 1 | 2; out: string }
 
 class UsageError extends Error {}
 
-const USAGE = `Usage: design-rules <check|tokens|contrast|pack|import|init> [args] [--pack <dir>] [--config <file>] [--json]
+const USAGE = `Usage: design-rules <check|report|tokens|contrast|pack|import|init|pull> [args] [--pack <dir>] [--config <file>] [--json]
   check [paths...]       page source under the paths (default: config "include", else src)
   tokens [theme.scss]    the token registry against the stylesheet (default: config "theme")
   contrast [theme.scss]  the colour pairs against the stylesheet (default: config "theme")
@@ -46,10 +49,14 @@ const USAGE = `Usage: design-rules <check|tokens|contrast|pack|import|init> [arg
                            --tokens <file> (repeatable)  --package <name or dir>  --folder <dir> --import-base <path>
                            --map <core>=<--token>  --set <core>=<value>  --out <file> (default harmonic-import.json)
   init [paths...]        set this repo up for the checks (safe to run again): config, .mcp.json, a CLAUDE.md block, a CI workflow;
-                           --pack <dir> (default design-rules/pack, the committed release)  --theme <file>  --node <version>`
+                           --pack <dir> (default design-rules/pack, the committed release)  --theme <file>  --node <version>
+  pull                   download this workspace's rule pack from Harmonic into the pack folder, to commit
+                           needs DESIGN_RULES_TOKEN (a repo token) and HARMONIC_URL (or --url)
+  report [paths...]      check, then send the results (no code) to Harmonic when DESIGN_RULES_TOKEN is set;
+                           exits as check does  --url <address>  --branch <name>  --commit <sha>  --pr <number>`
 
 const REPEATABLE = ['--tokens', '--map', '--set']
-const VALUED = ['--pack', '--config', '--package', '--folder', '--import-base', '--out', '--theme', '--node']
+const VALUED = ['--pack', '--config', '--package', '--folder', '--import-base', '--out', '--theme', '--node', '--url', '--branch', '--commit', '--pr']
 
 function parseArgs(argv: string[]) {
   const flags: Record<string, string | true> = {}
@@ -252,4 +259,33 @@ function check(pack: Pack, config: Config, root: string, cwd: string, args: stri
   }
   const note = warned ? ` (${warned} with warnings only)` : ''
   return { code, out: `${header}\n${lines.join('\n')}\n\n${files.length - failed} of ${files.length} files pass${note}` }
+}
+
+/**
+ * Runs one command, including the two that talk to Harmonic (pull, report). Like run(), it never exits or prints. env and fetch are passed in so the
+ * commands can be tested without a network.
+ */
+export async function runAsync(argv: string[], cwd = process.cwd(), env: Record<string, string | undefined> = process.env, fetchFn: Fetch = globalThis.fetch as unknown as Fetch): Promise<Result> {
+  let parsed: ReturnType<typeof parseArgs>
+  try { parsed = parseArgs(argv) } catch { return run(argv, cwd) }
+  const { flags, command } = parsed
+  if (flags.help) return run(argv, cwd)
+  if (command === 'pull') {
+    try {
+      return await pull(cwd, flags, env, fetchFn)
+    } catch (e) {
+      if (e instanceof HarmonicError || e instanceof ConfigError || e instanceof PackError) return { code: 2, out: `design-rules: ${e instanceof PackError ? e.problems.join('; ') : e.message}` }
+      return { code: 2, out: `design-rules: could not reach Harmonic: ${(e as Error).message}` }
+    }
+  }
+  if (command === 'report') {
+    const at = argv.indexOf('report')
+    const asCheck = [...argv.slice(0, at), 'check', ...argv.slice(at + 1)].filter((a) => a !== '--json')
+    const json = run([...asCheck, '--json'], cwd)
+    if (json.code === 2) return flags.json ? json : run(asCheck, cwd)
+    const line = await send(JSON.parse(json.out), flags, env, fetchFn)
+    if (flags.json) return { code: json.code, out: json.out }
+    return { code: json.code, out: `${run(asCheck, cwd).out}\n\n${line}` }
+  }
+  return run(argv, cwd)
 }

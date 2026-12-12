@@ -6,7 +6,7 @@
 //                                already named "design-rules" is left as it is.
 //   CLAUDE.md                    a block between two markers that tells Claude Code to build pages from the tools and to validate them. Only
 //                                the text between the markers is Harmonic's: it is replaced on every run, everything around it is kept.
-//   .github/workflows/design-rules.yml   runs `design-rules check` on every pull request. Written when missing, or when it is the one init
+//   .github/workflows/design-rules.yml   runs `design-rules report` (the check, and its results sent to Harmonic when the repo has a token) on every pull request. Written when missing, or when it is the one init
 //                                wrote (it starts with the marker line); a workflow a team wrote by hand under that name is left alone.
 //
 // The pack is the committed copy of the released rules (decided 2026-12-11): it must already be in the repo and verify. Nothing is fetched,
@@ -55,6 +55,7 @@ export function claudeBlock(pack, packPath) {
 export function workflowText(node = '22') {
     return `${WORKFLOW_MARK}
 # Checks every pull request against the committed design rules. Only enforced rules fail the job; warned rules are listed in the log.
+# Set the repo variable HARMONIC_URL and the secret DESIGN_RULES_TOKEN to send results to Harmonic's Checks.
 name: Design rules
 on:
   pull_request:
@@ -73,7 +74,11 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Check pages against the design rules
-        run: npx --no design-rules check
+        # report checks as check does and, when the repo has a Harmonic token, sends the results (rule ids, files, line numbers; no code).
+        run: npx --no design-rules report
+        env:
+          HARMONIC_URL: \${{ vars.HARMONIC_URL }}
+          DESIGN_RULES_TOKEN: \${{ secrets.DESIGN_RULES_TOKEN }}
 `;
 }
 /** Replaces Harmonic's block in a CLAUDE.md, or appends it. Text outside the markers is never touched. */

@@ -55,6 +55,12 @@ An app does not need a checkout of this repo. Its `rules:sync` script pins, from
 - **`design-rules init`** sets a team's repo up from its committed pack (default `design-rules/pack`): `design-rules.config.json`,
   `.mcp.json`, a marked block in `CLAUDE.md` and `.github/workflows/design-rules.yml`. Safe to run again: a team's own settings, servers,
   notes and a hand-written workflow are kept.
+- **A repo and Harmonic** (`packages/cli/src/harmonic.ts`). An owner makes a repo token in Harmonic. `design-rules pull` downloads the
+  workspace's pack (its design system's pack with the modes set in Harmonic), verifies it and writes it into the pack folder, to commit:
+  CI always checks against the committed copy. `design-rules report` runs the check, prints it, and sends the `--json` results (rule ids,
+  files, line numbers, modes, counts; never code) with the branch, commit and pull request; it exits as `check` does, and a failed send
+  only prints a line. Settings: `HARMONIC_URL` (or `--url`, https only) and the secret `DESIGN_RULES_TOKEN`; the workflow `init` writes
+  passes both from the repo's variables and secrets, and without a token it only checks.
 
 ## Commands
 

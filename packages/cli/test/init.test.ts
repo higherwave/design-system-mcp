@@ -37,7 +37,8 @@ test('init writes the four files, and the check it sets up fails only on the enf
   assert.match(claude, /Enforced \(a finding fails the pull request\): no-inline-hex-colors\./)
   assert.match(claude, /get_page_pattern/)
   assert.ok(text(dir, WORKFLOW).startsWith(WORKFLOW_MARK))
-  assert.match(text(dir, WORKFLOW), /npx --no design-rules check/)
+  assert.match(text(dir, WORKFLOW), /npx --no design-rules report/)
+  assert.match(text(dir, WORKFLOW), /DESIGN_RULES_TOKEN: \$\{\{ secrets\.DESIGN_RULES_TOKEN \}\}/, 'the token comes from a secret')
 
   const check = run(['check', '--json'], dir)
   assert.equal(check.code, 1, 'hex colours are enforced')
