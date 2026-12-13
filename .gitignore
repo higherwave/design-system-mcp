@@ -15,3 +15,6 @@ out
 
 # Built rule packs (npm run pack:build)
 dist
+
+# TypeScript build cache
+*.tsbuildinfo
