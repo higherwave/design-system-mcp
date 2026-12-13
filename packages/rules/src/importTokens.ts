@@ -242,7 +242,7 @@ export function importTokens(sources: TokenSource[], options: { map?: Record<str
   const defaulted = order.filter((id) => core[id].how === 'default' && !isChart(id))
   if (defaulted.length) notes.push(`Not in these files, so Harmonic's defaults are used: ${defaulted.join(', ')}`)
   const chartDefaults = order.filter((id) => core[id].how === 'default' && isChart(id))
-  if (chartDefaults.length) notes.push(`Chart colours not in these files, so Harmonic's (Carbon's) are used: ${chartDefaults.join(', ')}`)
+  if (chartDefaults.length) notes.push(`Chart colours not in these files, so Harmonic's (Clean Carbon's) are used: ${chartDefaults.join(', ')}`)
   for (const [id, v] of Object.entries(core)) if (v.note) notes.push(`${id}: ${v.note}`)
   return { formats, read: defs.size, core: Object.fromEntries(CORE_TOKENS.map((t) => [t.id, core[t.id]])), problems, notes }
 }
