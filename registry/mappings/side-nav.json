@@ -1,0 +1,22 @@
+{
+  "slot": "side-nav",
+  "components": [
+    { "name": "SideNav", "import": "@carbon/react" },
+    { "name": "SideNavItems", "import": "@carbon/react" },
+    { "name": "SideNavLink", "import": "@carbon/react" }
+  ],
+  "props": {
+    "title": "A paragraph in the label-md type role above the SideNav",
+    "label": "aria-label of the SideNav",
+    "items": "One SideNavLink each in SideNavItems; current -> isActive; a count stays in the link text",
+    "groups": "A paragraph in the eyebrow-sm type role (the group label), then one SideNavLink each; the label is not a link"
+  },
+  "states": {
+    "default": "SideNav expanded and not fixed, as the left column of the page"
+  },
+  "gaps": [
+    "Carbon's SideNav has no group heading, so the label is a paragraph in the eyebrow-sm role above the group's links.",
+    "Counts: Carbon's SideNavLink has no count slot; a count is written in the link text."
+  ],
+  "confirmedBy": null
+}

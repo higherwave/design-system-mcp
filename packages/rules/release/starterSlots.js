@@ -97,6 +97,31 @@ export const STARTER_SLOTS = [
         states: ['default', 'empty', 'loading', 'many'],
         a11y: ['The cards are a list; each card is one link or button named by its title', 'Status is said in words, never by colour alone'],
     },
+    {
+        id: 'step-card', group: 'find-and-compare', job: 'One step or fact in an ordered explanation, with where it came from and how sure we are',
+        props: {
+            number: { type: 'number', description: 'The step\'s place in the order, shown in a small round badge' },
+            text: text('What happens at this step, in one or two sentences', true),
+            source: text('Where it came from, one short line under the text'),
+            status: text('How sure we are, in words ("Confirmed", "Inferred", "From config")'),
+            statusKind: { type: 'enum', values: ['neutral', 'info', 'success', 'warning', 'error'], description: 'Tone of the status' },
+            needsAnswer: { type: 'boolean', description: 'Whether a person is asked to confirm or correct this step: the card is marked and shows its actions' },
+            actions: { type: 'list', description: 'What a person can do about the step (confirm, correct, add why); the first is the main one', of: { id: text('Stable id', true), label: text('Button label', true) } },
+        },
+        states: ['default'],
+        a11y: ['The cards sit in an ordered list; the badge number is decoration because the list already says the order', 'Status is said in words, never by colour alone, and a card that asks for an answer says so in its status or text as well as in its marking', 'Each action is a real button named for what it does to this step'],
+    },
+    {
+        id: 'side-nav', group: 'orient', job: 'Move between the sections of a product, with links grouped under short labels',
+        props: {
+            title: text('The product or area the navigation belongs to'),
+            label: text('The name of the navigation landmark (default "Sections")'),
+            items: { type: 'list', required: true, description: 'The main links, in order', of: { id: text('Stable id', true), label: text('Link text, with a count in it if there is one ("Review packets (1)")', true), current: { type: 'boolean', description: 'Whether it is the page shown' } } },
+            groups: { type: 'list', description: 'Further links under a short label ("Domains")', of: { label: text('The group label', true), items: { type: 'list', required: true, description: 'The links in the group', of: { id: text('Stable id', true), label: text('Link text', true), current: { type: 'boolean', description: 'Whether it is the page or filter shown' } } } } },
+        },
+        states: ['default'],
+        a11y: ['It is a navigation landmark with its own name; the current link is marked as the current page', 'A group label names the list under it and is not a link; it uses the eyebrow-sm type role', 'Every link is a real link or button, reachable by Tab'],
+    },
     // Understand
     {
         id: 'key-figures', group: 'understand', section: 'data-visualization', job: 'The few numbers that matter first, each named',

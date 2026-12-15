@@ -1,0 +1,19 @@
+{
+  "slot": "side-nav",
+  "components": [
+    { "name": "Button", "import": "@/components/ui" }
+  ],
+  "props": {
+    "title": "A p with className=\"px-3 font-medium\" above the nav",
+    "label": "aria-label of the nav element",
+    "items": "A ul of li; each a Button variant=\"ghost\" asChild wrapping an a, className=\"w-full justify-start\"; current -> aria-current=\"page\" and className=\"bg-accent\"; a count stays in the link text",
+    "groups": "A p with className=\"px-3 text-xs text-muted-foreground\" (the group label), then a ul of the same links; the label is not a link"
+  },
+  "states": {
+    "default": "A nav element as the left column of the page"
+  },
+  "gaps": [
+    "The starter has no sidebar component, so the navigation is built from Button and plain list elements."
+  ],
+  "confirmedBy": null
+}

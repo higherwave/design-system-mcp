@@ -1,0 +1,24 @@
+{
+  "slot": "step-card",
+  "components": [
+    { "name": "Card", "import": "@/components/ui" },
+    { "name": "CardContent", "import": "@/components/ui" },
+    { "name": "Badge", "import": "@/components/ui" },
+    { "name": "Button", "import": "@/components/ui" }
+  ],
+  "props": {
+    "number": "A round span (aria-hidden) with className=\"flex size-6 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground\"",
+    "text": "A p with className=\"text-sm\" inside CardContent",
+    "source": "A p with className=\"text-xs text-muted-foreground\" under the text",
+    "status": "Badge at the end of the row; success -> default, info -> secondary, error -> destructive, neutral and warning -> outline",
+    "needsAnswer": "The Card gets className=\"border-amber-500 bg-amber-50\"; the actions show only then",
+    "actions": "Button size=\"sm\" under the text; the first is the default variant, the rest variant=\"outline\""
+  },
+  "states": {
+    "default": "A Card in an ordered list (ol/li); with needsAnswer it is marked and shows its actions"
+  },
+  "gaps": [
+    "statusKind: the starter's Badge has no amber, so warning and neutral look alike and differ by words only."
+  ],
+  "confirmedBy": null
+}
