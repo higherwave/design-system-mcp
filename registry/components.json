@@ -18,6 +18,11 @@
       "import": "@carbon/react"
     },
     {
+      "name": "HeaderMenuItem",
+      "import": "@carbon/react",
+      "notes": "The links inside HeaderNavigation. Each one is a link to a page; never a button."
+    },
+    {
       "name": "Content",
       "import": "@carbon/react"
     },
@@ -68,6 +73,11 @@
       "import": "@carbon/react"
     },
     {
+      "name": "RadioButtonGroup",
+      "import": "@carbon/react",
+      "notes": "Wraps a set of RadioButton. A group needs a legendText that names the choice."
+    },
+    {
       "name": "DataTable",
       "import": "@carbon/react",
       "notes": "Use for tabular data instead of a hand-rolled <table>."
@@ -89,6 +99,11 @@
     {
       "name": "Breadcrumb",
       "import": "@carbon/react"
+    },
+    {
+      "name": "BreadcrumbItem",
+      "import": "@carbon/react",
+      "notes": "The items inside Breadcrumb; the current page is the last item and is not a link."
     },
     {
       "name": "InlineNotification",
