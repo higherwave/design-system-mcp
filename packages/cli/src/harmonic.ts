@@ -9,12 +9,13 @@
 // Settings: HARMONIC_URL (or --url) is the Harmonic address; DESIGN_RULES_TOKEN is the repo token (a secret, never a flag, so it stays out of logs
 // and shell history). Without a token, report only checks and says nothing was sent. In GitHub Actions the branch, commit and pull request come
 // from the run; --branch, --commit and --pr set them anywhere else.
-import { existsSync, readFileSync, rmSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs'
+import { join, relative, resolve, sep } from 'node:path'
 import { verifyPack, writePack, type PackManifest } from '@higherwave/design-rules/pack'
 import { loadAppConfig } from '@higherwave/design-rules/config'
 import type { Result } from './cli.ts'
 
-export type Fetch = (url: string, init?: { method?: string; headers?: Record<string, string>; body?: string }) => Promise<{ ok: boolean; status: number; text(): Promise<string> }>
+export type Fetch = (url: string, init?: { method?: string; headers?: Record<string, string>; body?: string | FormData }) => Promise<{ ok: boolean; status: number; text(): Promise<string> }>
 type Env = Record<string, string | undefined>
 
 export class HarmonicError extends Error {}
@@ -86,4 +87,103 @@ export async function send(results: unknown, flags: Record<string, string | true
   } catch (err) {
     return `Results not sent to Harmonic: ${(err as Error).message}.`
   }
+}
+
+// ---- design-rules publish (Harmonic Current work, slice 4) ----------------------------------------------------------------------------------
+//
+//   design-rules publish <folder> --name "<design>"        a new design in Current work, from a built static folder (index.html at its top)
+//   design-rules publish <folder> --design <id>            a new version of a design that is there already
+//     --note "<what changed>"  --harmonic-version <n> (default: the latest released)  --no-check (skip the rendered check)  --url <address>
+//
+// Settings: HARMONIC_URL (or --url) and HARMONIC_PUBLISH_TOKEN, a person's own publish token made in Harmonic under Current work (a secret, never
+// a flag). The version is that person's. Harmonic scans the files for personal data and checks the page in its browser; both warn and never
+// block, so the exit code is 0 once the version is up, whatever they found, and 2 when it could not be published.
+
+export const PUBLISH_LIMIT_BYTES = 4 * 1024 * 1024
+export const PUBLISH_LIMIT_FILES = 500
+const TYPES: Record<string, string> = {
+  '.html': 'text/html', '.htm': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.map': 'application/json',
+  '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp', '.avif': 'image/avif', '.ico': 'image/x-icon',
+  '.woff': 'font/woff', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.otf': 'font/otf', '.txt': 'text/plain',
+}
+const KIND_WORDS: Record<string, [string, string]> = { email: ['email address', 'email addresses'], phone: ['phone number', 'phone numbers'], 'card-number': ['card number', 'card numbers'], secret: ['key or secret', 'keys or secrets'] }
+
+/** The files of a built folder, as paths inside it. Hidden files and folders (.DS_Store, .git) are left out, as Harmonic would. */
+export function folderFiles(dir: string): { path: string; bytes: number }[] {
+  const out: { path: string; bytes: number }[] = []
+  const walk = (d: string) => {
+    for (const name of readdirSync(d).sort()) {
+      if (name.startsWith('.')) continue
+      const full = join(d, name)
+      const st = statSync(full)
+      if (st.isDirectory()) walk(full)
+      else if (st.isFile()) out.push({ path: relative(dir, full).split(sep).join('/'), bytes: st.size })
+    }
+  }
+  walk(dir)
+  return out
+}
+
+type PublishedVersion = { id: string; number: number; dataFlags: { kind: string; path: string; count: number }[] | null }
+type CheckAnswer = { score: number; errors: number; warnings: number; findings: { rule: string; severity: string; count: number; title?: string }[] }
+
+export async function publish(cwd: string, folder: string | undefined, flags: Record<string, string | true>, env: Env, fetchFn: Fetch): Promise<{ code: 0 | 2; out: string }> {
+  const token = env.HARMONIC_PUBLISH_TOKEN
+  if (!token) throw new HarmonicError('no publish token: set HARMONIC_PUBLISH_TOKEN (make your own in Harmonic, under Current work)')
+  const url = address(flags, env)
+  if (!folder) throw new HarmonicError('say which folder to publish: design-rules publish <folder> --name "<design>"')
+  const name = typeof flags.name === 'string' ? flags.name.trim() : ''
+  const design = typeof flags.design === 'string' ? flags.design.trim() : ''
+  if (!name === !design) throw new HarmonicError('give either --name "<new design>" or --design <id> of one already in Current work')
+  if (name.length > 160) throw new HarmonicError('keep the name to 160 characters')
+  if (design && !/^[0-9a-f-]{36}$/i.test(design)) throw new HarmonicError('--design takes the id from the design\'s address in Harmonic')
+  const note = typeof flags.note === 'string' ? flags.note.trim() : ''
+  if (note.length > 500) throw new HarmonicError('keep the note to 500 characters')
+  const pin = typeof flags['harmonic-version'] === 'string' ? flags['harmonic-version'] : ''
+  if (pin && !/^[1-9]\d*$/.test(pin)) throw new HarmonicError('--harmonic-version is the number of a released design system version')
+
+  const dir = resolve(cwd, folder)
+  if (!existsSync(dir) || !statSync(dir).isDirectory()) throw new HarmonicError(`${folder} is not a folder`)
+  const files = folderFiles(dir)
+  if (!files.some((f) => f.path === 'index.html')) throw new HarmonicError(`${folder} needs an index.html at its top (publish the built folder, for example dist)`)
+  const odd = files.filter((f) => !TYPES[f.path.slice(f.path.lastIndexOf('.')).toLowerCase()])
+  if (odd.length) throw new HarmonicError(`only the files of a built web page can be published; not: ${odd.slice(0, 5).map((f) => f.path).join(', ')}${odd.length > 5 ? ` and ${odd.length - 5} more` : ''}`)
+  const total = files.reduce((n, f) => n + f.bytes, 0)
+  if (files.length > PUBLISH_LIMIT_FILES) throw new HarmonicError(`a version can hold up to ${PUBLISH_LIMIT_FILES} files; this folder has ${files.length}`)
+  if (total > PUBLISH_LIMIT_BYTES) throw new HarmonicError(`a version can be up to 4 MB; this folder is ${(total / 1024 / 1024).toFixed(1)} MB`)
+
+  const form = new FormData()
+  if (name) form.append('name', name)
+  if (note) form.append('note', note)
+  if (pin) form.append('harmonic_version', pin)
+  for (const f of files) {
+    const type = TYPES[f.path.slice(f.path.lastIndexOf('.')).toLowerCase()]
+    form.append(`file:${f.path}`, new Blob([readFileSync(join(dir, f.path))], { type }), f.path.split('/').pop())
+  }
+  const lines = ['Current work is for sample content. Do not publish customer or confidential data.']
+  const res = await fetchFn(`${url}/api/v1/current-work/designs${design ? `/${design}/versions` : ''}`, { method: 'POST', headers: { authorization: `Bearer ${token}` }, body: form })
+  if (!res.ok) throw new HarmonicError(`not published: ${await refusal(res)}`)
+  const got = JSON.parse(await res.text()) as { design: { id: string; name: string; versions: PublishedVersion[] }; skipped: string[] }
+  const v = got.design.versions[0]
+  lines.push(`Published ${got.design.name}, version ${v.number} (${files.length} files, ${(total / 1024).toFixed(0)} KB).`)
+  if (got.skipped?.length) lines.push(`Left out: ${got.skipped.join(', ')}.`)
+  for (const f of v.dataFlags ?? []) {
+    const [one, many] = KIND_WORDS[f.kind] ?? [f.kind, f.kind]
+    lines.push(`Warning: ${f.count} ${f.count === 1 ? one : many} in ${f.path}. Replace with sample content before you share it.`)
+  }
+
+  if (flags['no-check'] !== true) {
+    const c = await fetchFn(`${url}/api/v1/current-work/versions/${v.id}/check`, { method: 'POST', headers: { authorization: `Bearer ${token}` } })
+    if (c.ok) {
+      const r = JSON.parse(await c.text()) as CheckAnswer
+      lines.push(`Check: score ${r.score}, ${r.errors} ${r.errors === 1 ? 'error' : 'errors'}, ${r.warnings} ${r.warnings === 1 ? 'warning' : 'warnings'}.`)
+      for (const f of r.findings.filter((x) => x.severity !== 'pass').slice(0, 8)) lines.push(`  ${f.severity}  ${f.title ?? f.rule}${f.count > 1 ? ` (${f.count})` : ''}`)
+      if (r.errors) lines.push('Fix the errors before review; moving it to review with errors asks for a confirmation.')
+    } else {
+      lines.push(`Not checked: ${await refusal(c)}. Check it from its page in Harmonic.`)
+    }
+  }
+  lines.push(`Open it: ${url}/timbre/work/${got.design.id}`)
+  if (!design) lines.push(`Next versions: design-rules publish ${folder} --design ${got.design.id} --note "<what changed>"`)
+  return { code: 0, out: lines.join('\n') }
 }

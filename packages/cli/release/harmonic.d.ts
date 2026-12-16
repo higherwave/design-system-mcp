@@ -2,7 +2,7 @@ import type { Result } from './cli.js';
 export type Fetch = (url: string, init?: {
     method?: string;
     headers?: Record<string, string>;
-    body?: string;
+    body?: string | FormData;
 }) => Promise<{
     ok: boolean;
     status: number;
@@ -20,4 +20,15 @@ export declare function runInfo(flags: Record<string, string | true>, env: Env):
 };
 /** Sends one check's --json output. Answers a line to print; never throws for a failed send. */
 export declare function send(results: unknown, flags: Record<string, string | true>, env: Env, fetchFn: Fetch): Promise<string>;
+export declare const PUBLISH_LIMIT_BYTES: number;
+export declare const PUBLISH_LIMIT_FILES = 500;
+/** The files of a built folder, as paths inside it. Hidden files and folders (.DS_Store, .git) are left out, as Harmonic would. */
+export declare function folderFiles(dir: string): {
+    path: string;
+    bytes: number;
+}[];
+export declare function publish(cwd: string, folder: string | undefined, flags: Record<string, string | true>, env: Env, fetchFn: Fetch): Promise<{
+    code: 0 | 2;
+    out: string;
+}>;
 export {};

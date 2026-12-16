@@ -61,6 +61,11 @@ An app does not need a checkout of this repo. Its `rules:sync` script pins, from
   files, line numbers, modes, counts; never code) with the branch, commit and pull request; it exits as `check` does, and a failed send
   only prints a line. Settings: `HARMONIC_URL` (or `--url`, https only) and the secret `DESIGN_RULES_TOKEN`; the workflow `init` writes
   passes both from the repo's variables and secrets, and without a token it only checks.
+- **Publishing to Current work** (`publish` in `packages/cli/src/harmonic.ts`). `design-rules publish <folder> --name "<design>"` (or
+  `--design <id>` for a new version; `--note`, `--harmonic-version`, `--no-check`) sends a built static folder (index.html at its top, web
+  files only, up to 4 MB and 500 files) to Harmonic's Current work as the person whose publish token it is (`HARMONIC_PUBLISH_TOKEN`, made
+  by that person in Harmonic, with `HARMONIC_URL`), then asks Harmonic to check the page in its browser. It prints the personal-data warnings
+  and the check's findings, and exits 0 once the version is up whatever they say (warn, never block); 2 when it could not publish.
 
 ## Commands
 

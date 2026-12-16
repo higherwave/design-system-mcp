@@ -8,6 +8,7 @@
 //   design-rules init [paths...]       set a repo up for the checks: config, .mcp.json, a CLAUDE.md block, a CI workflow (see init.ts)
 //   design-rules pull                  download this workspace's rule pack from Harmonic, verify it and write it, to commit (see harmonic.ts)
 //   design-rules report [paths...]     check, print, and send the results (results only) to Harmonic when DESIGN_RULES_TOKEN is set
+//   design-rules publish <folder>      publish a built page to Harmonic's Current work as a design or a new version of one (see harmonic.ts)
 //   design-rules import                read a design system on this machine into a Harmonic import file (no pack needed): token files
 //                                      (--tokens, repeatable), an installed package (--package) and/or a folder of components (--folder with
 //                                      --import-base); --map core=--source-token and --set core=value fix what the names cannot say. The
@@ -27,7 +28,7 @@ import { readFolderInventory, readPackageInventory, type Inventory } from '@high
 import { optionsFromPack, PackError, readPack, readPackFiles, slotReport, type Pack } from '@higherwave/design-rules/pack'
 import { ConfigError, loadAppConfig, type AppConfig } from '@higherwave/design-rules/config'
 import { init, InitError } from './init.ts'
-import { HarmonicError, pull, send, type Fetch } from './harmonic.ts'
+import { HarmonicError, publish, pull, send, type Fetch } from './harmonic.ts'
 
 export const DEFAULT_EXTENSIONS = ['.tsx', '.jsx', '.scss', '.css', '.html']
 
@@ -40,7 +41,7 @@ export type Result = { code: 0 | 1 | 2; out: string }
 
 class UsageError extends Error {}
 
-const USAGE = `Usage: design-rules <check|report|tokens|contrast|pack|import|init|pull> [args] [--pack <dir>] [--config <file>] [--json]
+const USAGE = `Usage: design-rules <check|report|tokens|contrast|pack|import|init|pull|publish> [args] [--pack <dir>] [--config <file>] [--json]
   check [paths...]       page source under the paths (default: config "include", else src)
   tokens [theme.scss]    the token registry against the stylesheet (default: config "theme")
   contrast [theme.scss]  the colour pairs against the stylesheet (default: config "theme")
@@ -53,10 +54,13 @@ const USAGE = `Usage: design-rules <check|report|tokens|contrast|pack|import|ini
   pull                   download this workspace's rule pack from Harmonic into the pack folder, to commit
                            needs DESIGN_RULES_TOKEN (a repo token) and HARMONIC_URL (or --url)
   report [paths...]      check, then send the results (no code) to Harmonic when DESIGN_RULES_TOKEN is set;
-                           exits as check does  --url <address>  --branch <name>  --commit <sha>  --pr <number>`
+                           exits as check does  --url <address>  --branch <name>  --commit <sha>  --pr <number>
+  publish <folder>       publish a built page (index.html at its top) to Current work in Harmonic, then check it there;
+                           --name "<new design>" or --design <id>  --note "<what changed>"  --harmonic-version <n>  --no-check  --url <address>
+                           needs HARMONIC_PUBLISH_TOKEN (your own, made in Harmonic) and HARMONIC_URL`
 
 const REPEATABLE = ['--tokens', '--map', '--set']
-const VALUED = ['--pack', '--config', '--package', '--folder', '--import-base', '--out', '--theme', '--node', '--url', '--branch', '--commit', '--pr']
+const VALUED = ['--pack', '--config', '--package', '--folder', '--import-base', '--out', '--theme', '--node', '--url', '--branch', '--commit', '--pr', '--name', '--design', '--note', '--harmonic-version']
 
 function parseArgs(argv: string[]) {
   const flags: Record<string, string | true> = {}
@@ -64,7 +68,7 @@ function parseArgs(argv: string[]) {
   const rest: string[] = []
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]
-    if (a === '--json' || a === '--help' || a === '-h') flags[a.replace(/^-+/, '')] = true
+    if (a === '--json' || a === '--help' || a === '-h' || a === '--no-check') flags[a.replace(/^-+/, '')] = true
     else if (VALUED.includes(a) || REPEATABLE.includes(a)) {
       if (!argv[i + 1] || argv[i + 1].startsWith('--')) throw new UsageError(`${a} needs a value`)
       if (REPEATABLE.includes(a)) (lists[a.slice(2)] ??= []).push(argv[++i])
@@ -275,6 +279,14 @@ export async function runAsync(argv: string[], cwd = process.cwd(), env: Record<
       return await pull(cwd, flags, env, fetchFn)
     } catch (e) {
       if (e instanceof HarmonicError || e instanceof ConfigError || e instanceof PackError) return { code: 2, out: `design-rules: ${e instanceof PackError ? e.problems.join('; ') : e.message}` }
+      return { code: 2, out: `design-rules: could not reach Harmonic: ${(e as Error).message}` }
+    }
+  }
+  if (command === 'publish') {
+    try {
+      return await publish(cwd, parsed.args[0], flags, env, fetchFn)
+    } catch (e) {
+      if (e instanceof HarmonicError) return { code: 2, out: `design-rules: ${e.message}` }
       return { code: 2, out: `design-rules: could not reach Harmonic: ${(e as Error).message}` }
     }
   }

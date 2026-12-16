@@ -114,3 +114,81 @@ test('the run is placed from GitHub Actions: the pull request, its head commit a
   assert.deepEqual(runInfo({}, {}), { branch: null, commit: null, pullRequest: null })
   assert.equal(readFileSync(join(dir, 'event.json'), 'utf8').length > 0, true)
 })
+
+// ---- design-rules publish (Current work, slice 4) ----
+
+function built(files: Record<string, string>) {
+  const dir = mkdtempSync(join(tmpdir(), 'design-rules-publish-'))
+  for (const [name, text] of Object.entries(files)) {
+    mkdirSync(join(dir, 'dist', name, '..'), { recursive: true })
+    writeFileSync(join(dir, 'dist', name), text)
+  }
+  return dir
+}
+const PUB = { HARMONIC_URL: 'https://harmonic.example', HARMONIC_PUBLISH_TOKEN: 'hcw_test' }
+const DESIGN_ID = '3f2a9c1e-5b7d-4e8a-9c21-7d4e5f6a8b90'
+const published = (flags: unknown = []) => ({ design: { id: DESIGN_ID, name: 'Approval chain', versions: [{ id: 'v-2', number: 2, dataFlags: flags }] }, skipped: [] })
+
+test('publish sends the built folder as the person, checks it, and prints what Harmonic found without failing on it', async () => {
+  const dir = built({ 'index.html': '<h1>Hi</h1>', 'assets/app.css': 'h1{}', '.DS_Store': 'x' })
+  const h = harmonic((url) =>
+    url.endsWith('/check')
+      ? { status: 201, body: { score: 80, errors: 1, warnings: 1, findings: [{ rule: 'img-alt', severity: 'error', count: 2, title: 'Images have alt text' }, { rule: 'x', severity: 'warning', count: 1 }] } }
+      : { status: 201, body: published([{ kind: 'email', path: 'index.html', count: 1 }]) },
+  )
+  const r = await runAsync(['publish', 'dist', '--name', 'Approval chain', '--note', 'First pass'], dir, PUB, h.fetchFn)
+  assert.equal(r.code, 0, r.out)
+  assert.equal(h.calls[0].url, 'https://harmonic.example/api/v1/current-work/designs')
+  assert.equal(h.calls[0].init?.headers?.authorization, 'Bearer hcw_test')
+  const form = h.calls[0].init?.body as FormData
+  assert.deepEqual([...form.keys()].sort(), ['file:assets/app.css', 'file:index.html', 'name', 'note'], 'hidden files are not sent')
+  assert.equal(form.get('name'), 'Approval chain')
+  assert.equal(h.calls[1].url, 'https://harmonic.example/api/v1/current-work/versions/v-2/check')
+  assert.match(r.out, /sample content/)
+  assert.match(r.out, /Warning: 1 email address in index\.html/)
+  assert.match(r.out, /score 80, 1 error, 1 warning/)
+  assert.match(r.out, /error {2}Images have alt text \(2\)/)
+  assert.match(r.out, new RegExp(`Open it: https://harmonic\\.example/timbre/work/${DESIGN_ID}`))
+  assert.match(r.out, new RegExp(`--design ${DESIGN_ID}`))
+})
+
+test('publish adds a version to a design, and can skip the check', async () => {
+  const dir = built({ 'index.html': 'x' })
+  const h = harmonic(() => ({ status: 201, body: published() }))
+  const r = await runAsync(['publish', 'dist', '--design', DESIGN_ID, '--harmonic-version', '3', '--no-check'], dir, PUB, h.fetchFn)
+  assert.equal(r.code, 0, r.out)
+  assert.equal(h.calls.length, 1)
+  assert.equal(h.calls[0].url, `https://harmonic.example/api/v1/current-work/designs/${DESIGN_ID}/versions`)
+  assert.equal((h.calls[0].init?.body as FormData).get('harmonic_version'), '3')
+})
+
+test('publish refuses before sending anything when it cannot be right, and reports a refusal or an unchecked version plainly', async () => {
+  const h = harmonic(() => ({ status: 201, body: published() }))
+  const cases: [string[], Record<string, string>, Record<string, string>, RegExp][] = [
+    [['publish', 'dist', '--name', 'A'], { 'index.html': 'x' }, { HARMONIC_URL: 'https://harmonic.example' }, /HARMONIC_PUBLISH_TOKEN/],
+    [['publish', 'dist'], { 'index.html': 'x' }, PUB, /--name/],
+    [['publish', 'dist', '--name', 'A', '--design', DESIGN_ID], { 'index.html': 'x' }, PUB, /either/],
+    [['publish', 'dist', '--name', 'A'], { 'page.html': 'x' }, PUB, /index\.html/],
+    [['publish', 'dist', '--name', 'A'], { 'index.html': 'x', 'notes.docx': 'x' }, PUB, /notes\.docx/],
+    [['publish', 'dist', '--name', 'A'], { 'index.html': 'x' }, { ...PUB, HARMONIC_URL: 'http://harmonic.example' }, /https/],
+    [['publish', 'dist', '--design', 'nope'], { 'index.html': 'x' }, PUB, /id/],
+  ]
+  for (const [argv, files, env, msg] of cases) {
+    const r = await runAsync(argv, built(files), env, h.fetchFn)
+    assert.equal(r.code, 2, argv.join(' '))
+    assert.match(r.out, msg)
+  }
+  assert.equal(h.calls.length, 0, 'nothing was sent')
+  const big = built({ 'index.html': 'x', 'big.js': 'x'.repeat(4 * 1024 * 1024 + 1) })
+  assert.match((await runAsync(['publish', 'dist', '--name', 'A'], big, PUB, h.fetchFn)).out, /4 MB/)
+
+  const refused = harmonic(() => ({ status: 403, body: { error: { message: 'You can view Harmonic but not change it.' } } }))
+  const r = await runAsync(['publish', 'dist', '--name', 'A'], built({ 'index.html': 'x' }), PUB, refused.fetchFn)
+  assert.equal(r.code, 2)
+  assert.match(r.out, /not published: You can view Harmonic but not change it\. \(403\)/)
+
+  const noBrowser = harmonic((url) => (url.endsWith('/check') ? { status: 503, body: { error: { message: 'Checking a page is switched off on this deployment.' } } } : { status: 201, body: published() }))
+  const u = await runAsync(['publish', 'dist', '--name', 'A'], built({ 'index.html': 'x' }), PUB, noBrowser.fetchFn)
+  assert.equal(u.code, 0)
+  assert.match(u.out, /Not checked: Checking a page is switched off/)
+})
