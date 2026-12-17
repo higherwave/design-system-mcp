@@ -28,11 +28,12 @@ import { readFolderInventory, readPackageInventory } from '@higherwave/design-ru
 import { optionsFromPack, PackError, readPack, readPackFiles, slotReport } from '@higherwave/design-rules/pack';
 import { ConfigError, loadAppConfig } from '@higherwave/design-rules/config';
 import { init, InitError } from './init.js';
+import { compare, CompareError } from './compare.js';
 import { handoff, HarmonicError, publish, pull, realExec, send } from './harmonic.js';
 export const DEFAULT_EXTENSIONS = ['.tsx', '.jsx', '.scss', '.css', '.html'];
 class UsageError extends Error {
 }
-const USAGE = `Usage: design-rules <check|report|tokens|contrast|pack|import|init|pull|publish|handoff> [args] [--pack <dir>] [--config <file>] [--json]
+const USAGE = `Usage: design-rules <check|report|tokens|contrast|pack|import|init|pull|publish|handoff|compare> [args] [--pack <dir>] [--config <file>] [--json]
   check [paths...]       page source under the paths (default: config "include", else src)
   tokens [theme.scss]    the token registry against the stylesheet (default: config "theme")
   contrast [theme.scss]  the colour pairs against the stylesheet (default: config "theme")
@@ -50,12 +51,15 @@ const USAGE = `Usage: design-rules <check|report|tokens|contrast|pack|import|ini
                            --name "<new design>" or --design <id>  --source <folder> (keep the page's source for the handoff)
                            --note "<what changed>"  --harmonic-version <n>  --no-check  --url <address>
                            needs HARMONIC_PUBLISH_TOKEN (your own, made in Harmonic) and HARMONIC_URL
+  compare <picture.png> <render.png>
+                         how close a screenshot of your page is to the picture it should match, overall and by region (no dependencies,
+                         nothing leaves your machine); exits 1 below --threshold (default 90)
   handoff <version id>   in the repo that will build it: pull a final version (React source and built page) from Current work onto a new
                            branch, push it and open a pull request, with your own git and GitHub (gh) login;
                            --branch <name>  --dir <folder>  --base <branch>  --draft  --no-pr  --url <address>
                            needs HARMONIC_PUBLISH_TOKEN and HARMONIC_URL`;
 const REPEATABLE = ['--tokens', '--map', '--set'];
-const VALUED = ['--pack', '--config', '--package', '--folder', '--import-base', '--out', '--theme', '--node', '--url', '--branch', '--commit', '--pr', '--name', '--design', '--note', '--harmonic-version', '--source', '--dir', '--base'];
+const VALUED = ['--pack', '--config', '--package', '--folder', '--import-base', '--out', '--theme', '--node', '--url', '--branch', '--commit', '--pr', '--name', '--design', '--note', '--harmonic-version', '--source', '--dir', '--base', '--threshold'];
 function parseArgs(argv) {
     const flags = {};
     const lists = {};
@@ -179,6 +183,9 @@ export function run(argv, cwd = process.cwd()) {
                 return { code: 0, out: JSON.stringify({ changes }, null, 2) };
             return { code: 0, out: `${changes.map((c) => `  ${c.action.padEnd(9)} ${c.file}${c.note ? ` (${c.note})` : ''}`).join('\n')}\n\nThis repo is set up for the design rules. Commit these files; restart Claude Code to load the MCP server.` };
         }
+        // Compare reads two PNGs and nothing else (slice 11).
+        if (command === 'compare')
+            return compare(cwd, args, flags);
         // Import reads a team's own system, so it needs no pack.
         if (command === 'import') {
             if (args.length)
@@ -232,7 +239,7 @@ export function run(argv, cwd = process.cwd()) {
         throw new UsageError(`unknown command "${command}"`);
     }
     catch (e) {
-        if (e instanceof PackError || e instanceof UsageError || e instanceof ConfigError || e instanceof InitError) {
+        if (e instanceof PackError || e instanceof UsageError || e instanceof ConfigError || e instanceof InitError || e instanceof CompareError) {
             const problems = e instanceof PackError ? e.problems : [e.message];
             if (json)
                 return { code: 2, out: JSON.stringify({ error: problems }, null, 2) };
