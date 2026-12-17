@@ -273,7 +273,7 @@ export function importTokens(sources, options = {}) {
         notes.push(`Not in these files, so Harmonic's defaults are used: ${defaulted.join(', ')}`);
     const chartDefaults = order.filter((id) => core[id].how === 'default' && isChart(id));
     if (chartDefaults.length)
-        notes.push(`Chart colours not in these files, so Harmonic's (Clean Carbon's) are used: ${chartDefaults.join(', ')}`);
+        notes.push(`Chart colours not in these files, so Harmonic's default ones are used: ${chartDefaults.join(', ')}`);
     for (const [id, v] of Object.entries(core))
         if (v.note)
             notes.push(`${id}: ${v.note}`);

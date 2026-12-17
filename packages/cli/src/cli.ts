@@ -147,7 +147,7 @@ function importCommand(flags: Record<string, string | true>, lists: Record<strin
   if (file.tokens) {
     lines.push(chartErrors.length ? `Chart colours: ${chartErrors.length} to fix before Harmonic will release them:\n${chartErrors.map((c) => `  ${c.label}: ${c.detail}`).join('\n')}` : `Chart colours: every check that blocks a release passes${chartWarnings.length ? ` (${chartWarnings.length} to note: ${chartWarnings.map((c) => c.label.toLowerCase()).join(', ')})` : ''}`)
   }
-  if (file.system) lines.push(`Recognised as ${file.system === 'carbon' ? 'Clean Carbon' : 'the shadcn/ui starter'}: Harmonic offers its slot mappings`)
+  if (file.system) lines.push(`Recognised as ${file.system === 'carbon' ? 'Harmonic' : 'the shadcn/ui starter'}: Harmonic offers its slot mappings`)
   lines.push(problems.length ? `Fix before uploading:\n${problems.map((p) => `  ${p}`).join('\n')}` : 'No problems: upload it in Harmonic, Import.')
   return { code, out: lines.join('\n') }
 }
