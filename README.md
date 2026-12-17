@@ -66,6 +66,7 @@ An app does not need a checkout of this repo. Its `rules:sync` script pins, from
   files only, up to 4 MB and 500 files) to Harmonic's Current work as the person whose publish token it is (`HARMONIC_PUBLISH_TOKEN`, made
   by that person in Harmonic, with `HARMONIC_URL`), then asks Harmonic to check the page in its browser. It prints the personal-data warnings
   and the check's findings, and exits 0 once the version is up whatever they say (warn, never block); 2 when it could not publish.
+  `--source <folder>` also sends the page's React source (text files only, up to 300 files and 1 MB; hidden files, `node_modules`, `dist`, `build`, coverage and lockfiles are left out). Harmonic scans it for personal data, counts it toward the workspace allowance, keeps it with the version and never serves it.
 
 ## Commands
 

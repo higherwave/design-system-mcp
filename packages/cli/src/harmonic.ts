@@ -93,6 +93,7 @@ export async function send(results: unknown, flags: Record<string, string | true
 //
 //   design-rules publish <folder> --name "<design>"        a new design in Current work, from a built static folder (index.html at its top)
 //   design-rules publish <folder> --design <id>            a new version of a design that is there already
+//     --source <folder>  also keep the page's source (React, styles, JSON, text) with the version, never served, for the handoff pull request
 //     --note "<what changed>"  --harmonic-version <n> (default: the latest released)  --no-check (skip the rendered check)  --url <address>
 //
 // Settings: HARMONIC_URL (or --url) and HARMONIC_PUBLISH_TOKEN, a person's own publish token made in Harmonic under Current work (a secret, never
@@ -101,6 +102,11 @@ export async function send(results: unknown, flags: Record<string, string | true
 
 export const PUBLISH_LIMIT_BYTES = 4 * 1024 * 1024
 export const PUBLISH_LIMIT_FILES = 500
+export const SOURCE_LIMIT_FILES = 300
+export const SOURCE_LIMIT_BYTES = 1024 * 1024
+/** The source files Harmonic keeps (text only); other files in the folder (images, lockfiles) are left out and said so. */
+const SOURCE_EXT = new Set(['.tsx', '.ts', '.jsx', '.js', '.mjs', '.cjs', '.css', '.scss', '.json', '.md', '.html', '.svg', '.txt', '.yml', '.yaml'])
+const SOURCE_SKIP_NAMES = new Set(['node_modules', 'dist', 'build', 'coverage', 'package-lock.json', 'pnpm-lock.yaml', 'yarn.lock'])
 const TYPES: Record<string, string> = {
   '.html': 'text/html', '.htm': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.map': 'application/json',
   '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp', '.avif': 'image/avif', '.ico': 'image/x-icon',
@@ -122,6 +128,27 @@ export function folderFiles(dir: string): { path: string; bytes: number }[] {
   }
   walk(dir)
   return out
+}
+
+/** A source folder's files: hidden files, dependencies, build output and lockfiles are never walked into. Returns what is kept and what is left out. */
+export function sourceFiles(dir: string): { keep: { path: string; bytes: number }[]; left: string[] } {
+  const keep: { path: string; bytes: number }[] = []
+  const left: string[] = []
+  const walk = (d: string) => {
+    for (const name of readdirSync(d).sort()) {
+      if (name.startsWith('.') || SOURCE_SKIP_NAMES.has(name)) continue
+      const full = join(d, name)
+      const st = statSync(full)
+      if (st.isDirectory()) walk(full)
+      else if (st.isFile()) {
+        const path = relative(dir, full).split(sep).join('/')
+        if (SOURCE_EXT.has(name.slice(name.lastIndexOf('.')).toLowerCase())) keep.push({ path, bytes: st.size })
+        else left.push(path)
+      }
+    }
+  }
+  walk(dir)
+  return { keep, left }
 }
 
 type PublishedVersion = { id: string; number: number; dataFlags: { kind: string; path: string; count: number }[] | null }
@@ -152,6 +179,22 @@ export async function publish(cwd: string, folder: string | undefined, flags: Re
   if (files.length > PUBLISH_LIMIT_FILES) throw new HarmonicError(`a version can hold up to ${PUBLISH_LIMIT_FILES} files; this folder has ${files.length}`)
   if (total > PUBLISH_LIMIT_BYTES) throw new HarmonicError(`a version can be up to 4 MB; this folder is ${(total / 1024 / 1024).toFixed(1)} MB`)
 
+  // The source folder (optional): kept with the version for the handoff pull request, never served.
+  let source: { keep: { path: string; bytes: number }[]; left: string[] } | null = null
+  let sourceDir = ''
+  const sourceFlag = typeof flags.source === 'string' ? flags.source : ''
+  if (flags.source !== undefined) {
+    if (!sourceFlag) throw new HarmonicError('--source takes the page\'s source folder, for example --source src')
+    sourceDir = resolve(cwd, sourceFlag)
+    if (!existsSync(sourceDir) || !statSync(sourceDir).isDirectory()) throw new HarmonicError(`${sourceFlag} is not a folder`)
+    source = sourceFiles(sourceDir)
+    const sourceTotal = source.keep.reduce((n, f) => n + f.bytes, 0)
+    if (!source.keep.length) throw new HarmonicError(`${sourceFlag} has no source files Harmonic keeps (TypeScript, JavaScript, styles, JSON, Markdown, HTML, SVG, text)`)
+    if (source.keep.length > SOURCE_LIMIT_FILES) throw new HarmonicError(`the source can hold up to ${SOURCE_LIMIT_FILES} files; ${sourceFlag} has ${source.keep.length}`)
+    if (sourceTotal > SOURCE_LIMIT_BYTES) throw new HarmonicError(`the source can be up to 1 MB; ${sourceFlag} is ${(sourceTotal / 1024 / 1024).toFixed(1)} MB`)
+    if (total + sourceTotal > PUBLISH_LIMIT_BYTES) throw new HarmonicError(`a version can be up to 4 MB, source included; this is ${((total + sourceTotal) / 1024 / 1024).toFixed(1)} MB`)
+  }
+
   const form = new FormData()
   if (name) form.append('name', name)
   if (note) form.append('note', note)
@@ -160,12 +203,14 @@ export async function publish(cwd: string, folder: string | undefined, flags: Re
     const type = TYPES[f.path.slice(f.path.lastIndexOf('.')).toLowerCase()]
     form.append(`file:${f.path}`, new Blob([readFileSync(join(dir, f.path))], { type }), f.path.split('/').pop())
   }
+  if (source) for (const f of source.keep) form.append(`source:${f.path}`, new Blob([readFileSync(join(sourceDir, f.path))], { type: 'text/plain' }), f.path.split('/').pop())
   const lines = ['Current work is for sample content. Do not publish customer or confidential data.']
   const res = await fetchFn(`${url}/api/v1/current-work/designs${design ? `/${design}/versions` : ''}`, { method: 'POST', headers: { authorization: `Bearer ${token}` }, body: form })
   if (!res.ok) throw new HarmonicError(`not published: ${await refusal(res)}`)
   const got = JSON.parse(await res.text()) as { design: { id: string; name: string; versions: PublishedVersion[] }; skipped: string[] }
   const v = got.design.versions[0]
   lines.push(`Published ${got.design.name}, version ${v.number} (${files.length} files, ${(total / 1024).toFixed(0)} KB).`)
+  if (source) lines.push(`Source: ${source.keep.length} ${source.keep.length === 1 ? 'file' : 'files'}, ${(source.keep.reduce((n, f) => n + f.bytes, 0) / 1024).toFixed(0)} KB, kept with the version (never served).${source.left.length ? ` Not kept: ${source.left.slice(0, 5).join(', ')}${source.left.length > 5 ? ` and ${source.left.length - 5} more` : ''}.` : ''}`)
   if (got.skipped?.length) lines.push(`Left out: ${got.skipped.join(', ')}.`)
   for (const f of v.dataFlags ?? []) {
     const [one, many] = KIND_WORDS[f.kind] ?? [f.kind, f.kind]

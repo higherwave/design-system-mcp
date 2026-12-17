@@ -192,3 +192,21 @@ test('publish refuses before sending anything when it cannot be right, and repor
   assert.equal(u.code, 0)
   assert.match(u.out, /Not checked: Checking a page is switched off/)
 })
+
+test('publish --source keeps the page\'s source with the version: text files only, never dependencies, hidden or build output', async () => {
+  const dir = built({ 'index.html': '<h1>Hi</h1>' })
+  for (const [name, text] of Object.entries({ 'src/main.tsx': 'export {}', 'src/page.scss': 'h1{}', 'src/logo.png': 'x', 'src/.env': 'S=1', 'src/node_modules/a/index.js': 'x', 'src/dist/out.js': 'x' })) {
+    mkdirSync(join(dir, 'app', name, '..'), { recursive: true })
+    writeFileSync(join(dir, 'app', name), text)
+  }
+  const h = harmonic(() => ({ status: 201, body: published() }))
+  const r = await runAsync(['publish', 'dist', '--name', 'A', '--source', 'app/src', '--no-check'], dir, PUB, h.fetchFn)
+  assert.equal(r.code, 0, r.out)
+  const form = h.calls[0].init?.body as FormData
+  assert.deepEqual([...form.keys()].filter((k) => k.startsWith('source:')).sort(), ['source:main.tsx', 'source:page.scss'])
+  assert.match(r.out, /Source: 2 files/)
+  assert.match(r.out, /Not kept: logo\.png/)
+  const none = await runAsync(['publish', 'dist', '--name', 'A', '--source', 'missing'], dir, PUB, h.fetchFn)
+  assert.equal(none.code, 2)
+  assert.match(none.out, /missing is not a folder/)
+})
