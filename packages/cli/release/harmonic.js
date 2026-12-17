@@ -104,7 +104,10 @@ export async function send(results, flags, env, fetchFn) {
 // ---- design-rules publish (Harmonic Current work, slice 4) ----------------------------------------------------------------------------------
 //
 //   design-rules publish <folder> --name "<design>"        a new design in Current work, from a built static folder (index.html at its top)
+//   design-rules publish <folder>                          a new version of the design this project folder published to last
 //   design-rules publish <folder> --design <id>            a new version of a design that is there already
+//     --add-version <n>  the person's yes to adding version n to a design that is there already (a name belongs to one design, so without it
+//                        publish stops and prints the question to ask them)
 //     --source <folder>  also keep the page's source (React, styles, JSON, text) with the version, never served, for the handoff pull request
 //     --note "<what changed>"  --harmonic-version <n> (default: the latest released)  --no-check (skip the rendered check)  --url <address>
 //
@@ -166,6 +169,61 @@ export function sourceFiles(dir) {
     walk(dir);
     return { keep, left };
 }
+/** The project folder's memory of the design it publishes to. Holds no secret, so it is committed with the project. */
+export const DESIGN_FILE = 'harmonic-design.json';
+const sameName = (a, b) => a.trim().replace(/\s+/g, ' ').toLowerCase() === b.trim().replace(/\s+/g, ' ').toLowerCase();
+function rememberedDesign(cwd, url) {
+    try {
+        const got = JSON.parse(readFileSync(join(cwd, DESIGN_FILE), 'utf8'));
+        return got.url === url && typeof got.design === 'string' && /^[0-9a-f-]{36}$/i.test(got.design) ? { id: got.design, name: typeof got.name === 'string' ? got.name : '' } : null;
+    }
+    catch {
+        return null;
+    }
+}
+/** The design a publish would add to, or null for a new one. */
+async function existingDesign(cwd, url, token, name, design, fetchFn) {
+    const get = async (path) => {
+        const res = await fetchFn(`${url}/api/v1/current-work/designs${path}`, { headers: { authorization: `Bearer ${token}` } });
+        if (!res.ok)
+            throw new HarmonicError(`not published: ${await refusal(res)}`);
+        return JSON.parse(await res.text());
+    };
+    if (design)
+        return { design: await get(`/${design}`), how: 'id' };
+    if (name) {
+        const found = (await get(`?status=all&q=${encodeURIComponent(name.replace(/\s+/g, ' '))}`)).designs.filter((d) => sameName(d.name, name));
+        if (!found.length)
+            return null;
+        // Only names taken before a name had to be its own.
+        if (found.length > 1)
+            throw new HarmonicError(`more than one design is named "${found[0].name}"; say which with --design <id>:\n${found.map((d) => `  ${d.id}  ${d.versions} versions, owner ${d.owner?.name ?? 'nobody'}`).join('\n')}`);
+        return { design: await get(`/${found[0].id}`), how: 'name' };
+    }
+    const last = rememberedDesign(cwd, url);
+    if (!last)
+        throw new HarmonicError('give --name "<design>" (this folder has not published one yet) or --design <id> of one already in Current work');
+    const res = await fetchFn(`${url}/api/v1/current-work/designs/${last.id}`, { headers: { authorization: `Bearer ${token}` } });
+    if (res.status === 404)
+        throw new HarmonicError(`the design this folder published to${last.name ? ` ("${last.name}")` : ''} is no longer in Current work; give --name "<design>"`);
+    if (!res.ok)
+        throw new HarmonicError(`not published: ${await refusal(res)}`);
+    return { design: JSON.parse(await res.text()), how: 'folder' };
+}
+/** What to ask the person before a version is added: the design, whose it is, and where it stands. */
+function askFirst(found, next) {
+    const d = found.design;
+    const last = d.versions[0];
+    const when = new Date(last.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    const lead = { name: `"${d.name}" is already in Current work.`, folder: `This folder last published to "${d.name}".`, id: `That design is "${d.name}".` }[found.how];
+    return [
+        `Not published yet. ${lead}`,
+        `  Owner: ${d.owner?.name ?? 'nobody'}. ${d.versions.length} ${d.versions.length === 1 ? 'version' : 'versions'}, the last uploaded ${when}${last.uploadedBy ? ` by ${last.uploadedBy}` : ''}.${d.status === 'set_aside' ? ' It is set aside.' : ''}`,
+        `Ask the person: add this as version ${next} of "${d.name}" (owner ${d.owner?.name ?? 'nobody'})?`,
+        `  Yes: run the same command again with --add-version ${next}`,
+        '  No, it is a different design: run it with --name "<another name>"',
+    ].join('\n');
+}
 export async function publish(cwd, folder, flags, env, fetchFn) {
     const token = env.HARMONIC_PUBLISH_TOKEN;
     if (!token)
@@ -174,9 +232,9 @@ export async function publish(cwd, folder, flags, env, fetchFn) {
     if (!folder)
         throw new HarmonicError('say which folder to publish: design-rules publish <folder> --name "<design>"');
     const name = typeof flags.name === 'string' ? flags.name.trim() : '';
-    const design = typeof flags.design === 'string' ? flags.design.trim() : '';
-    if (!name === !design)
-        throw new HarmonicError('give either --name "<new design>" or --design <id> of one already in Current work');
+    let design = typeof flags.design === 'string' ? flags.design.trim() : '';
+    if (name && design)
+        throw new HarmonicError('give either --name "<design>" or --design <id> of one already in Current work, not both');
     if (name.length > 160)
         throw new HarmonicError('keep the name to 160 characters');
     if (design && !/^[0-9a-f-]{36}$/i.test(design))
@@ -222,8 +280,16 @@ export async function publish(cwd, folder, flags, env, fetchFn) {
         if (total + sourceTotal > PUBLISH_LIMIT_BYTES)
             throw new HarmonicError(`a version can be up to 4 MB, source included; this is ${((total + sourceTotal) / 1024 / 1024).toFixed(1)} MB`);
     }
+    // A version added to a design that is there already waits for the person's yes, tied to the number they were asked about.
+    const found = await existingDesign(cwd, url, token, name, design, fetchFn);
+    if (found) {
+        const next = found.design.versions[0].number + 1;
+        if (flags['add-version'] !== String(next))
+            return { code: 2, out: askFirst(found, next) };
+        design = found.design.id;
+    }
     const form = new FormData();
-    if (name)
+    if (!design)
         form.append('name', name);
     if (note)
         form.append('note', note);
@@ -266,8 +332,13 @@ export async function publish(cwd, folder, flags, env, fetchFn) {
         }
     }
     lines.push(`Open it: ${url}/timbre/work/${got.design.id}`);
-    if (!design)
-        lines.push(`Next versions: design-rules publish ${folder} --design ${got.design.id} --note "<what changed>"`);
+    try {
+        writeFileSync(join(cwd, DESIGN_FILE), `${JSON.stringify({ url, design: got.design.id, name: got.design.name }, null, 2)}\n`);
+        lines.push(`This folder now publishes to "${got.design.name}" (${DESIGN_FILE}; commit it with the project). Next version: design-rules publish ${folder} --note "<what changed>"`);
+    }
+    catch {
+        lines.push(`Next version: design-rules publish ${folder} --design ${got.design.id} --note "<what changed>"`);
+    }
     return { code: 0, out: lines.join('\n') };
 }
 export const realExec = (cmd, args, cwd) => {

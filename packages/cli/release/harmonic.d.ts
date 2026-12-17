@@ -37,6 +37,8 @@ export declare function sourceFiles(dir: string): {
     }[];
     left: string[];
 };
+/** The project folder's memory of the design it publishes to. Holds no secret, so it is committed with the project. */
+export declare const DESIGN_FILE = "harmonic-design.json";
 export declare function publish(cwd: string, folder: string | undefined, flags: Record<string, string | true>, env: Env, fetchFn: Fetch): Promise<{
     code: 0 | 2;
     out: string;

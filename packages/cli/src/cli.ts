@@ -57,7 +57,8 @@ const USAGE = `Usage: design-rules <check|report|tokens|contrast|pack|import|ini
   report [paths...]      check, then send the results (no code) to Harmonic when DESIGN_RULES_TOKEN is set;
                            exits as check does  --url <address>  --branch <name>  --commit <sha>  --pr <number>
   publish <folder>       publish a built page (index.html at its top) to Current work in Harmonic, then check it there;
-                           --name "<new design>" or --design <id>  --source <folder> (keep the page's source for the handoff)
+                           --name "<design>", --design <id>, or neither for this folder's last design;
+                           --add-version <n> (the person's yes to adding to an existing design)  --source <folder> (keep the page's source for the handoff)
                            --note "<what changed>"  --harmonic-version <n>  --no-check  --url <address>
                            needs HARMONIC_PUBLISH_TOKEN (your own, made in Harmonic) and HARMONIC_URL
   compare <picture.png> <render.png>
@@ -69,7 +70,7 @@ const USAGE = `Usage: design-rules <check|report|tokens|contrast|pack|import|ini
                            needs HARMONIC_PUBLISH_TOKEN and HARMONIC_URL`
 
 const REPEATABLE = ['--tokens', '--map', '--set']
-const VALUED = ['--pack', '--config', '--package', '--folder', '--import-base', '--out', '--theme', '--node', '--url', '--branch', '--commit', '--pr', '--name', '--design', '--note', '--harmonic-version', '--source', '--dir', '--base', '--threshold']
+const VALUED = ['--pack', '--config', '--package', '--folder', '--import-base', '--out', '--theme', '--node', '--url', '--branch', '--commit', '--pr', '--name', '--design', '--note', '--harmonic-version', '--add-version', '--source', '--dir', '--base', '--threshold']
 
 function parseArgs(argv: string[]) {
   const flags: Record<string, string | true> = {}

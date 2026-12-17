@@ -33,6 +33,8 @@ function repo(files: Record<string, string> = {}) {
 function harmonic(answer: (url: string) => { status: number; body: unknown }) {
   const calls: { url: string; init?: Parameters<Fetch>[1] }[] = []
   const fetchFn: Fetch = async (url, init) => {
+    // The look-up of a name before publishing answers "no such design" and is not counted: calls are what was sent.
+    if (url.includes('/current-work/designs?')) return { ok: true, status: 200, text: async () => JSON.stringify({ designs: [] }) }
     calls.push({ url, init })
     const a = answer(url)
     return { ok: a.status < 300, status: a.status, text: async () => JSON.stringify(a.body) }
@@ -150,17 +152,53 @@ test('publish sends the built folder as the person, checks it, and prints what H
   assert.match(r.out, /score 80, 1 error, 1 warning/)
   assert.match(r.out, /error {2}Images have alt text \(2\)/)
   assert.match(r.out, new RegExp(`Open it: https://harmonic\\.example/timbre/work/${DESIGN_ID}`))
-  assert.match(r.out, new RegExp(`--design ${DESIGN_ID}`))
+  assert.deepEqual(JSON.parse(readFileSync(join(dir, 'harmonic-design.json'), 'utf8')), { url: PUB.HARMONIC_URL, design: DESIGN_ID, name: 'Approval chain' })
+  assert.match(r.out, /Next version: design-rules publish dist --note/)
 })
 
-test('publish adds a version to a design, and can skip the check', async () => {
+// A design that is there already, as GET /current-work/designs/:id answers it.
+const existing = { id: DESIGN_ID, name: 'Approval chain', status: 'set_aside', owner: { name: 'Sam Lee' }, versions: [{ number: 1, uploadedBy: 'Sam Lee', createdAt: '2026-12-12T10:00:00Z' }] }
+const withExisting = () => harmonic((url) => (url.endsWith(DESIGN_ID) ? { status: 200, body: existing } : { status: 201, body: published() }))
+
+test('publish asks before it adds a version, and adds it only with the number that was asked about', async () => {
   const dir = built({ 'index.html': 'x' })
-  const h = harmonic(() => ({ status: 201, body: published() }))
-  const r = await runAsync(['publish', 'dist', '--design', DESIGN_ID, '--harmonic-version', '3', '--no-check'], dir, PUB, h.fetchFn)
+  const h = withExisting()
+  const ask = await runAsync(['publish', 'dist', '--design', DESIGN_ID], dir, PUB, h.fetchFn)
+  assert.equal(ask.code, 2)
+  assert.match(ask.out, /Ask the person: add this as version 2 of "Approval chain" \(owner Sam Lee\)\?/)
+  assert.match(ask.out, /1 version, the last uploaded 12 Dec 2026 by Sam Lee\. It is set aside\./)
+  assert.match(ask.out, /--add-version 2/)
+  const stale = await runAsync(['publish', 'dist', '--design', DESIGN_ID, '--add-version', '7'], dir, PUB, h.fetchFn)
+  assert.equal(stale.code, 2)
+  assert.equal(h.calls.filter((c) => c.init?.method === 'POST').length, 0, 'nothing was sent')
+
+  const r = await runAsync(['publish', 'dist', '--design', DESIGN_ID, '--add-version', '2', '--harmonic-version', '3', '--no-check'], dir, PUB, h.fetchFn)
   assert.equal(r.code, 0, r.out)
-  assert.equal(h.calls.length, 1)
-  assert.equal(h.calls[0].url, `https://harmonic.example/api/v1/current-work/designs/${DESIGN_ID}/versions`)
-  assert.equal((h.calls[0].init?.body as FormData).get('harmonic_version'), '3')
+  const sent = h.calls.filter((c) => c.init?.method === 'POST')
+  assert.equal(sent.length, 1)
+  assert.equal(sent[0].url, `https://harmonic.example/api/v1/current-work/designs/${DESIGN_ID}/versions`)
+  const form = sent[0].init?.body as FormData
+  assert.equal(form.get('harmonic_version'), '3')
+  assert.equal(form.get('name'), null)
+
+  // The folder remembers the design, so the next version needs no name; it is still asked about.
+  const again = await runAsync(['publish', 'dist'], dir, PUB, h.fetchFn)
+  assert.match(again.out, /This folder last published to "Approval chain"/)
+  assert.equal(again.code, 2)
+})
+
+test('publishing a name that is taken asks about adding to that design', async () => {
+  const calls: string[] = []
+  const fetchFn: Fetch = async (url, init) => {
+    calls.push(init?.method ?? 'GET')
+    const body = url.includes('?') ? { designs: [{ id: DESIGN_ID, name: 'Approval chain', versions: 1, owner: { name: 'Sam Lee' } }, { id: 'x', name: 'Approval chain two', versions: 1, owner: null }] } : existing
+    return { ok: true, status: 200, text: async () => JSON.stringify(body) }
+  }
+  const r = await runAsync(['publish', 'dist', '--name', 'approval   CHAIN'], built({ 'index.html': 'x' }), PUB, fetchFn)
+  assert.equal(r.code, 2)
+  assert.match(r.out, /"Approval chain" is already in Current work/)
+  assert.match(r.out, /--add-version 2/)
+  assert.deepEqual(calls, ['GET', 'GET'])
 })
 
 test('publish refuses before sending anything when it cannot be right, and reports a refusal or an unchecked version plainly', async () => {
