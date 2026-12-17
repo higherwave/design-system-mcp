@@ -9,8 +9,9 @@
 // Settings: HARMONIC_URL (or --url) is the Harmonic address; DESIGN_RULES_TOKEN is the repo token (a secret, never a flag, so it stays out of logs
 // and shell history). Without a token, report only checks and says nothing was sent. In GitHub Actions the branch, commit and pull request come
 // from the run; --branch, --commit and --pr set them anywhere else.
-import { existsSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
-import { join, relative, resolve, sep } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { dirname, join, relative, resolve, sep } from 'node:path';
 import { verifyPack, writePack } from '@higherwave/design-rules/pack';
 import { loadAppConfig } from '@higherwave/design-rules/config';
 export class HarmonicError extends Error {
@@ -268,4 +269,114 @@ export async function publish(cwd, folder, flags, env, fetchFn) {
     if (!design)
         lines.push(`Next versions: design-rules publish ${folder} --design ${got.design.id} --note "<what changed>"`);
     return { code: 0, out: lines.join('\n') };
+}
+export const realExec = (cmd, args, cwd) => {
+    try {
+        return { code: 0, out: execFileSync(cmd, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }) };
+    }
+    catch (e) {
+        const err = e;
+        return { code: typeof err.status === 'number' ? err.status : 127, out: `${err.stdout ?? ''}${err.stderr ?? ''}` };
+    }
+};
+const safePath = (p) => !!p && !p.startsWith('/') && !p.includes('\\') && !p.split('/').some((x) => x === '..' || x === '' || x === '.');
+const slugOf = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50) || 'design';
+function handoffReadme(b, url) {
+    const lines = [
+        `# ${b.design.name}, version ${b.version.number}`,
+        '',
+        'A design handed off from Harmonic. It is a starting point for the engineers who build it, not production code.',
+        '',
+        `- Design in Harmonic: ${url}/timbre/work/versions/${b.version.id}`,
+        `- Design system version: ${b.version.harmonicVersion ?? 'not pinned'}`,
+        b.check ? `- Design check: score ${b.check.score}, ${b.check.errors} ${b.check.errors === 1 ? 'error' : 'errors'}, ${b.check.warnings} ${b.check.warnings === 1 ? 'warning' : 'warnings'}` : '- Design check: not run',
+        ...(b.version.note ? [`- Note from the designer: ${b.version.note}`] : []),
+        '',
+        '## What is here',
+        '',
+        '- `source/`: the page\'s React source, as the designer wrote it.',
+        '- `built/`: the built page, to open in a browser and compare with.',
+    ];
+    if (b.requirements.length)
+        lines.push('', '## Requirements this design answers', '', ...b.requirements.map((r) => `- ${r.title}`));
+    lines.push('', 'The design was made with sample content: replace it with real data and the real services when you build it.', '');
+    return lines.join('\n');
+}
+export async function handoff(cwd, versionId, flags, env, fetchFn, exec = realExec) {
+    const token = env.HARMONIC_PUBLISH_TOKEN;
+    if (!token)
+        throw new HarmonicError('no publish token: set HARMONIC_PUBLISH_TOKEN (make your own in Harmonic, under Current work)');
+    const url = address(flags, env);
+    if (!versionId || !/^[0-9a-f-]{36}$/i.test(versionId))
+        throw new HarmonicError('say which version: design-rules handoff <version id> (the Hand off button on the version in Harmonic shows the command)');
+    const top = exec('git', ['rev-parse', '--show-toplevel'], cwd);
+    if (top.code !== 0)
+        throw new HarmonicError('run this inside the git repository the design is handed off to');
+    const root = top.out.trim();
+    const res = await fetchFn(`${url}/api/v1/current-work/versions/${versionId}/handoff`, { headers: { authorization: `Bearer ${token}` } });
+    if (!res.ok)
+        throw new HarmonicError(`not handed off: ${await refusal(res)}`);
+    const b = JSON.parse(await res.text());
+    const bad = [...b.files, ...b.source].find((f) => !safePath(f.path));
+    if (bad)
+        throw new HarmonicError(`Harmonic sent a file path that is not safe to write (${bad.path}); nothing was written`);
+    const slug = slugOf(b.design.name);
+    const dirFlag = typeof flags.dir === 'string' ? flags.dir.replace(/^\.?\/+|\/+$/g, '') : `design/${slug}-v${b.version.number}`;
+    if (!safePath(dirFlag))
+        throw new HarmonicError('--dir must be a folder inside the repository, for example design/approval-chain');
+    const branch = typeof flags.branch === 'string' ? flags.branch : `harmonic/${slug}-v${b.version.number}`;
+    if (exec('git', ['check-ref-format', '--branch', branch], root).code !== 0)
+        throw new HarmonicError(`${branch} is not a usable branch name`);
+    if (exec('git', ['rev-parse', '--verify', '--quiet', `refs/heads/${branch}`], root).code === 0)
+        throw new HarmonicError(`the branch ${branch} already exists here; pick another with --branch`);
+    const target = join(root, dirFlag);
+    if (existsSync(target))
+        throw new HarmonicError(`${dirFlag} already exists in this repository; pick another folder with --dir`);
+    const back = exec('git', ['rev-parse', '--abbrev-ref', 'HEAD'], root).out.trim();
+    const from = back === 'HEAD' ? exec('git', ['rev-parse', 'HEAD'], root).out.trim() : back;
+    const must = (r, what) => { if (r.code !== 0)
+        throw new HarmonicError(`${what} failed: ${r.out.trim().split('\n').slice(-3).join(' ')}`); };
+    must(exec('git', ['switch', '-c', branch], root), 'creating the branch');
+    const lines = [];
+    try {
+        const put = (rel, body) => { const f = join(target, rel); mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, body); };
+        for (const f of b.source)
+            put(`source/${f.path}`, Buffer.from(f.base64, 'base64'));
+        for (const f of b.files)
+            put(`built/${f.path}`, Buffer.from(f.base64, 'base64'));
+        const readme = handoffReadme(b, url);
+        put('README.md', readme);
+        must(exec('git', ['add', '--', dirFlag], root), 'staging the files');
+        const message = `Hand off ${b.design.name}, version ${b.version.number}, from Harmonic`;
+        must(exec('git', ['commit', '-m', message, '--', dirFlag], root), 'committing');
+        lines.push(`Wrote ${b.source.length} source ${b.source.length === 1 ? 'file' : 'files'} and ${b.files.length} built ${b.files.length === 1 ? 'file' : 'files'} to ${dirFlag}/ on the branch ${branch}.`);
+        if (!b.source.length)
+            lines.push('This version has no source (it was published without --source): the built page only.');
+        const push = exec('git', ['push', '-u', 'origin', branch], root);
+        let pr = null;
+        if (push.code !== 0) {
+            lines.push(`Not pushed (${push.out.trim().split('\n').slice(-1)[0] || 'git push failed'}). The commit is on the branch ${branch}; push it with your own login.`);
+        }
+        else {
+            lines.push(`Pushed ${branch}.`);
+            if (flags['no-pr'] !== true) {
+                const args = ['pr', 'create', '--head', branch, '--title', message, '--body', readme, ...(flags.draft === true ? ['--draft'] : []), ...(typeof flags.base === 'string' ? ['--base', flags.base] : [])];
+                const made = exec('gh', args, root);
+                const found = made.out.match(/https:\/\/\S+\/pull\/\d+/);
+                if (made.code === 0 && found) {
+                    pr = found[0];
+                    lines.push(`Opened the pull request: ${pr}`);
+                }
+                else
+                    lines.push(`Could not open the pull request (${made.code === 127 ? 'the GitHub command line, gh, is not installed' : made.out.trim().split('\n').slice(-1)[0] || 'gh failed'}). Open one from ${branch} on GitHub.`);
+            }
+        }
+        // Tell Harmonic where it went. A failure here never undoes the handoff.
+        const told = await fetchFn(`${url}/api/v1/current-work/versions/${versionId}/handoffs`, { method: 'POST', headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' }, body: JSON.stringify({ branch, ...(pr ? { pullRequest: pr } : {}), pushed: push.code === 0 }) }).catch(() => null);
+        lines.push(told?.ok ? 'Harmonic has recorded the handoff.' : 'Harmonic could not be told about the handoff; it is still in your repository.');
+        return { code: push.code === 0 ? 0 : 2, out: lines.join('\n') };
+    }
+    finally {
+        exec('git', ['switch', from.length ? from : '-'], root);
+    }
 }

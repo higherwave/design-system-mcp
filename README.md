@@ -67,6 +67,7 @@ An app does not need a checkout of this repo. Its `rules:sync` script pins, from
   by that person in Harmonic, with `HARMONIC_URL`), then asks Harmonic to check the page in its browser. It prints the personal-data warnings
   and the check's findings, and exits 0 once the version is up whatever they say (warn, never block); 2 when it could not publish.
   `--source <folder>` also sends the page's React source (text files only, up to 300 files and 1 MB; hidden files, `node_modules`, `dist`, `build`, coverage and lockfiles are left out). Harmonic scans it for personal data, counts it toward the workspace allowance, keeps it with the version and never serves it.
+- **Handing a final version to engineering** (`handoff` in `packages/cli/src/harmonic.ts`). `design-rules handoff <version id>` (`--branch`, `--dir`, `--base`, `--draft`, `--no-pr`), run inside the repository that will build the design, pulls a *final* version's built files and React source from Harmonic (same `HARMONIC_PUBLISH_TOKEN` and `HARMONIC_URL`), writes them under `design/<name>-v<n>/` (`source/`, `built/`, and a README with the design system version, check and requirements) on a new branch, pushes it and opens the pull request with `gh`, using the person's own git and GitHub login; Harmonic holds no GitHub credential. It then tells Harmonic the branch and pull request and returns to the branch it started on. Paths from the bundle are checked before anything is written. When the workspace requires it, only a version with an approved production request can be handed off.
 
 ## Commands
 

@@ -41,4 +41,14 @@ export declare function publish(cwd: string, folder: string | undefined, flags: 
     code: 0 | 2;
     out: string;
 }>;
+/** Runs a program (git, gh) in a folder. Injected in tests. */
+export type Exec = (cmd: string, args: string[], cwd: string) => {
+    code: number;
+    out: string;
+};
+export declare const realExec: Exec;
+export declare function handoff(cwd: string, versionId: string | undefined, flags: Record<string, string | true>, env: Env, fetchFn: Fetch, exec?: Exec): Promise<{
+    code: 0 | 2;
+    out: string;
+}>;
 export {};

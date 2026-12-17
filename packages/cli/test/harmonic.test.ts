@@ -3,11 +3,12 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { makeManifest, readPack, writePack } from '@higherwave/design-rules/pack'
 import { runAsync } from '../src/cli.ts'
-import { runInfo, type Fetch } from '../src/harmonic.ts'
+import { realExec, runInfo, type Exec, type Fetch } from '../src/harmonic.ts'
 
 const PROFILE = { name: 'Acme', library: { package: '@carbon/react' }, tokens: { prefix: '--acme-', typeMixin: 'role', section: 'acme' }, components: { restricted: [] } }
 const packFiles = (rules: Record<string, string> = {}) => ({
@@ -209,4 +210,92 @@ test('publish --source keeps the page\'s source with the version: text files onl
   const none = await runAsync(['publish', 'dist', '--name', 'A', '--source', 'missing'], dir, PUB, h.fetchFn)
   assert.equal(none.code, 2)
   assert.match(none.out, /missing is not a folder/)
+})
+
+// ---- design-rules handoff (Current work, slice 9b) ----
+
+const b64 = (t: string) => Buffer.from(t).toString('base64')
+const VERSION_ID = '9a1b2c3d-0000-4000-8000-00000000abcd'
+const bundle = (over: Record<string, unknown> = {}) => ({
+  design: { id: DESIGN_ID, name: 'Approval chain', versions: [] },
+  version: { id: VERSION_ID, number: 2, harmonicVersion: 3, note: 'Second pass' },
+  check: { score: 96, errors: 0, warnings: 2 },
+  requirements: [{ title: 'Approvers see the chain' }],
+  files: [{ path: 'index.html', base64: b64('<h1>Hi</h1>') }],
+  source: [{ path: 'App.tsx', base64: b64('export const App = () => null') }],
+  ...over,
+})
+
+/** A repository with a bare remote, so a push really happens; gh is a stand-in that records its call. */
+function handoffRepo() {
+  const root = mkdtempSync(join(tmpdir(), 'design-rules-handoff-'))
+  const remote = join(root, 'remote.git')
+  const work = join(root, 'work')
+  const git = (cwd: string, ...a: string[]) => execFileSync('git', a, { cwd, encoding: 'utf8' })
+  mkdirSync(remote)
+  git(remote, 'init', '-q', '--bare', '-b', 'main')
+  mkdirSync(work)
+  git(work, 'init', '-q', '-b', 'main')
+  git(work, 'config', 'user.email', 'a@example.test')
+  git(work, 'config', 'user.name', 'A')
+  writeFileSync(join(work, 'README.md'), 'repo\n')
+  git(work, 'add', '.')
+  git(work, 'commit', '-q', '-m', 'first')
+  git(work, 'remote', 'add', 'origin', remote)
+  git(work, 'push', '-q', '-u', 'origin', 'main')
+  const gh: string[][] = []
+  const exec = (ghAnswer: { code: number; out: string }): Exec => (cmd, args, cwd) => (cmd === 'gh' ? (gh.push(args), ghAnswer) : realExec(cmd, args, cwd))
+  return { work, remote, git, gh, exec }
+}
+const bundleServer = (b: unknown, status = 200) => harmonic((url) => (url.endsWith('/handoff') ? { status, body: b } : { status: 201, body: {} }))
+
+test('handoff writes the final version onto a new branch, pushes it, opens the pull request and tells Harmonic, leaving the repo where it was', async () => {
+  const r = handoffRepo()
+  const h = bundleServer(bundle())
+  const out = await runAsync(['handoff', VERSION_ID], r.work, PUB, h.fetchFn, r.exec({ code: 0, out: 'https://github.com/acme/app/pull/12\n' }))
+  assert.equal(out.code, 0, out.out)
+  assert.match(out.out, /Opened the pull request: https:\/\/github\.com\/acme\/app\/pull\/12/)
+  assert.equal(r.git(r.work, 'rev-parse', '--abbrev-ref', 'HEAD').trim(), 'main')
+  assert.equal(existsSync(join(r.work, 'design')), false, 'the working tree is back on the original branch')
+  const files = r.git(r.work, 'ls-tree', '-r', '--name-only', 'harmonic/approval-chain-v2').trim().split('\n')
+  assert.deepEqual(files.filter((f) => f.startsWith('design/')).sort(), ['design/approval-chain-v2/README.md', 'design/approval-chain-v2/built/index.html', 'design/approval-chain-v2/source/App.tsx'])
+  const readme = r.git(r.work, 'show', 'harmonic/approval-chain-v2:design/approval-chain-v2/README.md')
+  assert.match(readme, /Design system version: 3/)
+  assert.match(readme, /score 96/)
+  assert.match(readme, /Approvers see the chain/)
+  assert.match(r.git(r.remote, 'branch', '--list'), /harmonic\/approval-chain-v2/)
+  assert.equal(r.gh[0][0], 'pr')
+  const told = h.calls.find((c) => c.url.endsWith('/handoffs'))!
+  assert.match(String(told.init?.body), /"pullRequest":"https:\/\/github\.com\/acme\/app\/pull\/12"/)
+  assert.equal((told.init?.headers as Record<string, string>).authorization, 'Bearer hcw_test')
+})
+
+test('handoff says plainly when gh is missing or the push fails, and refuses a clash or an unsafe path before writing anything', async () => {
+  const r = handoffRepo()
+  const noGh = await runAsync(['handoff', VERSION_ID], r.work, PUB, bundleServer(bundle()).fetchFn, r.exec({ code: 127, out: '' }))
+  assert.equal(noGh.code, 0)
+  assert.match(noGh.out, /gh, is not installed/)
+
+  const again = await runAsync(['handoff', VERSION_ID, '--branch', 'harmonic/approval-chain-v2'], r.work, PUB, bundleServer(bundle()).fetchFn, r.exec({ code: 0, out: '' }))
+  assert.equal(again.code, 2)
+  assert.match(again.out, /already exists/)
+
+  const evil = await runAsync(['handoff', VERSION_ID, '--branch', 'x1'], r.work, PUB, bundleServer(bundle({ source: [{ path: '../../outside.ts', base64: b64('x') }] })).fetchFn, r.exec({ code: 0, out: '' }))
+  assert.equal(evil.code, 2)
+  assert.match(evil.out, /not safe to write/)
+  assert.equal(existsSync(join(r.work, '..', 'outside.ts')), false)
+
+  const lonely = handoffRepo()
+  lonely.git(lonely.work, 'remote', 'remove', 'origin')
+  const noPush = await runAsync(['handoff', VERSION_ID], lonely.work, PUB, bundleServer(bundle()).fetchFn, lonely.exec({ code: 0, out: '' }))
+  assert.equal(noPush.code, 2)
+  assert.match(noPush.out, /Not pushed/)
+  assert.match(lonely.git(lonely.work, 'branch', '--list'), /harmonic\/approval-chain-v2/)
+
+  const notFinal = await runAsync(['handoff', VERSION_ID], r.work, PUB, bundleServer({ error: { message: 'Only a final version can be handed off.' } }, 409).fetchFn, r.exec({ code: 0, out: '' }))
+  assert.match(notFinal.out, /not handed off: Only a final version can be handed off\. \(409\)/)
+  const none = await runAsync(['handoff'], r.work, PUB, bundleServer(bundle()).fetchFn)
+  assert.match(none.out, /say which version/)
+  const outside = await runAsync(['handoff', VERSION_ID], mkdtempSync(join(tmpdir(), 'not-a-repo-')), PUB, bundleServer(bundle()).fetchFn)
+  assert.match(outside.out, /inside the git repository/)
 })

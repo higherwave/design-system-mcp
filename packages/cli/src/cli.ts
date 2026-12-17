@@ -28,7 +28,7 @@ import { readFolderInventory, readPackageInventory, type Inventory } from '@high
 import { optionsFromPack, PackError, readPack, readPackFiles, slotReport, type Pack } from '@higherwave/design-rules/pack'
 import { ConfigError, loadAppConfig, type AppConfig } from '@higherwave/design-rules/config'
 import { init, InitError } from './init.ts'
-import { HarmonicError, publish, pull, send, type Fetch } from './harmonic.ts'
+import { handoff, HarmonicError, publish, pull, realExec, send, type Exec, type Fetch } from './harmonic.ts'
 
 export const DEFAULT_EXTENSIONS = ['.tsx', '.jsx', '.scss', '.css', '.html']
 
@@ -41,7 +41,7 @@ export type Result = { code: 0 | 1 | 2; out: string }
 
 class UsageError extends Error {}
 
-const USAGE = `Usage: design-rules <check|report|tokens|contrast|pack|import|init|pull|publish> [args] [--pack <dir>] [--config <file>] [--json]
+const USAGE = `Usage: design-rules <check|report|tokens|contrast|pack|import|init|pull|publish|handoff> [args] [--pack <dir>] [--config <file>] [--json]
   check [paths...]       page source under the paths (default: config "include", else src)
   tokens [theme.scss]    the token registry against the stylesheet (default: config "theme")
   contrast [theme.scss]  the colour pairs against the stylesheet (default: config "theme")
@@ -58,10 +58,14 @@ const USAGE = `Usage: design-rules <check|report|tokens|contrast|pack|import|ini
   publish <folder>       publish a built page (index.html at its top) to Current work in Harmonic, then check it there;
                            --name "<new design>" or --design <id>  --source <folder> (keep the page's source for the handoff)
                            --note "<what changed>"  --harmonic-version <n>  --no-check  --url <address>
-                           needs HARMONIC_PUBLISH_TOKEN (your own, made in Harmonic) and HARMONIC_URL`
+                           needs HARMONIC_PUBLISH_TOKEN (your own, made in Harmonic) and HARMONIC_URL
+  handoff <version id>   in the repo that will build it: pull a final version (React source and built page) from Current work onto a new
+                           branch, push it and open a pull request, with your own git and GitHub (gh) login;
+                           --branch <name>  --dir <folder>  --base <branch>  --draft  --no-pr  --url <address>
+                           needs HARMONIC_PUBLISH_TOKEN and HARMONIC_URL`
 
 const REPEATABLE = ['--tokens', '--map', '--set']
-const VALUED = ['--pack', '--config', '--package', '--folder', '--import-base', '--out', '--theme', '--node', '--url', '--branch', '--commit', '--pr', '--name', '--design', '--note', '--harmonic-version', '--source']
+const VALUED = ['--pack', '--config', '--package', '--folder', '--import-base', '--out', '--theme', '--node', '--url', '--branch', '--commit', '--pr', '--name', '--design', '--note', '--harmonic-version', '--source', '--dir', '--base']
 
 function parseArgs(argv: string[]) {
   const flags: Record<string, string | true> = {}
@@ -69,7 +73,7 @@ function parseArgs(argv: string[]) {
   const rest: string[] = []
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]
-    if (a === '--json' || a === '--help' || a === '-h' || a === '--no-check') flags[a.replace(/^-+/, '')] = true
+    if (a === '--json' || a === '--help' || a === '-h' || a === '--no-check' || a === '--no-pr' || a === '--draft') flags[a.replace(/^-+/, '')] = true
     else if (VALUED.includes(a) || REPEATABLE.includes(a)) {
       if (!argv[i + 1] || argv[i + 1].startsWith('--')) throw new UsageError(`${a} needs a value`)
       if (REPEATABLE.includes(a)) (lists[a.slice(2)] ??= []).push(argv[++i])
@@ -270,7 +274,7 @@ function check(pack: Pack, config: Config, root: string, cwd: string, args: stri
  * Runs one command, including the two that talk to Harmonic (pull, report). Like run(), it never exits or prints. env and fetch are passed in so the
  * commands can be tested without a network.
  */
-export async function runAsync(argv: string[], cwd = process.cwd(), env: Record<string, string | undefined> = process.env, fetchFn: Fetch = globalThis.fetch as unknown as Fetch): Promise<Result> {
+export async function runAsync(argv: string[], cwd = process.cwd(), env: Record<string, string | undefined> = process.env, fetchFn: Fetch = globalThis.fetch as unknown as Fetch, exec: Exec = realExec): Promise<Result> {
   let parsed: ReturnType<typeof parseArgs>
   try { parsed = parseArgs(argv) } catch { return run(argv, cwd) }
   const { flags, command } = parsed
@@ -286,6 +290,14 @@ export async function runAsync(argv: string[], cwd = process.cwd(), env: Record<
   if (command === 'publish') {
     try {
       return await publish(cwd, parsed.args[0], flags, env, fetchFn)
+    } catch (e) {
+      if (e instanceof HarmonicError) return { code: 2, out: `design-rules: ${e.message}` }
+      return { code: 2, out: `design-rules: could not reach Harmonic: ${(e as Error).message}` }
+    }
+  }
+  if (command === 'handoff') {
+    try {
+      return await handoff(cwd, parsed.args[0], flags, env, fetchFn, exec)
     } catch (e) {
       if (e instanceof HarmonicError) return { code: 2, out: `design-rules: ${e.message}` }
       return { code: 2, out: `design-rules: could not reach Harmonic: ${(e as Error).message}` }
