@@ -143,7 +143,7 @@ test('headings use the ladder; the sized roles need a note saying the text is no
   assert.deepEqual(run(`// not-a-heading: a large number\n.a { @include tokens.role('display-sm'); }`), [])
   assert.deepEqual(run(`// not-a-heading-file: slides\n.a { @include tokens.role('title-md'); }`), [])
   assert.deepEqual(run(`.a { @include tokens.role('title-md'); }`, { typeRoles: ['title-md'] }), [])
-  assert.deepEqual(run(`.a { @include tokens.role('title-md'); }`, { ...ladder, rules: { 'heading-roles': 'off' } }), [])
+  assert.deepEqual(run(`.a { @include tokens.role('title-md'); }`, { ...ladder, rules: { 'heading-roles': 'off' } }), ['heading-roles'], 'there is no Off')
 })
 
 test('a panel fixed to the right edge by hand is refused; the Modal container the right-panel pattern styles is not', () => {
@@ -152,7 +152,7 @@ test('a panel fixed to the right edge by hand is refused; the Modal container th
   assert.deepEqual(rules(`.panel { :global(.cds--modal-container) { position: fixed; inset-inline-end: 0; } }`), [])
   assert.deepEqual(rules(`.toast { position: fixed; inset-inline-end: 1rem; } .row { position: relative; right: 0; }`), [])
   assert.equal(validatePage(`a {}\n.drawer { position: fixed; right: 0; }`).violations[0].lines[0], 2)
-  assert.deepEqual(validatePage(`.drawer { position: fixed; right: 0; }`, { rules: { 'no-hand-rolled-side-panel': 'off' } }).violations, [])
+  assert.deepEqual(validatePage(`.drawer { position: fixed; right: 0; }`, { rules: { 'no-hand-rolled-side-panel': 'off' } }).violations.map((v) => v.rule), ['no-hand-rolled-side-panel'], 'there is no Off')
 })
 
 test('an icon-only button needs its accessible name, wherever the attributes sit and whatever the handlers contain', () => {
@@ -182,13 +182,35 @@ test('the whole library cannot be imported in a way that skips the allowlist; th
 })
 
 // Rule modes (Harmonic step 3): SOURCE_RULE_IDS is the list a Rules screen offers modes for, so it must name every rule validatePage can report.
-test('SOURCE_RULE_IDS names every rule in source.ts, and modeOf reads off, warn, enforce and the older error', async () => {
+test('SOURCE_RULE_IDS names every rule in source.ts, and modeOf starts at the rule set\u2019s flag and a team can only tighten it', async () => {
   const { SOURCE_RULE_IDS, modeOf } = await import('@higherwave/design-rules')
   const src = readFileSync(new URL('../packages/rules/src/source.ts', import.meta.url), 'utf8')
   const reported = [...new Set([...src.matchAll(/rule: '([a-z0-9-]+)'/g)].map((m) => m[1]))].sort()
   assert.deepEqual([...SOURCE_RULE_IDS].sort(), reported)
-  assert.equal(modeOf('x', { x: 'error' }), 'enforce')
-  assert.equal(modeOf('x', { x: 'warn' }), 'warn')
-  assert.equal(modeOf('x', {}, 'warn'), 'warn')
-  assert.equal(modeOf('x', undefined), 'enforce', 'with no profile setting, a rule is enforced as before modes existed')
+  assert.equal(modeOf('a11y-missing-alt', undefined), 'enforce', 'an accessibility rule blocks by default')
+  assert.equal(modeOf('no-raw-px', undefined), 'warn', 'a token rule warns at first')
+  assert.equal(modeOf('no-raw-px', { 'no-raw-px': 'enforce' }), 'enforce', 'a team tightens it')
+  assert.equal(modeOf('no-raw-px', { 'no-raw-px': 'error' }), 'enforce', "'error' is the older word for enforce")
+  assert.equal(modeOf('no-raw-px', {}, 'enforce'), 'enforce', 'a profile default of enforce tightens every rule')
+  assert.equal(modeOf('a11y-missing-alt', { 'a11y-missing-alt': 'warn' }, 'warn'), 'enforce', 'a team cannot loosen a blocking rule')
+  assert.equal(modeOf('no-raw-px', { 'no-raw-px': 'off' }), 'warn', 'there is no Off: it reads as the rule\u2019s own flag')
+  assert.equal(modeOf('x', undefined), 'enforce', 'a rule that is not ours blocks, as before modes existed')
+})
+
+test('the rule set: every engine rule belongs to one unified rule, ids are unique, and each has its words', async () => {
+  const { RULE_SET, RULE_GROUPS, CORE_RULES, SOURCE_RULE_IDS, unifiedIdOf, flagFor } = await import('@higherwave/design-rules')
+  const ids = RULE_SET.map((r) => r.id)
+  assert.equal(new Set(ids).size, ids.length)
+  const groups = new Set(RULE_GROUPS.map((g) => g.id))
+  for (const r of RULE_SET) {
+    assert.ok(groups.has(r.group), `${r.id} has a known group`)
+    assert.ok(r.title && r.reason && r.fix, `${r.id} says why and how to fix it`)
+    assert.ok(r.flag === 'warn' || r.flag === 'block')
+    assert.equal(r.appliesTo === 'page', r.source.length === 0 && !SOURCE_RULE_IDS.includes(r.id as never), `${r.id}: page-only exactly when no source rule detects it`)
+  }
+  for (const c of CORE_RULES) assert.ok(unifiedIdOf(c.id), `rendered rule ${c.id} is in the set`)
+  for (const s of SOURCE_RULE_IDS) assert.ok(unifiedIdOf(s), `source rule ${s} is in the set`)
+  assert.equal(CORE_RULES.find((r) => r.id === 'real-controls')!.severity, 'error', 'severity follows the flag')
+  assert.equal(flagFor('image-alt'), flagFor('a11y-missing-alt'), 'the two engines agree on a rule')
+  assert.ok(RULE_SET.filter((r) => r.group === 'accessibility').every((r) => r.flag === 'block'), 'accessibility blocks')
 })

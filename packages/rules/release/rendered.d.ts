@@ -78,6 +78,7 @@ export type RuleDef = {
     fix: string;
     appliesTo: string;
 };
+/** The core rules. Each one's severity comes from the one rule set (ruleSet.ts): block is an error, warn is a warning. */
 export declare const CORE_RULES: RuleDef[];
 /** `title` is set for an owner's rule (a core rule's title is looked up by its id). Every finding counts: a rule is never set aside (retired 2026-12-18). */
 export type Finding = {
@@ -124,9 +125,11 @@ export type CustomRule = {
     product: string | null;
     enabled?: boolean;
 };
+/** `flags`: a team's own flags by rule id; a team can only tighten a rule (warn to block), see flagFor. */
 export type Extra = {
     custom?: CustomRule[];
     product?: string | null;
+    flags?: Record<string, string>;
 };
 /** Whether the parameters suit the template, with them tidied; otherwise what to tell the person. */
 export declare function checkRuleParams(template: string, raw: unknown): {

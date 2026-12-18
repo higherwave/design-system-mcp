@@ -1,3 +1,4 @@
+import { flagFor } from './ruleSet.ts'
 /**
  * What a rule does when it finds something (Harmonic step 3, 2026-12-11). off: not checked. warn: reported, and the check still passes. enforce:
  * reported, and the check fails (a CI job goes red). 'error' is the older word for enforce and still reads as it.
@@ -7,11 +8,15 @@ export const RULE_MODES: readonly RuleMode[] = ['off', 'warn', 'enforce']
 /** A mode as a profile may write it: 'error' is read as enforce. Anything else unknown is refused by modeOf's callers, so it reads as the default. */
 export type ProfileRuleMode = RuleMode | 'error'
 
-/** The mode a rule runs in: its own entry if it has one, else the profile's default, else enforce (as before modes existed). */
-export function modeOf(rule: string, rules: Record<string, ProfileRuleMode> | undefined, fallback: RuleMode = 'enforce'): RuleMode {
-  const m = rules?.[rule]
-  if (m === 'error') return 'enforce'
-  return m === 'off' || m === 'warn' || m === 'enforce' ? m : fallback
+/**
+ * The mode a rule runs in (David, 2026-12-18: one flag per rule, warn or block, no off). It starts at Harmonic's flag for the rule (ruleSet.ts) and a team can only
+ * tighten it: its own entry or the profile's default of enforce makes a warn rule enforce, and nothing makes an enforced rule warn. The older "off", and a warn
+ * for a rule that blocks, are read as the rule's own flag. A rule the set does not know (not one of ours) blocks, as before modes existed.
+ */
+export function modeOf(rule: string, rules: Record<string, ProfileRuleMode> | undefined, fallback?: RuleMode): RuleMode {
+  const mine = rules?.[rule]
+  const tighter = mine === 'enforce' || mine === 'error' || fallback === 'enforce'
+  return flagFor(rule, tighter ? { [rule]: 'block' } : undefined) === 'block' ? 'enforce' : 'warn'
 }
 
 export type Violation = {
@@ -91,7 +96,7 @@ export type ValidateOptions = {
   designSystem?: string
   /** Each rule's mode (off, warn, enforce; 'error' means enforce). A rule not named runs in defaultMode. */
   rules?: Record<string, ProfileRuleMode>
-  /** The mode of every rule the profile does not name. Default enforce. */
+  /** The mode of every rule the profile does not name: enforce tightens all of them. Otherwise each rule has Harmonic's own flag. */
   defaultMode?: RuleMode
 }
 
@@ -396,7 +401,7 @@ export function validatePage(source: string, options: ValidateOptions = {}): { p
     })
   }
 
-  const fallback = options.defaultMode ?? 'enforce'
+  const fallback = options.defaultMode
   const kept: Violation[] = []
   for (const v of violations) {
     const mode = modeOf(v.rule, options.rules, fallback)

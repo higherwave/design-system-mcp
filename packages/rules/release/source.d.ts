@@ -6,7 +6,11 @@ export type RuleMode = 'off' | 'warn' | 'enforce';
 export declare const RULE_MODES: readonly RuleMode[];
 /** A mode as a profile may write it: 'error' is read as enforce. Anything else unknown is refused by modeOf's callers, so it reads as the default. */
 export type ProfileRuleMode = RuleMode | 'error';
-/** The mode a rule runs in: its own entry if it has one, else the profile's default, else enforce (as before modes existed). */
+/**
+ * The mode a rule runs in (David, 2026-12-18: one flag per rule, warn or block, no off). It starts at Harmonic's flag for the rule (ruleSet.ts) and a team can only
+ * tighten it: its own entry or the profile's default of enforce makes a warn rule enforce, and nothing makes an enforced rule warn. The older "off", and a warn
+ * for a rule that blocks, are read as the rule's own flag. A rule the set does not know (not one of ours) blocks, as before modes existed.
+ */
 export declare function modeOf(rule: string, rules: Record<string, ProfileRuleMode> | undefined, fallback?: RuleMode): RuleMode;
 export type Violation = {
     rule: string;
@@ -42,7 +46,7 @@ export type ValidateOptions = {
     designSystem?: string;
     /** Each rule's mode (off, warn, enforce; 'error' means enforce). A rule not named runs in defaultMode. */
     rules?: Record<string, ProfileRuleMode>;
-    /** The mode of every rule the profile does not name. Default enforce. */
+    /** The mode of every rule the profile does not name: enforce tightens all of them. Otherwise each rule has Harmonic's own flag. */
     defaultMode?: RuleMode;
 };
 /** What a design-system profile declares (registry/profile.json). */

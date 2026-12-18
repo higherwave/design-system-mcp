@@ -44,7 +44,7 @@ test('the options come from the profile, and a product may restrict more but nev
   assert.deepEqual(own.rules, { 'no-numeric-z-index': 'off' })
 })
 
-test('tabs and tables are allowed; a restricted component says why and what to use; a rule can be switched off by the profile', () => {
+test('tabs and tables are allowed; a restricted component says why and what to use; a team can tighten a rule but there is no off', () => {
   const o = optionsFromProfile(profile, components, tokens)
   const page = `import { Tabs, TabList, Tab, TabPanels, TabPanel, DataTable, Table, TableHead, TableRow, TableHeader, TableBody, TableCell } from '@carbon/react'`
   assert.deepEqual(validatePage(page, o).violations, [])
@@ -54,8 +54,9 @@ test('tabs and tables are allowed; a restricted component says why and what to u
   const r = validatePage(`import { Tabs } from '@carbon/react'\nimport { Button } from '@carbon/react'`, restricted)
   assert.deepEqual(r.violations.map((v) => [v.rule, v.lines]), [['component-restricted', [1]]])
   assert.match(r.violations[0].message, /Tabs: This app navigates with routes\. Use SideNav instead\./)
-  assert.equal(validatePage(`.a { z-index: 5; }`, { rules: { 'no-numeric-z-index': 'off' } }).pass, true)
-  assert.equal(validatePage(`.a { z-index: 5; }`, {}).pass, false)
+  assert.equal(validatePage(`.a { z-index: 5; }`, { rules: { 'no-numeric-z-index': 'off' } }).pass, true, 'off is read as the rule\u2019s own flag, which warns, so the check still passes')
+  assert.equal(validatePage(`.a { z-index: 5; }`, {}).pass, true, 'z-index warns by default')
+  assert.equal(validatePage(`.a { z-index: 5; }`, { rules: { 'no-numeric-z-index': 'enforce' } }).pass, false, 'a team can make it block')
 })
 
 const ACME_PROFILE: Profile = { name: 'Acme UI', library: { package: '@acme/ui' }, tokens: { prefix: '--acme-', typeMixin: 'type', section: 'acme' }, components: { restricted: [{ name: 'Marquee', reason: 'It auto-plays.', instead: 'Banner' }] } }

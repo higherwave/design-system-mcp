@@ -15,5 +15,6 @@
   "components": {
     "restricted": []
   },
-  "rules": {}
+  "rules": {},
+  "defaultMode": "enforce"
 }

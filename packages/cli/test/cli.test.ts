@@ -12,7 +12,7 @@ const repo = (path: string) => new URL(`../../../${path}`, import.meta.url).path
 const registry = (name: string) => readFileSync(repo(`registry/${name}`), 'utf8')
 
 const ACME_PROFILE = {
-  name: 'Acme', library: { package: '@carbon/react' },
+  name: 'Acme', library: { package: '@carbon/react' }, defaultMode: 'enforce',
   tokens: { prefix: '--acme-', typeMixin: 'role', section: 'acme' },
   components: { restricted: [] },
 }
@@ -224,10 +224,14 @@ test('a warned rule is reported and the check still passes; an enforced one fail
   const legacy = app({ 'src/Bad.tsx': DIRTY }, { pack: 'pack' }, withProfile({ defaultMode: 'warn', rules: { 'no-inline-style': 'error' } }))
   assert.equal(run(['check'], legacy).code, 1, "'error' still means enforce")
 
+  // There is no Off (2026-12-18): an old "off" in a pack is read as the rule's own flag, so the rule still counts.
   const off = app({ 'src/Bad.tsx': DIRTY }, { pack: 'pack' }, withProfile({ rules: { 'no-inline-hex-colors': 'off', 'no-inline-style': 'off', 'no-raw-px': 'off' } }))
   const o = run(['check'], off)
-  assert.equal(o.code, 0, o.out)
-  assert.match(o.out, /pass {2}src\/Bad\.tsx/)
+  assert.equal(o.code, 1, o.out)
+  assert.match(o.out, /no-inline-hex-colors/)
+  // A team can only tighten: a warn for a rule that blocks changes nothing.
+  const loosened = app({ 'src/Bad.tsx': `export const Bad = () => <img src="a.png" />\n` }, { pack: 'pack' }, withProfile({ defaultMode: 'warn', rules: { 'image-alt': 'warn', 'a11y-missing-alt': 'warn' } }))
+  assert.equal(run(['check'], loosened).code, 1, 'an accessibility rule cannot be loosened')
 })
 
 test('a pack whose profile names a mode that does not exist is refused, not read as the default', () => {

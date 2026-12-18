@@ -1,10 +1,14 @@
+import { flagFor } from './ruleSet.js';
 export const RULE_MODES = ['off', 'warn', 'enforce'];
-/** The mode a rule runs in: its own entry if it has one, else the profile's default, else enforce (as before modes existed). */
-export function modeOf(rule, rules, fallback = 'enforce') {
-    const m = rules?.[rule];
-    if (m === 'error')
-        return 'enforce';
-    return m === 'off' || m === 'warn' || m === 'enforce' ? m : fallback;
+/**
+ * The mode a rule runs in (David, 2026-12-18: one flag per rule, warn or block, no off). It starts at Harmonic's flag for the rule (ruleSet.ts) and a team can only
+ * tighten it: its own entry or the profile's default of enforce makes a warn rule enforce, and nothing makes an enforced rule warn. The older "off", and a warn
+ * for a rule that blocks, are read as the rule's own flag. A rule the set does not know (not one of ours) blocks, as before modes existed.
+ */
+export function modeOf(rule, rules, fallback) {
+    const mine = rules?.[rule];
+    const tighter = mine === 'enforce' || mine === 'error' || fallback === 'enforce';
+    return flagFor(rule, tighter ? { [rule]: 'block' } : undefined) === 'block' ? 'enforce' : 'warn';
 }
 // ---------------------------------------------------------------------------------------------
 // Rules for pages generated from a Design Component prototype (inline styles, raw hex, px) into
@@ -318,7 +322,7 @@ export function validatePage(source, options = {}) {
             lines: linesOf(imgsMissingAlt),
         });
     }
-    const fallback = options.defaultMode ?? 'enforce';
+    const fallback = options.defaultMode;
     const kept = [];
     for (const v of violations) {
         const mode = modeOf(v.rule, options.rules, fallback);

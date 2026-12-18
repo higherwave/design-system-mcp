@@ -34,7 +34,7 @@ test('init writes the four files, and the check it sets up fails only on the enf
   const claude = text(dir, 'CLAUDE.md')
   assert.ok(claude.startsWith(BLOCK_START) && claude.includes(BLOCK_END))
   assert.match(claude, /governed by \*\*Acme\*\*, version 3/)
-  assert.match(claude, /Enforced \(a finding fails the pull request\): no-inline-hex-colors\./)
+  assert.match(claude, /Enforced \(a finding fails the pull request\): no-inline-hex-colors, type-role-unknown, .*a11y-missing-alt\./)
   assert.match(claude, /get_page_pattern/)
   assert.ok(text(dir, WORKFLOW).startsWith(WORKFLOW_MARK))
   assert.match(text(dir, WORKFLOW), /npx --no design-rules report/)

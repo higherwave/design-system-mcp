@@ -5,8 +5,9 @@
 // These are the rules every workspace gets and none can switch off (owners add their own from TEMPLATES). Each carries its reason and its fix, because a rule people cannot
 // understand gets worked around. They help find problems that matter for accessibility; passing them is evidence, never a claim that a page is "compliant".
 import { contrastRatio } from './contrast.js';
+import { flagFor } from './ruleSet.js';
 export const RULE_PACK = '1.1';
-export const CORE_RULES = [
+const RENDERED_RULES = [
     { id: 'text-contrast', title: 'Text is readable against its background', severity: 'error', reason: 'Low-contrast text is hard or impossible to read for many people, in bright light, and on poor screens. WCAG asks for 4.5 to 1 (3 to 1 for large text).', fix: 'Use a text and background pair from the design system, which are checked at release.', appliesTo: 'Every piece of text on a plain background' },
     { id: 'image-alt', title: 'Images have a text alternative', severity: 'error', reason: 'A screen reader announces an image with no alternative as its file name, or skips it. An empty alt marks a purely decorative image and is fine.', fix: 'Add alt text that says what the image shows, or alt="" when it is only decoration.', appliesTo: 'Every image' },
     { id: 'control-name', title: 'Links, buttons and fields have a name', severity: 'error', reason: 'A control with no name is announced as just "button" or "edit text", so a person using a screen reader or voice control cannot tell what it does.', fix: 'Give it visible text, a label, or an aria-label that says what it does.', appliesTo: 'Every link, button and field' },
@@ -24,6 +25,8 @@ export const CORE_RULES = [
     { id: 'bars-from-zero', title: 'Bars start at zero', severity: 'warning', reason: 'People compare bars by their length. When the axis starts above zero, a small difference looks large and the chart misleads, even when every number on it is right.', fix: 'Start the value axis at zero, or show the values as a line or dots, which do not need a zero.', appliesTo: 'Every bar chart' },
     { id: 'pie-slices', title: 'Pies have five slices at most', severity: 'warning', reason: 'Angles are hard to compare, and past five slices the small ones cannot be read or told apart; their colours run out too.', fix: 'Fold the smallest parts into "Other", or show the parts as sorted bars.', appliesTo: 'Every pie and donut chart' },
 ];
+/** The core rules. Each one's severity comes from the one rule set (ruleSet.ts): block is an error, warn is a warning. */
+export const CORE_RULES = RENDERED_RULES.map((r) => ({ ...r, severity: flagFor(r.id) === 'block' ? 'error' : 'warning' }));
 const MAX_EXAMPLES = 5;
 const LARGE_PX = 24;
 const LARGE_BOLD_PX = 18.66;
@@ -37,6 +40,7 @@ const GENERIC_FONT = /^(serif|sans-serif|monospace|cursive|fantasy|system-ui|ui-
  */
 export function evaluate(snap, palette, fontFamily, extra = {}) {
     const found = [];
+    const sev = (id) => (flagFor(id, extra.flags) === 'block' ? 'error' : 'warning');
     const allowed = new Set(palette.map((c) => c.toLowerCase()));
     const contrast = snap.texts.flatMap((t) => {
         if (t.bg === null)
@@ -46,18 +50,18 @@ export function evaluate(snap, palette, fontFamily, extra = {}) {
         const ratio = contrastRatio(t.fg, t.bg);
         return ratio < needs ? [`${t.sel}: ${Math.round(ratio * 10) / 10} to 1, needs ${needs}`] : [];
     });
-    found.push(finding('text-contrast', 'error', contrast));
-    found.push(finding('image-alt', 'error', snap.images.missingAlt));
-    found.push(finding('control-name', 'error', snap.controls.filter((c) => !c.named).map((c) => c.sel)));
-    found.push(snap.page.lang ? null : { rule: 'page-language', severity: 'error', count: 1, examples: ['html'] });
+    found.push(finding('text-contrast', sev('text-contrast'), contrast));
+    found.push(finding('image-alt', sev('image-alt'), snap.images.missingAlt));
+    found.push(finding('control-name', sev('control-name'), snap.controls.filter((c) => !c.named).map((c) => c.sel)));
+    found.push(snap.page.lang ? null : { rule: 'page-language', severity: sev('page-language'), count: 1, examples: ['html'] });
     const offColors = snap.colors.filter((c) => !allowed.has(c.value.toLowerCase()));
-    found.push(offColors.length ? { rule: 'off-palette-color', severity: 'warning', count: offColors.length, examples: [...offColors].sort((a, b) => b.uses - a.uses).slice(0, MAX_EXAMPLES).map((c) => `${c.value} (${c.uses} uses)`) } : null);
+    found.push(offColors.length ? { rule: 'off-palette-color', severity: sev('off-palette-color'), count: offColors.length, examples: [...offColors].sort((a, b) => b.uses - a.uses).slice(0, MAX_EXAMPLES).map((c) => `${c.value} (${c.uses} uses)`) } : null);
     const wanted = firstFamily(fontFamily);
     const offFonts = snap.fonts.filter((f) => f.family !== wanted && !GENERIC_FONT.test(f.family));
-    found.push(offFonts.length ? { rule: 'off-palette-font', severity: 'warning', count: offFonts.length, examples: offFonts.slice(0, MAX_EXAMPLES).map((f) => `${f.family} (${f.uses} uses)`) } : null);
-    found.push(snap.inlineStyles ? { rule: 'inline-style', severity: 'warning', count: snap.inlineStyles, examples: [`${snap.inlineStyles} elements have a style attribute`] } : null);
-    found.push(finding('real-controls', 'warning', snap.fakeControls));
-    found.push(finding('target-size', 'warning', snap.controls.filter((c) => !c.inline && (c.w < 24 || c.h < 24)).map((c) => `${c.sel}: ${Math.round(c.w)} by ${Math.round(c.h)}`)));
+    found.push(offFonts.length ? { rule: 'off-palette-font', severity: sev('off-palette-font'), count: offFonts.length, examples: offFonts.slice(0, MAX_EXAMPLES).map((f) => `${f.family} (${f.uses} uses)`) } : null);
+    found.push(snap.inlineStyles ? { rule: 'inline-style', severity: sev('inline-style'), count: snap.inlineStyles, examples: [`${snap.inlineStyles} elements have a style attribute`] } : null);
+    found.push(finding('real-controls', sev('real-controls'), snap.fakeControls));
+    found.push(finding('target-size', sev('target-size'), snap.controls.filter((c) => !c.inline && (c.w < 24 || c.h < 24)).map((c) => `${c.sel}: ${Math.round(c.w)} by ${Math.round(c.h)}`)));
     const jumps = [];
     let prev = 0;
     for (const level of snap.headings) {
@@ -65,14 +69,14 @@ export function evaluate(snap, palette, fontFamily, extra = {}) {
             jumps.push(prev === 0 ? `starts at heading ${level}` : `heading ${prev} to heading ${level}`);
         prev = level;
     }
-    found.push(finding('heading-order', 'warning', jumps));
+    found.push(finding('heading-order', sev('heading-order'), jumps));
     const structure = [...(snap.page.title ? [] : ['no title']), ...(snap.page.main ? [] : ['no main area']), ...(snap.page.h1 === 0 ? ['no heading 1'] : [])];
-    found.push(finding('page-structure', 'warning', structure));
+    found.push(finding('page-structure', sev('page-structure'), structure));
     const charts = snap.charts ?? [];
-    found.push(finding('chart-text-alternative', 'error', charts.flatMap((c) => (!c.named || !c.alternative ? [`${c.sel}: ${[!c.named && 'no name', !c.alternative && 'no summary or table'].filter(Boolean).join(', ')}`] : []))));
-    found.push(finding('chart-legend', 'warning', charts.flatMap((c) => (c.colours >= 2 && c.legend === 0 ? [`${c.sel}: ${c.colours} colours and no legend`] : []))));
-    found.push(finding('bars-from-zero', 'warning', charts.flatMap((c) => (c.bars && c.bars.count >= 2 && c.bars.base !== null && c.bars.base !== 0 ? [`${c.sel}: bars start at ${c.bars.base}`] : []))));
-    found.push(finding('pie-slices', 'warning', charts.flatMap((c) => (c.slices > 5 ? [`${c.sel}: ${c.slices} slices`] : []))));
+    found.push(finding('chart-text-alternative', sev('chart-text-alternative'), charts.flatMap((c) => (!c.named || !c.alternative ? [`${c.sel}: ${[!c.named && 'no name', !c.alternative && 'no summary or table'].filter(Boolean).join(', ')}`] : []))));
+    found.push(finding('chart-legend', sev('chart-legend'), charts.flatMap((c) => (c.colours >= 2 && c.legend === 0 ? [`${c.sel}: ${c.colours} colours and no legend`] : []))));
+    found.push(finding('bars-from-zero', sev('bars-from-zero'), charts.flatMap((c) => (c.bars && c.bars.count >= 2 && c.bars.base !== null && c.bars.base !== 0 ? [`${c.sel}: bars start at ${c.bars.base}`] : []))));
+    found.push(finding('pie-slices', sev('pie-slices'), charts.flatMap((c) => (c.slices > 5 ? [`${c.sel}: ${c.slices} slices`] : []))));
     for (const rule of extra.custom ?? []) {
         if (rule.enabled === false || (rule.product !== null && rule.product !== extra.product))
             continue;
