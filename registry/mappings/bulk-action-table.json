@@ -60,11 +60,19 @@
     {
       "name": "TableToolbarContent",
       "import": "@carbon/react"
+    },
+    {
+      "name": "TrendSparkline",
+      "import": "src/components/TrendSparkline"
+    },
+    {
+      "name": "TrendCell",
+      "import": "src/components/TrendSparkline"
     }
   ],
   "props": {
     "title": "TableContainer title",
-    "columns": "One TableHeader per column: label -> its text; sortable -> isSortable and sortDirection on that TableHeader, the page keeping the sort; align end -> a CSS Module class on TableHeader and TableCell (Carbon has no align prop). A trend column (kind trend) draws a small SVG line (aria-hidden) beside the latest value and its direction in words (\"63, up 8\")",
+    "columns": "One TableHeader per column: label -> its text; sortable -> isSortable and sortDirection on that TableHeader, the page keeping the sort; align end -> a CSS Module class on TableHeader and TableCell (Carbon has no align prop). A trend column (kind trend) is a TrendCell: the TrendSparkline (aria-hidden) beside the latest value and its direction in words (\"63, up 8\")",
     "rows": "One TableRow per row (key = its id), a TableCell per column key",
     "bulkActions": "One TableBatchAction per action inside TableBatchActions; intent danger -> opens the confirm-dialog slot first"
   },
@@ -76,8 +84,6 @@
     "many": "Pagination is not in the allowlist: the table scrolls inside TableContainer, with TableToolbarSearch to narrow it",
     "selected": "TableBatchActions shown with its own count (\"3 items selected\"), announced"
   },
-  "gaps": [
-    "A trend column is a plain SVG line: Carbon has no sparkline component"
-  ],
+  "gaps": [],
   "confirmedBy": null
 }

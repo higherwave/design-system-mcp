@@ -60,11 +60,15 @@
     {
       "name": "TableToolbarSearch",
       "import": "@carbon/react"
+    },
+    {
+      "name": "LiveStatus",
+      "import": "src/components/LiveStatus"
     }
   ],
   "props": {
     "people": "One row per person: name, email, and a Select for the role",
-    "roles": "SelectItem per role; each Select's labelText is \"Role for <name>\", hidden visually (hideLabel)",
+    "roles": "SelectItem per role; each Select's labelText is \"Role for <name>\", hidden visually (hideLabel). A role change is announced by a LiveStatus line the page keeps mounted (\"Sam is now an editor\")",
     "invite": "Button kind=\"primary\" in the TableToolbar"
   },
   "states": {
@@ -73,8 +77,6 @@
     "loading": "DataTableSkeleton",
     "many": "TableToolbarSearch to find a person"
   },
-  "gaps": [
-    "A role change is confirmed in words by an aria-live line the page adds (\"Sam is now an editor\"); Carbon has no component for it in the allowlist."
-  ],
+  "gaps": [],
   "confirmedBy": null
 }

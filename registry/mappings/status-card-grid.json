@@ -14,8 +14,8 @@
       "import": "@carbon/react"
     },
     {
-      "name": "Tag",
-      "import": "@carbon/react"
+      "name": "StatusTag",
+      "import": "src/components/StatusTag"
     }
   ],
   "props": {
@@ -28,8 +28,6 @@
     "loading": "The loading-skeleton slot with shape cards",
     "many": "The grid wraps; no paging"
   },
-  "gaps": [
-    "statusKind: Carbon's Tag has no amber, so warning shows as type=\"warm-gray\" (neutral gray, info blue, success green, error red); the status words carry the meaning."
-  ],
+  "gaps": [],
   "confirmedBy": null
 }

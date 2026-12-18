@@ -2,20 +2,18 @@
   "slot": "empty-state",
   "components": [
     {
-      "name": "Button",
-      "import": "@carbon/react"
+      "name": "EmptyState",
+      "import": "src/components/EmptyState"
     }
   ],
   "props": {
-    "title": "A heading at the page's next level, styled with role('heading-section')",
-    "message": "A p under it",
-    "action": "Button kind=\"primary\""
+    "title": "title (EmptyState sets it as a heading, level 2 by default; pass the level under the page's own heading)",
+    "message": "message",
+    "action": "action, with onAction"
   },
   "states": {
     "default": "Heading, message and button, centred in the space the content would fill"
   },
-  "gaps": [
-    "Carbon has no empty-state component (it lives in IBM's product library), so the slot is composed."
-  ],
+  "gaps": [],
   "confirmedBy": null
 }

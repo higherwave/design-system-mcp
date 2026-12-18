@@ -1,15 +1,24 @@
 {
   "slot": "step-card",
   "components": [
-    { "name": "Tile", "import": "@carbon/react" },
-    { "name": "Tag", "import": "@carbon/react" },
-    { "name": "Button", "import": "@carbon/react" }
+    {
+      "name": "Tile",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "Button",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "StatusTag",
+      "import": "src/components/StatusTag"
+    }
   ],
   "props": {
     "number": "A round badge (a span, aria-hidden) in the caption type role, on the dark surface",
     "text": "A paragraph in the reading-md type role inside the Tile",
     "source": "A paragraph in the meta type role under the text",
-    "status": "Tag size=\"md\" at the end of the row; statusKind: neutral -> warm-gray, info -> blue, success -> green, error -> red",
+    "status": "StatusTag size=\"md\" at the end of the row, with kind = statusKind (neutral, info, success, warning, error): warning is amber, from the theme's yellow tint",
     "needsAnswer": "The Tile takes the warning tint with a one-pixel border in the warning colour; the actions show only then",
     "actions": "Button size=\"sm\" under the text; the first is kind=\"primary\", the rest kind=\"secondary\""
   },
@@ -17,7 +26,6 @@
     "default": "A Tile in an ordered list (ol/li), the number and text on the left, the status Tag on the right; with needsAnswer it is marked and shows its actions"
   },
   "gaps": [
-    "statusKind: Carbon's Tag has no amber, so warning shows as type=\"warm-gray\"; the status words carry the meaning.",
     "Cards: step cards, status cards, key-figure tiles and choice cards are separate slots today; they may become one card with variants."
   ],
   "confirmedBy": null
