@@ -152,7 +152,7 @@ test('rule parameters are checked and tidied before a rule is saved', () => {
   assert.deepEqual(checkRuleParams('one-h1', { junk: 1 }), { ok: true, params: {} })
 })
 
-test('an owner’s rule is scoped to a product, can be switched off, and an exception costs nothing but stays visible', () => {
+test('an owner’s rule is scoped to a product, and can be switched off', () => {
   const s = clean()
   s.inlineStyles = 2
   const mine: CustomRule = { id: 'x', name: 'No inline styles', template: 'max-inline-styles', params: { n: 0 }, severity: 'error', product: 'Anchor' }
@@ -161,12 +161,6 @@ test('an owner’s rule is scoped to a product, can be switched off, and an exce
   assert.equal(evaluate(s, PALETTE, 'Inter', { custom: [{ ...mine, enabled: false }], product: 'Anchor' }).score, base.score, 'switched off')
   const on = evaluate(s, PALETTE, 'Inter', { custom: [mine], product: 'Anchor' })
   assert.deepEqual([on.errors, on.score], [base.errors + 1, base.score - 15])
-  const set = evaluate(s, PALETTE, 'Inter', { custom: [mine], product: 'Anchor', exceptions: { 'custom:x': { reason: 'Legacy page', until: '2027-01-01' } } })
-  assert.equal(set.score, base.score)
-  assert.equal(set.errors, base.errors)
-  assert.deepEqual(set.findings.find((f) => f.rule === 'custom:x')!.excepted, { reason: 'Legacy page', until: '2027-01-01' }, 'still listed, with the reason')
-  const core = evaluate({ ...s, page: { ...s.page, lang: false } }, PALETTE, 'Inter', { exceptions: { 'page-language': { reason: 'Prototype only', until: '2027-01-01' } } })
-  assert.equal(core.errors, 0, 'a core rule can be set aside for one page too')
 })
 
 test('charts: a name and a summary or table, words for two or more colours, bars from zero, five slices at most', () => {

@@ -78,9 +78,8 @@ export function evaluate(snap, palette, fontFamily, extra = {}) {
             continue;
         found.push(runCustom(rule, snap));
     }
-    const excepted = extra.exceptions ?? {};
-    const findings = found.filter((f) => !!f).map((f) => (excepted[f.rule] ? { ...f, excepted: excepted[f.rule] } : f));
-    const counted = findings.filter((f) => !f.excepted);
+    const findings = found.filter((f) => !!f);
+    const counted = findings;
     const cost = counted.reduce((n, f) => n + (f.severity === 'error' ? 15 + Math.min(f.count - 1, 5) * 2 : 5 + Math.min(f.count - 1, 5)), 0);
     return {
         findings,

@@ -68,8 +68,8 @@ export const CORE_RULES: RuleDef[] = [
   { id: 'pie-slices', title: 'Pies have five slices at most', severity: 'warning', reason: 'Angles are hard to compare, and past five slices the small ones cannot be read or told apart; their colours run out too.', fix: 'Fold the smallest parts into "Other", or show the parts as sorted bars.', appliesTo: 'Every pie and donut chart' },
 ]
 
-/** `title` is set for an owner's rule (a core rule's title is looked up by its id); `excepted` marks a finding an exception covers: it is shown, with its reason, but costs nothing. */
-export type Finding = { rule: string; severity: Severity; count: number; examples: string[]; title?: string; excepted?: { reason: string; until: string } }
+/** `title` is set for an owner's rule (a core rule's title is looked up by its id). Every finding counts: a rule is never set aside (retired 2026-12-18). */
+export type Finding = { rule: string; severity: Severity; count: number; examples: string[]; title?: string }
 export type CheckResult = { findings: Finding[]; errors: number; warnings: number; score: number }
 
 const MAX_EXAMPLES = 5
@@ -130,9 +130,8 @@ export function evaluate(snap: Snapshot, palette: string[], fontFamily: string, 
     if (rule.enabled === false || (rule.product !== null && rule.product !== extra.product)) continue
     found.push(runCustom(rule, snap))
   }
-  const excepted = extra.exceptions ?? {}
-  const findings = found.filter((f): f is Finding => !!f).map((f) => (excepted[f.rule] ? { ...f, excepted: excepted[f.rule] } : f))
-  const counted = findings.filter((f) => !f.excepted)
+  const findings = found.filter((f): f is Finding => !!f)
+  const counted = findings
   const cost = counted.reduce((n, f) => n + (f.severity === 'error' ? 15 + Math.min(f.count - 1, 5) * 2 : 5 + Math.min(f.count - 1, 5)), 0)
   return {
     findings,
@@ -158,7 +157,7 @@ export const TEMPLATES: Template[] = [
   { id: 'deny-colors', title: 'Forbidden colors', description: 'These colors must not appear on the page.', params: [{ key: 'colors', label: 'Colors', type: 'list', default: ['#ff0000'], help: 'Six-digit hex colors, like #ff0000.' }] },
 ]
 export type CustomRule = { id: string; name: string; template: string; params: Record<string, number | string[]>; severity: Severity; product: string | null; enabled?: boolean }
-export type Extra = { custom?: CustomRule[]; product?: string | null; exceptions?: Record<string, { reason: string; until: string }> }
+export type Extra = { custom?: CustomRule[]; product?: string | null }
 
 const HEXC = /^#[0-9a-f]{6}$/i
 /** Whether the parameters suit the template, with them tidied; otherwise what to tell the person. */
