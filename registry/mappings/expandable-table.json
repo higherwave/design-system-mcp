@@ -61,7 +61,7 @@
   "props": {
     "title": "TableContainer title",
     "columns": "One TableHeader per column: label -> its text; sortable -> isSortable and sortDirection on that TableHeader, the page keeping the sort; align end -> a CSS Module class on TableHeader and TableCell (Carbon has no align prop). A trend column (kind trend) is a TrendCell: the TrendSparkline (aria-hidden) beside the latest value and its direction in words (\"63, up 8\")",
-    "rows": "One TableRow per row (key = its id), a TableCell per column key",
+    "rows": "One TableRow per row (key = its id), a TableCell per column key. Rows are one consistent height that holds two lines, longer text is cut with an ellipsis; a row has a gentle hover ground. Dress the table once, in the app's shared table class (Harmonic table style, docs/TABLES.md): TableContainer takes it, so every table in every app looks the same.",
     "detailKey": "TableExpandedRow colSpan = columns + 1, showing that row field"
   },
   "states": {
@@ -70,7 +70,7 @@
     "loading": "DataTableSkeleton with the same headers",
     "error": "InlineNotification kind=\"error\" above the table, the last rows kept",
     "many": "The table scrolls inside TableContainer",
-    "expanded": "TableExpandRow isExpanded, its TableExpandedRow after it; the expand button's aria-label names the row (ariaLabel)"
+    "expanded": "TableExpandRow isExpanded, its TableExpandedRow after it; the expand button's aria-label names the row (ariaLabel). The opened row keeps the soft ground and the expanded section is slightly darker than it, for a visual offset; the section's content sits under the first column"
   },
   "gaps": [],
   "confirmedBy": null

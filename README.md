@@ -75,5 +75,6 @@ An app does not need a checkout of this repo. Its `rules:sync` script pins, from
     npm run dev            # MCP server on :3000
     npm test               # registry and validator tests
     # The design system itself is data: registry/profile.json (docs/PROFILE.md)
+    # The table style every table slot follows: docs/TABLES.md
     npm run check:tokens -- <theme.scss>    # the registry, built as a pack, against an app's stylesheet (also fails on a token defined twice)
     npm run check:contrast -- <theme.scss>  # the registry's colour pairs (airtable.contrast) meet WCAG contrast in that stylesheet

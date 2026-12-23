@@ -1,0 +1,114 @@
+@use '../tokens' as tokens;
+
+// The Harmonic table: Carbon's own Table, dressed once (a quiet header, hairline rows, a gentle hover), so every table in every app looks the same.
+// Use it as <TableContainer className={table.table}>; add table.compact for dense tables (the audit log) and table.end on a numeric TableHeader and its TableCells.
+// Carbon's classes are global, so they are reached with :global; the doubled .table beats Carbon's own selectors without !important.
+
+.table.table {
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--at-hairline);
+  border-radius: var(--at-radius-lg);
+  background: var(--at-canvas);
+
+  :global(.cds--data-table-header) {
+    padding: var(--at-space-md) var(--at-space-lg) var(--at-space-sm);
+    background: transparent;
+  }
+  :global(.cds--data-table-header__title) {
+    @include tokens.role('heading-section');
+    color: var(--at-ink);
+  }
+  :global(.cds--data-table-header__description) {
+    @include tokens.role('body-md');
+    color: var(--at-muted);
+  }
+  :global(.cds--data-table-content) { background: transparent; }
+  :global(.cds--data-table) { background: transparent; }
+
+  // The header: no gray band, just quiet labels over a hairline.
+  :global(.cds--data-table thead th),
+  :global(.cds--data-table thead tr) {
+    background: var(--at-canvas);
+  }
+  :global(.cds--data-table thead th) {
+    @include tokens.role('eyebrow');
+    padding-block: var(--at-space-sm);
+    padding-inline: var(--at-space-lg) var(--at-space-md);
+    border-block-start: 0;
+    border-block-end: 1px solid var(--at-hairline);
+    color: var(--at-muted);
+    font-weight: 400;
+    block-size: auto;
+  }
+  :global(.cds--data-table thead th:last-child) { padding-inline-end: var(--at-space-lg); }
+
+  // The rows: one hairline between them, none at the edges.
+  :global(.cds--data-table tbody td) {
+    @include tokens.role('body-md');
+    block-size: 3.75rem; // two lines of body text and the padding: every row is at least this tall, and text past two lines is cut (.clamp)
+    padding-block: var(--at-space-sm);
+    padding-inline: var(--at-space-lg) var(--at-space-md);
+    border-block-start: 1px solid var(--at-hairline);
+    border-block-end: 0;
+    background: transparent;
+    color: var(--at-ink);
+    vertical-align: middle;
+  }
+  :global(.cds--data-table tbody td:last-child) { padding-inline-end: var(--at-space-lg); }
+  :global(.cds--data-table tbody tr:first-child td) { border-block-start: 0; }
+  // The hover: a quiet ground on the row under the pointer (an opened row keeps its own, below).
+  :global(.cds--data-table tbody tr:hover td) { background: var(--at-surface-hover); }
+  :global(.cds--data-table tbody tr[data-selected] td) { background: var(--at-surface-soft); }
+
+  // An expandable row: the chevron cell is narrow, the opened row keeps the soft ground and drops the hairline between a row and its details.
+  :global(.cds--data-table td.cds--table-expand),
+  :global(.cds--data-table th.cds--table-expand) {
+    inline-size: 3rem;
+    padding-inline: var(--at-space-md) 0;
+  }
+  :global(.cds--data-table tr.cds--parent-row.cds--expandable-row td) {
+    background: var(--at-surface-soft);
+    border-block-end: 0;
+  }
+  // The opened section sits on a slightly darker ground than its row, so the two read apart (and stays put under the pointer).
+  :global(.cds--data-table tr.cds--expandable-row:not(.cds--parent-row) td),
+  :global(.cds--data-table tr.cds--expandable-row:not(.cds--parent-row):hover td) {
+    padding-block: var(--at-space-md);
+    padding-inline: 4.5rem var(--at-space-lg);
+    border-block-start: 0;
+    background: var(--at-surface-hover);
+  }
+
+  // A link in the first column reads as the row's name.
+  :global(.cds--data-table tbody td a) { color: var(--at-ink); font-weight: 500; text-decoration: none; }
+  :global(.cds--data-table tbody td a:hover) { color: var(--at-link); text-decoration: none; }
+}
+
+// A quiet cell (a time, a detail): the muted ink.
+.table.table :global(.cds--data-table tbody) td.muted { color: var(--at-muted); }
+
+// A table inside a card or panel that already has its own outline: no second frame.
+.bare.bare { border: 0; border-radius: 0; }
+
+// Dense tables.
+.table.table.compact.compact :global(.cds--data-table tbody td) { block-size: 2.5rem; padding-block: var(--at-space-xs); }
+
+// Numbers line up on the right, in figures of one width.
+.end.end { text-align: end; font-variant-numeric: tabular-nums; }
+:global(.cds--data-table) th.end.end :global(.cds--table-header-label) { text-align: end; }
+
+// The first column names the row.
+.name.name { font-weight: 500; }
+
+// Text that may run long: two lines, then an ellipsis (give the element a title with the full text). Rows stay one height.
+.clamp.clamp {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+// A table whose cells stack two small tags (Themes): the standard row holds that stack, so every row is the same height.
+.table.table.tall.tall :global(.cds--data-table tbody td) { block-size: 4.75rem; }

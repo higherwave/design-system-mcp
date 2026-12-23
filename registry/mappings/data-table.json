@@ -61,8 +61,8 @@
   "props": {
     "title": "TableContainer title",
     "columns": "One TableHeader per column: label -> its text; sortable -> isSortable and sortDirection on that TableHeader, the page keeping the sort; align end -> a CSS Module class on TableHeader and TableCell (Carbon has no align prop). A trend column (kind trend) is a TrendCell: the TrendSparkline (aria-hidden) beside the latest value and its direction in words (\"63, up 8\")",
-    "rows": "One TableRow per row (key = its id), a TableCell per column key",
-    "open": "The first cell holds a link or a ghost Button that opens the row"
+    "rows": "One TableRow per row (key = its id), a TableCell per column key. Rows are one consistent height that holds two lines; text past two lines is cut with an ellipsis (the full text in a title), never a taller row. A row has a gentle hover ground. Dress the table once, in the app's shared table class (Harmonic table style, docs/TABLES.md): TableContainer takes it, so every table in every app looks the same.",
+    "open": "The first cell holds a link or a ghost Button that opens the row. A clickable row is a whole-row target: the name's link stretches over the row, and the hover ground shows it."
   },
   "states": {
     "default": "The table",
