@@ -12,6 +12,11 @@ export type BrowserPage = Readable & {
         timeout: number;
     }): Promise<unknown>;
     url(): string;
+    emulateMediaFeatures?(f: {
+        name: string;
+        value: string;
+    }[]): Promise<unknown>;
+    evaluateOnNewDocument?(fn: () => void): Promise<unknown>;
 };
 export type Browser = {
     newPage(): Promise<BrowserPage>;
@@ -26,6 +31,7 @@ export type MonitorConfig = {
         name: string;
         url: string;
         width: 1280 | 1024;
+        dark?: boolean;
     }[];
     browser?: string;
 };

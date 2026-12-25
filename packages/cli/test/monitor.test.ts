@@ -26,9 +26,15 @@ function fakeBrowser(opts: { awayFrom?: string[] } = {}) {
     url: () => at,
     async evaluate() { return FACTS },
   }
-  const browser: Browser = { newPage: async () => page, close: async () => { log.push('closed') } }
+  const asked: string[] = []
+  let made = 0
+  const browser: Browser = {
+    // The first page is the signed-in one; a second one (the dark theme) asks for the dark colour scheme before it opens anything.
+    newPage: async () => (made++ === 0 ? page : { ...page, async emulateMediaFeatures(f) { asked.push(...f.map((x) => `${x.name}=${x.value}`)) }, async evaluateOnNewDocument() { asked.push('dark class') }, async goto(url) { log.push(`dark goto ${url}`); at = url } }),
+    close: async () => { log.push('closed') },
+  }
   const launch: Launch = async () => browser
-  return { launch, log, page }
+  return { launch, log, page, asked }
 }
 function repo(config: unknown, login?: string) {
   const dir = mkdtempSync(join(tmpdir(), 'design-rules-monitor-'))
@@ -134,4 +140,20 @@ test('Harmonic refusing the report is an error with its own words, not a pass', 
   const r = await runAsync(['monitor'], dir, ENV, harmonic(401).fetchFn, undefined, fakeBrowser().launch)
   assert.equal(r.code, 2)
   assert.match(r.out, /did not take the report: No\. \(401\)/)
+})
+
+test('"dark": true also reads the page in the dark theme, from a second page that shares the sign-in, and reports it as a dark page', async () => {
+  const dir = repo({ login: 'scripts/login.mjs', pages: [{ name: 'Orders', url: 'https://app.acme.test/orders', dark: true }, { name: 'Settings', url: 'https://app.acme.test/settings' }] }, LOGIN)
+  const b = fakeBrowser()
+  const h = harmonic()
+  const r = await runAsync(['monitor'], dir, ENV, h.fetchFn, undefined, b.launch)
+  assert.equal(r.code, 0)
+  assert.deepEqual(b.asked, ['prefers-color-scheme=dark', 'dark class'])
+  assert.ok(b.log.includes('dark goto https://app.acme.test/orders'))
+  assert.ok(!b.log.includes('dark goto https://app.acme.test/settings'), 'only the page that asks for it')
+  const sent = JSON.parse(h.calls[0].body).pages
+  assert.deepEqual(sent.map((p: any) => [p.name, p.scheme ?? 'light']), [['Orders', 'light'], ['Orders', 'dark'], ['Settings', 'light']])
+  assert.ok(!h.calls[0].body.includes('app.acme.test'), 'still no address')
+  const bad = repo({ pages: [{ name: 'Orders', url: 'https://app.acme.test/orders', dark: 'yes' }] })
+  assert.match((await runAsync(['monitor', '--dry-run'], bad, ENV, h.fetchFn, undefined, b.launch)).out, /"dark" is true or false/)
 })

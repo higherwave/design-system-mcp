@@ -14,7 +14,8 @@ var __rewriteRelativeImportExtension = (this && this.__rewriteRelativeImportExte
 //
 // design-rules.monitor.json (committed; holds no secret):
 //   { "login": "scripts/harmonic-login.mjs",                      optional: a module whose default export is async ({ page, env }) => { ... } that signs in
-//     "pages": [ { "name": "Orders, signed in", "url": "https://app.example.com/orders", "width": 1280 } ] }
+//     "pages": [ { "name": "Orders, signed in", "url": "https://app.example.com/orders", "width": 1280, "dark": true } ] }
+// "dark": true also opens the page in the dark theme (the browser asks for the dark colour scheme and the page gets a dark class) and reports it as a second page, held to the dark theme.
 // The login script takes the test account's credentials from env (the team's own secret store); this command never reads, prints or sends them. The page address is used to open the
 // page and goes no further: Harmonic is given the name. Settings as for report: HARMONIC_URL (or --url) and DESIGN_RULES_TOKEN. --dry-run reads the pages and sends nothing.
 // A page that cannot be opened, or that sent the runner back to a sign-in page, is not reported (so it goes stale in Harmonic rather than looking clean) and the exit code is 1.
@@ -58,7 +59,9 @@ function readConfig(cwd, flags) {
         if (names.has(key))
             throw new HarmonicError(`${at}: "${p.name}" is listed twice at ${width}`);
         names.add(key);
-        return { name: p.name.trim(), url: p.url, width };
+        if (p.dark !== undefined && typeof p.dark !== 'boolean')
+            throw new HarmonicError(`${at}: "dark" is true or false`);
+        return { name: p.name.trim(), url: p.url, width, ...(p.dark ? { dark: true } : {}) };
     });
     if (raw.login !== undefined && typeof raw.login !== 'string')
         throw new HarmonicError('"login" is the path of a script');
@@ -116,29 +119,47 @@ export async function monitor(cwd, flags, env, fetchFn, launch = defaultLaunch(c
                 throw new HarmonicError(`the login script failed (${e.name}); run it on its own to see why. Nothing was reported.`);
             }
         }
+        // The dark theme is read in a second page of the same browser (so the sign-in carries over): it asks for the dark colour scheme and gets a dark class as soon as the document exists.
+        let darkPage = null;
+        const dark = async () => {
+            if (darkPage)
+                return darkPage;
+            darkPage = await browser.newPage();
+            await darkPage.emulateMediaFeatures?.([{ name: 'prefers-color-scheme', value: 'dark' }]);
+            await darkPage.evaluateOnNewDocument?.(() => {
+                const add = () => globalThis.document.documentElement?.classList.add('dark');
+                add();
+                globalThis.document.addEventListener('DOMContentLoaded', add);
+            });
+            return darkPage;
+        };
         for (const p of config.pages) {
-            try {
-                await page.setViewport({ width: p.width, height: 900 });
-                await page.goto(p.url, { waitUntil: 'networkidle2', timeout: OPEN_MS });
-                const landed = page.url();
-                let sentAway = false;
+            for (const scheme of p.dark ? ['light', 'dark'] : ['light']) {
+                const label = scheme === 'dark' ? `${p.name} (dark theme)` : p.name;
                 try {
-                    const a = new URL(p.url), b = new URL(landed);
-                    sentAway = a.origin !== b.origin || (!SIGN_IN.test(a.pathname) && SIGN_IN.test(b.pathname));
+                    const pg = scheme === 'dark' ? await dark() : page;
+                    await pg.setViewport({ width: p.width, height: 900 });
+                    await pg.goto(p.url, { waitUntil: 'networkidle2', timeout: OPEN_MS });
+                    const landed = pg.url();
+                    let sentAway = false;
+                    try {
+                        const a = new URL(p.url), b = new URL(landed);
+                        sentAway = a.origin !== b.origin || (!SIGN_IN.test(a.pathname) && SIGN_IN.test(b.pathname));
+                    }
+                    catch {
+                        sentAway = true;
+                    }
+                    if (sentAway) {
+                        lines.push(`${label}: not reported, the runner was sent to a sign-in page (is the test account signed in?)`);
+                        notReported++;
+                        continue;
+                    }
+                    pages.push({ name: p.name, width: p.width, ...(scheme === 'dark' ? { scheme: 'dark' } : {}), snapshot: await collect(pg) });
                 }
                 catch {
-                    sentAway = true;
-                }
-                if (sentAway) {
-                    lines.push(`${p.name}: not reported, the runner was sent to a sign-in page (is the test account signed in?)`);
+                    lines.push(`${label}: not reported, the page could not be opened`);
                     notReported++;
-                    continue;
                 }
-                pages.push({ name: p.name, width: p.width, snapshot: await collect(page) });
-            }
-            catch {
-                lines.push(`${p.name}: not reported, the page could not be opened`);
-                notReported++;
             }
         }
     }
@@ -146,7 +167,7 @@ export async function monitor(cwd, flags, env, fetchFn, launch = defaultLaunch(c
         await browser.close().catch(() => undefined);
     }
     if (dry) {
-        lines.unshift(...pages.map((p) => `${p.name}: read (${p.snapshot.texts?.length ?? 0} pieces of text), not sent (--dry-run)`));
+        lines.unshift(...pages.map((p) => `${p.scheme === 'dark' ? `${p.name} (dark theme)` : p.name}: read (${p.snapshot.texts?.length ?? 0} pieces of text), not sent (--dry-run)`));
         return { code: notReported ? 1 : 0, out: lines.join('\n') };
     }
     if (pages.length) {
@@ -159,7 +180,7 @@ export async function monitor(cwd, flags, env, fetchFn, launch = defaultLaunch(c
         if (!res.ok)
             throw new HarmonicError(`Harmonic did not take the report: ${await refusal(res)}`);
         const got = JSON.parse(await res.text());
-        lines.unshift(...got.pages.map((p) => `${p.name}: reported, score ${p.score} (${p.errors} errors, ${p.warnings} warnings)`));
+        lines.unshift(...got.pages.map((p) => `${p.scheme === 'dark' ? `${p.name} (dark theme)` : p.name}: reported, score ${p.score} (${p.errors} errors, ${p.warnings} warnings)`));
     }
     return { code: notReported || !pages.length ? 1 : 0, out: lines.join('\n') };
 }
