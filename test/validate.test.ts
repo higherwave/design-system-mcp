@@ -212,5 +212,7 @@ test('the rule set: every engine rule belongs to one unified rule, ids are uniqu
   for (const s of SOURCE_RULE_IDS) assert.ok(unifiedIdOf(s), `source rule ${s} is in the set`)
   assert.equal(CORE_RULES.find((r) => r.id === 'real-controls')!.severity, 'error', 'severity follows the flag')
   assert.equal(flagFor('image-alt'), flagFor('a11y-missing-alt'), 'the two engines agree on a rule')
-  assert.ok(RULE_SET.filter((r) => r.group === 'accessibility').every((r) => r.flag === 'block'), 'accessibility blocks')
+  // non-text-contrast starts as a Warn for one release (2026-12-24) so prototypes already made are not all refused on day one; it goes to Block after.
+  assert.ok(RULE_SET.filter((r) => r.group === 'accessibility' && r.id !== 'non-text-contrast').every((r) => r.flag === 'block'), 'accessibility blocks')
+  assert.equal(RULE_SET.find((r) => r.id === 'non-text-contrast')!.flag, 'warn')
 })

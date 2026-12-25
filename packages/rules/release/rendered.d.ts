@@ -1,4 +1,4 @@
-export declare const RULE_PACK = "1.1";
+export declare const RULE_PACK = "1.2";
 export type Severity = 'error' | 'warning';
 export type TextFact = {
     sel: string;
@@ -37,6 +37,21 @@ export type ChartFact = {
     /** How many slices, when it draws a pie or donut. */
     slices: number;
 };
+/** A text field's edge as the browser drew it. `edge` is the strongest visible border (blended over what is behind it), `fill` its own background when it has one; `around` is what the field sits on.
+ *  A field wrapped in a box that draws the border counts that box's edge. Null: nothing visible, or `around` is a picture and cannot be measured. */
+export type FieldEdgeFact = {
+    sel: string;
+    edge: string | null;
+    fill: string | null;
+    around: string | null;
+};
+/** What showed when a control was given the keyboard focus: the colour of its outline, shadow ring or new border, or null when nothing changed. `around` is what it sits on. The browser's own two-tone ring is not
+ *  recorded (it shows on any background). */
+export type FocusFact = {
+    sel: string;
+    ring: string | null;
+    around: string | null;
+};
 export type Snapshot = {
     page: {
         lang: boolean;
@@ -69,6 +84,9 @@ export type Snapshot = {
     truncated: boolean;
     /** Charts on the page. Missing in snapshots taken before rule pack 1.1: the chart rules then find nothing rather than guess. */
     charts?: ChartFact[];
+    /** Text fields, and the first controls given the keyboard focus (pack 1.2). Missing in older snapshots: the non-text rule then finds nothing rather than guess. */
+    fields?: FieldEdgeFact[];
+    focus?: FocusFact[];
 };
 export type RuleDef = {
     id: string;

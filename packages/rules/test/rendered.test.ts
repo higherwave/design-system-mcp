@@ -25,7 +25,7 @@ test('a clean page has no findings and scores 100', () => {
 })
 
 test('every rule is in the published pack with a reason and a fix, and no finding names a rule that is not', () => {
-  assert.equal(RULE_PACK, '1.1')
+  assert.equal(RULE_PACK, '1.2')
   assert.ok(CORE_RULES.length >= 10 && CORE_RULES.every((r) => r.reason.length > 40 && r.fix.length > 10))
   assert.equal(new Set(CORE_RULES.map((r) => r.id)).size, CORE_RULES.length)
   const s = clean()
@@ -188,4 +188,25 @@ test('charts: a name and a summary or table, words for two or more colours, bars
   const old = clean()
   delete old.charts
   assert.ok(!evaluate(old, PALETTE, 'Inter').findings.some((f) => f.rule.startsWith('chart') || f.rule === 'bars-from-zero' || f.rule === 'pie-slices'))
+})
+
+test('non-text contrast: a pale field border and a faint or missing focus ring are found; a dark border, a fill and the browser ring pass', () => {
+  const s = clean()
+  s.fields = [
+    { sel: 'input.pale', edge: '#e0e0e0', fill: null, around: '#ffffff' }, // 1.3 to 1
+    { sel: 'input.bare', edge: null, fill: null, around: '#ffffff' },
+    { sel: 'input.dark', edge: '#8d8d8d', fill: null, around: '#ffffff' }, // 3.3 to 1
+    { sel: 'input.fill', edge: '#e0e0e0', fill: '#525252', around: '#ffffff' }, // the fill is enough
+    { sel: 'input.photo', edge: null, fill: null, around: null }, // a picture behind it cannot be measured
+  ]
+  s.focus = [
+    { sel: 'a.faint', ring: '#bbd0ff', around: '#ffffff' },
+    { sel: 'button.none', ring: null, around: '#ffffff' },
+    { sel: 'button.ok', ring: '#0f62fe', around: '#ffffff' },
+  ]
+  const f = evaluate(s, PALETTE, 'Inter, system-ui, sans-serif').findings.find((x) => x.rule === 'non-text-contrast')!
+  assert.equal(f.count, 4)
+  assert.equal(f.severity, 'warning', 'Warn for the first release')
+  assert.deepEqual(f.examples, ['input.pale: border or fill 1.3 to 1, needs 3', 'input.bare: no border or fill, needs 3', 'a.faint: focus ring 1.5 to 1, needs 3', 'button.none: no visible focus mark'])
+  assert.deepEqual(ids(clean()), [], 'older snapshots, with no fields or focus facts, find nothing')
 })
