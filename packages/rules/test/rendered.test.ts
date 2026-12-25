@@ -25,7 +25,7 @@ test('a clean page has no findings and scores 100', () => {
 })
 
 test('every rule is in the published pack with a reason and a fix, and no finding names a rule that is not', () => {
-  assert.equal(RULE_PACK, '1.2')
+  assert.equal(RULE_PACK, '1.3')
   assert.ok(CORE_RULES.length >= 10 && CORE_RULES.every((r) => r.reason.length > 40 && r.fix.length > 10))
   assert.equal(new Set(CORE_RULES.map((r) => r.id)).size, CORE_RULES.length)
   const s = clean()
@@ -209,4 +209,21 @@ test('non-text contrast: a pale field border and a faint or missing focus ring a
   assert.equal(f.severity, 'warning', 'Warn for the first release')
   assert.deepEqual(f.examples, ['input.pale: border or fill 1.3 to 1, needs 3', 'input.bare: no border or fill, needs 3', 'a.faint: focus ring 1.5 to 1, needs 3', 'button.none: no visible focus mark'])
   assert.deepEqual(ids(clean()), [], 'older snapshots, with no fields or focus facts, find nothing')
+})
+
+test('non-text contrast (pack 1.3): a faint switch or checkbox, a background-only focus change that cannot be seen, and a chart mark that fades into its background are found; strong ones pass', () => {
+  const base = clean()
+  const run = (over: Record<string, unknown>) => evaluate({ ...base, ...over } as Snapshot, PALETTE, 'Inter, system-ui, sans-serif').findings.find((x) => x.rule === 'non-text-contrast')
+  assert.equal(run({ toggles: [{ sel: 'button.switch', kind: 'switch', on: false, edge: '#767676', fill: null, around: '#ffffff' }, { sel: 'input.box', kind: 'checkbox', on: true, edge: null, fill: '#2563eb', around: '#ffffff' }] }), undefined)
+  const toggles = run({ toggles: [{ sel: 'button.switch', kind: 'switch', on: false, edge: '#e5e7eb', fill: null, around: '#ffffff' }, { sel: 'input.box', kind: 'checkbox', on: null, edge: null, fill: null, around: '#ffffff' }] })!
+  assert.equal(toggles.count, 2)
+  assert.match(toggles.examples[0], /button\.switch \(switch, off\): border or fill 1\.2 to 1, needs 3/)
+  assert.match(toggles.examples[1], /input\.box \(checkbox\): no border or fill/)
+  // A background change as the only focus mark: read against the unfocused background, not the page.
+  assert.equal(run({ focus: [{ sel: 'a.row', ring: '#1d4ed8', around: '#ffffff', change: true }] }), undefined, 'a dark blue against white passes')
+  const shift = run({ focus: [{ sel: 'a.row', ring: '#f1f5f9', around: '#ffffff', change: true }] })!
+  assert.match(shift.examples[0], /a\.row: focus colour change 1\.1 to 1, needs 3/)
+  const marks = run({ charts: [{ sel: 'svg.chart', named: true, alternative: true, colours: 2, legend: 2, bars: null, slices: 0, markColours: ['#2563eb', '#fde68a'], around: '#ffffff' }] })!
+  assert.match(marks.examples[0], /svg\.chart: a mark in #fde68a below 3 to 1 on the chart background/)
+  assert.equal(run({ charts: [{ sel: 'svg.chart', named: true, alternative: true, colours: 1, legend: 0, bars: null, slices: 0 }] }), undefined, 'older snapshots without marks find nothing')
 })

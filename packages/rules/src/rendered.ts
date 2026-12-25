@@ -7,7 +7,7 @@
 import { contrastRatio } from './contrast.ts'
 import { flagFor } from './ruleSet.ts'
 
-export const RULE_PACK = '1.2'
+export const RULE_PACK = '1.3'
 export type Severity = 'error' | 'warning'
 
 export type TextFact = { sel: string; fg: string; bg: string | null; size: number; bold: boolean; family: string }
@@ -28,13 +28,18 @@ export type ChartFact = {
   bars: { count: number; base: number | null } | null
   /** How many slices, when it draws a pie or donut. */
   slices: number
+  /** The colours its marks (bars, areas, lines, slices) are drawn in, and what the chart sits on (pack 1.3). Missing in older snapshots. */
+  markColours?: string[]
+  around?: string | null
 }
 /** A text field's edge as the browser drew it. `edge` is the strongest visible border (blended over what is behind it), `fill` its own background when it has one; `around` is what the field sits on.
  *  A field wrapped in a box that draws the border counts that box's edge. Null: nothing visible, or `around` is a picture and cannot be measured. */
 export type FieldEdgeFact = { sel: string; edge: string | null; fill: string | null; around: string | null }
 /** What showed when a control was given the keyboard focus: the colour of its outline, shadow ring or new border, or null when nothing changed. `around` is what it sits on. The browser's own two-tone ring is not
  *  recorded (it shows on any background). */
-export type FocusFact = { sel: string; ring: string | null; around: string | null }
+export type FocusFact = { sel: string; ring: string | null; around: string | null; /** True when only the background changed: `ring` is the focused colour and `around` the unfocused one. */ change?: boolean }
+/** A checkbox, radio or switch a team draws itself (the browser's own drawing is not read): the strongest border or its own fill in the state it is in (`on`), against what it sits on (pack 1.3). */
+export type ToggleFact = { sel: string; kind: 'checkbox' | 'radio' | 'switch'; on: boolean | null; edge: string | null; fill: string | null; around: string | null }
 export type Snapshot = {
   page: { lang: boolean; title: boolean; main: boolean; h1: number }
   /** Text on the page with the colors it is drawn in. `bg` is null where the background is a picture or gradient, which cannot be measured. */
@@ -56,6 +61,8 @@ export type Snapshot = {
   /** Text fields, and the first controls given the keyboard focus (pack 1.2). Missing in older snapshots: the non-text rule then finds nothing rather than guess. */
   fields?: FieldEdgeFact[]
   focus?: FocusFact[]
+  /** Checkboxes, radios and switches (pack 1.3). */
+  toggles?: ToggleFact[]
 }
 
 export type RuleDef = { id: string; title: string; severity: Severity; reason: string; fix: string; appliesTo: string }
@@ -71,7 +78,7 @@ const RENDERED_RULES: RuleDef[] = [
   { id: 'target-size', title: 'Controls are large enough to hit', severity: 'warning', reason: 'A small target is hard to tap or click for people with limited dexterity, on touch screens and with a tremor. WCAG 2.2 asks for at least 24 by 24 pixels.', fix: 'Make the control at least 24 by 24 pixels, or leave space around it.', appliesTo: 'Every control that is not a link inside a line of text' },
   { id: 'heading-order', title: 'Headings go in order', severity: 'warning', reason: 'People who move by headings rely on the levels to understand the page. A jump from a heading 2 to a heading 4 hides a level.', fix: 'Do not skip heading levels, and start the page with a heading 1.', appliesTo: 'Every heading' },
   { id: 'page-structure', title: 'The page has a title and a main area', severity: 'warning', reason: 'A title names the page in a tab and to a screen reader; a main landmark lets people skip straight to the content.', fix: 'Add a title element and wrap the page content in a main element.', appliesTo: 'The page' },
-  { id: 'non-text-contrast', title: 'Field borders and focus rings can be seen', severity: 'warning', reason: 'A field whose border blends into the page, or a control with no visible focus mark, cannot be found by people with low vision or by anyone using the keyboard. WCAG 2.2 asks for 3 to 1 for the parts of a control that show where it is and for the focus indicator.', fix: 'Give a text field a border (or a fill) at least 3 to 1 against what it sits on, and a visible focus outline at least 3 to 1. Use the design system\'s input-border and ring tokens.', appliesTo: 'page' },
+  { id: 'non-text-contrast', title: 'Field borders, switches, focus marks and chart marks can be seen', severity: 'warning', reason: 'A field whose border blends into the page, or a control with no visible focus mark, cannot be found by people with low vision or by anyone using the keyboard. WCAG 2.2 asks for 3 to 1 for the parts of a control that show where it is and for the focus indicator.', fix: 'Give a text field a border (or a fill) at least 3 to 1 against what it sits on, and a visible focus outline at least 3 to 1. Use the design system\'s input-border and ring tokens.', appliesTo: 'page' },
   // Charts (pack 1.1): what the chart contract asks of every chart slot, checked on the drawn page.
   { id: 'chart-text-alternative', title: 'Charts have a name and a text alternative', severity: 'error', reason: 'A chart is a picture of numbers. Without a name and a written summary or the same numbers as a table, a screen reader announces "image" or reads a jumble of axis labels, and the finding is lost.', fix: 'Name the chart (aria-labelledby its title) and give it a one-sentence summary (aria-describedby) or a "Show as table" view.', appliesTo: 'Every chart' },
   { id: 'chart-legend', title: 'Series are not told apart by colour alone', severity: 'warning', reason: 'About one man in twelve does not see some colours apart, and colours vanish in print and high-contrast modes. A chart with two or more colours needs words that say which is which.', fix: 'Add a legend whose entries name each series, or label each series on the chart.', appliesTo: 'Every chart drawn in two or more colours' },
@@ -144,9 +151,20 @@ export function evaluate(snap: Snapshot, palette: string[], fontFamily: string, 
     if (f.ring === null) return [`${f.sel}: no visible focus mark`]
     if (f.around === null) return []
     const ratio = contrastRatio(f.ring, f.around)
-    return ratio < NON_TEXT ? [`${f.sel}: focus ring ${Math.round(ratio * 10) / 10} to 1, needs ${NON_TEXT}`] : []
+    return ratio < NON_TEXT ? [`${f.sel}: ${f.change ? 'focus colour change' : 'focus ring'} ${Math.round(ratio * 10) / 10} to 1, needs ${NON_TEXT}`] : []
   })
-  found.push(finding('non-text-contrast', sev('non-text-contrast'), [...edges, ...rings]))
+  const toggles = (snap.toggles ?? []).flatMap((t) => {
+    if (t.around === null) return []
+    const best = Math.max(t.edge ? contrastRatio(t.edge, t.around) : 1, t.fill ? contrastRatio(t.fill, t.around) : 1)
+    const state = t.on === null ? '' : t.on ? ', on' : ', off'
+    return best < NON_TEXT ? [`${t.sel} (${t.kind}${state}): ${t.edge || t.fill ? `border or fill ${Math.round(best * 10) / 10} to 1` : 'no border or fill'}, needs ${NON_TEXT}`] : []
+  })
+  const marks = (snap.charts ?? []).flatMap((c) => {
+    if (!c.around || !c.markColours) return []
+    const weak = c.markColours.filter((m) => contrastRatio(m, c.around!) < NON_TEXT)
+    return weak.length ? [`${c.sel}: ${weak.length === 1 ? `a mark in ${weak[0]}` : `${weak.length} mark colours (${weak.slice(0, 3).join(', ')})`} below ${NON_TEXT} to 1 on the chart background`] : []
+  })
+  found.push(finding('non-text-contrast', sev('non-text-contrast'), [...edges, ...rings, ...toggles, ...marks]))
 
   const charts = snap.charts ?? []
   found.push(finding('chart-text-alternative', sev('chart-text-alternative'), charts.flatMap((c) => (!c.named || !c.alternative ? [`${c.sel}: ${[!c.named && 'no name', !c.alternative && 'no summary or table'].filter(Boolean).join(', ')}`] : []))))

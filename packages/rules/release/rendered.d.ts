@@ -1,4 +1,4 @@
-export declare const RULE_PACK = "1.2";
+export declare const RULE_PACK = "1.3";
 export type Severity = 'error' | 'warning';
 export type TextFact = {
     sel: string;
@@ -36,6 +36,9 @@ export type ChartFact = {
     } | null;
     /** How many slices, when it draws a pie or donut. */
     slices: number;
+    /** The colours its marks (bars, areas, lines, slices) are drawn in, and what the chart sits on (pack 1.3). Missing in older snapshots. */
+    markColours?: string[];
+    around?: string | null;
 };
 /** A text field's edge as the browser drew it. `edge` is the strongest visible border (blended over what is behind it), `fill` its own background when it has one; `around` is what the field sits on.
  *  A field wrapped in a box that draws the border counts that box's edge. Null: nothing visible, or `around` is a picture and cannot be measured. */
@@ -50,6 +53,16 @@ export type FieldEdgeFact = {
 export type FocusFact = {
     sel: string;
     ring: string | null;
+    around: string | null; /** True when only the background changed: `ring` is the focused colour and `around` the unfocused one. */
+    change?: boolean;
+};
+/** A checkbox, radio or switch a team draws itself (the browser's own drawing is not read): the strongest border or its own fill in the state it is in (`on`), against what it sits on (pack 1.3). */
+export type ToggleFact = {
+    sel: string;
+    kind: 'checkbox' | 'radio' | 'switch';
+    on: boolean | null;
+    edge: string | null;
+    fill: string | null;
     around: string | null;
 };
 export type Snapshot = {
@@ -87,6 +100,8 @@ export type Snapshot = {
     /** Text fields, and the first controls given the keyboard focus (pack 1.2). Missing in older snapshots: the non-text rule then finds nothing rather than guess. */
     fields?: FieldEdgeFact[];
     focus?: FocusFact[];
+    /** Checkboxes, radios and switches (pack 1.3). */
+    toggles?: ToggleFact[];
 };
 export type RuleDef = {
     id: string;

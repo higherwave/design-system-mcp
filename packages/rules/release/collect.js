@@ -60,6 +60,7 @@ export const COLLECT_SOURCE = String.raw `(() => {
   const headings = []
   const fakeControls = []
   const fieldEls = []
+  const toggleEls = []
   const focusEls = []
   let inlineStyles = 0
   const addColor = (c) => { if (c && c.a > 0) { const h = toHex(c); colors.set(h, (colors.get(h) || 0) + 1) } }
@@ -143,6 +144,7 @@ export const COLLECT_SOURCE = String.raw `(() => {
     const r0 = svg.getBoundingClientRect()
     const marks = [...svg.querySelectorAll('rect, path, circle, ellipse, polygon, polyline')].filter((m) => !m.closest('defs, clipPath, mask, pattern, marker') && shown(m))
     const colours = new Set()
+    const markColours = new Set()
     const bars = []
     const arcs = []
     let lines = 0
@@ -153,8 +155,8 @@ export const COLLECT_SOURCE = String.raw `(() => {
       const fill = parse(cs.fill)
       const stroke = parse(cs.stroke)
       const filled = !!fill && fill.a > 0 && parseFloat(cs.fillOpacity) > 0.2
-      if (filled && r.width * r.height >= 16 && !greyish(fill)) colours.add(toHex(fill))
-      if (stroke && stroke.a > 0 && parseFloat(cs.strokeWidth) >= 1.5 && !greyish(stroke)) colours.add(toHex(stroke))
+      if (filled && r.width * r.height >= 16 && !greyish(fill)) { colours.add(toHex(fill)); if (!NOT_A_MARK.test(m.getAttribute('class') || '') && !(r.width >= r0.width * 0.9 && r.height >= r0.height * 0.9)) markColours.add(toHex(fill)) }
+      if (stroke && stroke.a > 0 && parseFloat(cs.strokeWidth) >= 1.5 && !greyish(stroke)) { colours.add(toHex(stroke)); markColours.add(toHex(stroke)) }
       if (NOT_A_MARK.test(cls)) continue
       const tag = m.tagName.toLowerCase()
       const big = r.width >= r0.width * 0.9 && r.height >= r0.height * 0.9
@@ -190,7 +192,7 @@ export const COLLECT_SOURCE = String.raw `(() => {
       barFact = { count: set.length, base: pick ? pick.v : null }
     }
     const slices = barFact ? 0 : arcs.length
-    return { colours: colours.size, bars: barFact, slices, lines, numbers: texts.length }
+    return { colours: colours.size, markColours: [...markColours].slice(0, 12), bars: barFact, slices, lines, numbers: texts.length }
   }
   const LIB = '.chart-holder, .cds--cc--chart-wrapper, .recharts-wrapper, .highcharts-container, .apexcharts-canvas, [_echarts_instance_]'
   for (const svg of document.querySelectorAll('svg')) {
@@ -202,7 +204,7 @@ export const COLLECT_SOURCE = String.raw `(() => {
     const isChart = !!svg.closest(LIB) || (f.bars && f.bars.count >= 3) || f.slices >= 2 || (f.lines >= 1 && f.numbers >= 3)
     if (!isChart) continue
     const box = boxOf(svg)
-    charts.push({ sel: chartSel(svg), named: named(svg), alternative: alternative(svg, box), colours: f.colours, legend: legendOf(box), bars: f.bars, slices: f.slices })
+    charts.push({ sel: chartSel(svg), named: named(svg), alternative: alternative(svg, box), colours: f.colours, legend: legendOf(box), bars: f.bars, slices: f.slices, markColours: f.markColours, around: bgOf(svg) })
   }
   for (const c of document.querySelectorAll('canvas')) {
     if (charts.length >= 50) break
@@ -217,21 +219,21 @@ export const COLLECT_SOURCE = String.raw `(() => {
   const solidOn = (c, under) => (c && c.a > 0 ? (c.a < 1 && under ? over(c, under) : c) : null)
   const hexRgb = (h) => (h ? parse('rgb(' + [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join(',') + ')') : null)
   const aroundOf = (el) => (el.parentElement ? bgOf(el.parentElement) : '#ffffff')
-  const edgeFacts = (el, aroundHex) => {
+  const edgeFacts = (el, aroundHex, pseudo) => {
     const under = hexRgb(aroundHex)
     let best = null
     let bestRatio = 0
     const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4) }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b) }
     const ratioOf = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05) }
     for (const side of ['Top', 'Right', 'Bottom', 'Left']) {
-      const cs = getComputedStyle(el)
+      const cs = getComputedStyle(el, pseudo || null)
       if (!(parseFloat(cs['border' + side + 'Width']) >= 1) || cs['border' + side + 'Style'] === 'none' || cs['border' + side + 'Style'] === 'hidden') continue
       const c = solidOn(parse(cs['border' + side + 'Color']), under)
       if (!c) continue
       const r = under ? ratioOf(c, under) : 0
       if (!best || r > bestRatio) { best = c; bestRatio = r }
     }
-    const fill = solidOn(parse(getComputedStyle(el).backgroundColor), under)
+    const fill = solidOn(parse(getComputedStyle(el, pseudo || null).backgroundColor), under)
     // A fill the same as what is behind it sets nothing apart.
     return { edge: best ? toHex(best) : null, fill: fill && toHex(fill) !== aroundHex ? toHex(fill) : null }
   }
@@ -250,13 +252,42 @@ export const COLLECT_SOURCE = String.raw `(() => {
     }
     fields.push({ sel: sel(el), edge, fill, around })
   }
+  // Checkboxes, radios and switches (WCAG 1.4.11): the shape that shows the control, in the state it is in. The browser's own drawing is fine and not read (appearance auto); a control a team draws
+  // itself is read from the element, or, for a hidden input with a styled label, from the label's ::before. Like a field: its strongest border or its own fill, against what it sits on.
+  // A hidden input (the usual way to draw a custom box) is skipped by the main pass, so these are found on their own.
+  for (const el of document.querySelectorAll('input[type="checkbox"], input[type="radio"], [role="switch"], [role="checkbox"], [role="radio"]')) {
+    if (toggleEls.length >= 60) break
+    const kind = el.getAttribute('role') === 'switch' ? 'switch' : el.getAttribute('role') === 'radio' || (el.tagName === 'INPUT' && el.type === 'radio') ? 'radio' : 'checkbox'
+    toggleEls.push({ el, kind })
+  }
+  const toggles = []
+  for (const t of toggleEls) {
+    const el = t.el
+    const cs = getComputedStyle(el)
+    const input = el.tagName === 'INPUT'
+    const r = el.getBoundingClientRect()
+    const visible = r.width >= 10 && r.height >= 10 && shown(el) && parseFloat(cs.opacity) !== 0
+    const own = !input || cs.appearance === 'none' || cs.webkitAppearance === 'none'
+    let source = null
+    let pseudo
+    if (visible && own) source = el
+    else if (input && !visible) {
+      const label = el.labels && el.labels[0]
+      if (label) { const ps = getComputedStyle(label, '::before'); if (ps.content !== 'none' && parseFloat(ps.width) >= 10) { source = label; pseudo = '::before' } }
+    }
+    if (!source) continue
+    const around = aroundOf(source)
+    const f = edgeFacts(source, around, pseudo)
+    const on = input ? !!el.checked : el.getAttribute('aria-checked') === 'true' ? true : el.getAttribute('aria-checked') === 'false' ? false : null
+    toggles.push({ sel: sel(el), kind: t.kind, on, edge: f.edge, fill: f.fill, around })
+  }
   const focus = []
   const was = document.activeElement
   for (const el of focusEls) {
     const prior = el.style.getPropertyValue('transition')
     const priorPri = el.style.getPropertyPriority('transition')
     const before = getComputedStyle(el)
-    const b = { outline: before.outlineStyle + before.outlineWidth + before.outlineColor, shadow: before.boxShadow, border: before.borderTopColor + before.borderTopWidth }
+    const b = { outline: before.outlineStyle + before.outlineWidth + before.outlineColor, shadow: before.boxShadow, border: before.borderTopColor + before.borderTopWidth, bg: before.backgroundColor }
     el.style.setProperty('transition', 'none', 'important')
     try { el.focus({ preventScroll: true }) } catch (e) { continue }
     if (document.activeElement !== el) { el.style.removeProperty('transition'); if (prior) el.style.setProperty('transition', prior, priorPri); continue }
@@ -273,9 +304,16 @@ export const COLLECT_SOURCE = String.raw `(() => {
       if (c) ring = toHex(c)
     }
     if (!ring && !browserRing && (cs.borderTopColor + cs.borderTopWidth) !== b.border && parseFloat(cs.borderTopWidth) > 0) { const c = solidOn(parse(cs.borderTopColor), under); if (c) ring = toHex(c) }
+    // A change of background alone counts as a focus mark when it is a change you can see: the focused colour is read against the unfocused one.
+    let shift = null
+    if (!ring && !browserRing && cs.backgroundColor !== b.bg) {
+      const now = solidOn(parse(cs.backgroundColor), under)
+      const was0 = solidOn(parse(b.bg), under) || under
+      if (now && was0) { ring = toHex(now); shift = toHex(was0) }
+    }
     el.style.removeProperty('transition')
     if (prior) el.style.setProperty('transition', prior, priorPri)
-    if (!browserRing) focus.push({ sel: sel(el), ring, around })
+    if (!browserRing) focus.push({ sel: sel(el), ring, around: shift || around, ...(shift ? { change: true } : {}) })
     if (!el.getAttribute('style')) el.removeAttribute('style')
   }
   try { if (document.activeElement && document.activeElement !== was) document.activeElement.blur() } catch (e) { /* nothing to put back */ }
@@ -293,6 +331,7 @@ export const COLLECT_SOURCE = String.raw `(() => {
     truncated: truncated || texts.length > 800 || controls.length > 800,
     charts,
     fields: fields.slice(0, 60),
+    toggles: toggles.slice(0, 60),
     focus: focus.slice(0, 60),
   }
 })()`;
