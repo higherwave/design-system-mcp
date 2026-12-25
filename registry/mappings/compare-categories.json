@@ -69,13 +69,11 @@
     "sort": "The order of the rows passed in; a ghost Button beside the switch changes it and says the order that is on (\"Sorted by value\")"
   },
   "states": {
-    "default": "The chart, with a ContentSwitcher (Chart | Table) above it",
+    "default": "The chart, with a ContentSwitcher (Chart | Table) above it; keyboard route: the Table switch comes before the plot in tab order, and the Table view lists every value, so nothing the hover tooltips show is out of keyboard reach",
     "empty": "A short paragraph in place of the plot (\"No data for this period\"); the title and summary stay",
     "loading": "SkeletonPlaceholder the plot's size in place of the plot",
     "error": "InlineNotification (kind error, low contrast) in place of the plot, saying what could not load"
   },
-  "gaps": [
-    "Keyboard: the plot's points are not reached by Tab, so tooltips open on hover only; the Table view carries every value for keyboard and screen-reader users"
-  ],
+  "gaps": [],
   "confirmedBy": null
 }

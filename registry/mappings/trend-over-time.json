@@ -52,24 +52,21 @@
   ],
   "props": {
     "title": "Our own heading above the chart (role('heading-4')); the chart's own title option is left off so it is not said twice",
-    "summary": "A paragraph under the title, in role('body'); also the chart's accessible description",
+    "summary": "A paragraph under the title, in role('body'); also the chart's accessible description; when the chart has a target, the summary names it and its value, because the target's label shows on hover only",
     "units": "The value axis title, the tooltip value and the table headers (\"Health (score)\")",
     "series": "Rows are reshaped to Carbon Charts' long form ({ group: series name, key, value }); color.scale maps each series name to the chart token in its place (chart-1, chart-2...), passed as values because Carbon Charts writes colours as SVG attributes",
     "rows": "The plot's data and the DataTable under the \"Table\" switch",
     "asOf": "\"As of\" line under the summary, in role('label')",
     "x": "The bottom axis (scaleType labels), titled by the period",
     "target": "axes.left.thresholds: a dashed line at the value",
-    "targetLabel": "The threshold's label, shown in its tooltip on hover"
+    "targetLabel": "The threshold's label, shown in its tooltip on hover (the summary names the target too)"
   },
   "states": {
-    "default": "The chart, with a ContentSwitcher (Chart | Table) above it",
+    "default": "The chart, with a ContentSwitcher (Chart | Table) above it; keyboard route: the Table switch comes before the plot in tab order, and the Table view lists every value, so nothing the hover tooltips show is out of keyboard reach",
     "empty": "A short paragraph in place of the plot (\"No data for this period\"); the title and summary stay",
     "loading": "SkeletonPlaceholder the plot's size in place of the plot",
     "error": "InlineNotification (kind error, low contrast) in place of the plot, saying what could not load"
   },
-  "gaps": [
-    "Keyboard: the plot's points are not reached by Tab, so tooltips open on hover only; the Table view carries every value for keyboard and screen-reader users",
-    "The target's label shows on hover only, not on the line: name the target in the summary"
-  ],
+  "gaps": [],
   "confirmedBy": null
 }

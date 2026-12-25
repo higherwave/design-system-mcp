@@ -61,13 +61,11 @@
     "status": "color.scale from status-good, status-warning and status-bad by each part's status"
   },
   "states": {
-    "default": "The chart, with a ContentSwitcher (Chart | Table) above it",
+    "default": "The chart, with a ContentSwitcher (Chart | Table) above it; keyboard route: the Table switch comes before the plot in tab order, and the Table view lists every value, so nothing the hover tooltips show is out of keyboard reach",
     "empty": "A short paragraph in place of the plot (\"No data for this period\"); the title and summary stay",
     "loading": "SkeletonPlaceholder the plot's size in place of the plot",
     "error": "InlineNotification (kind error, low contrast) in place of the plot, saying what could not load"
   },
-  "gaps": [
-    "Keyboard: the slices are not reached by Tab, so tooltips open on hover only; the legend and the Table view say every part and its share"
-  ],
+  "gaps": [],
   "confirmedBy": null
 }
