@@ -19,6 +19,7 @@
   --destructive-foreground: #0a0a0a;
   --border: #ffffff1a;
   --input: #6b6b6b; /* shadcn: #ffffff26, 1.48:1 against the page */
+  --link: #e5e5e5; /* follows --primary */
   --ring: #d4d4d4; /* shadcn: #737373; its half-opacity halo was 1.85:1, now 3.9:1 */
 
   /* Charts: the same order as the light theme (each series keeps its colour), Tailwind's 500-600 steps for the dark page. Then the scales (light end high on a dark page) and status colours. */

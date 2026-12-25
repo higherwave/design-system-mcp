@@ -19,7 +19,7 @@ test('Carbon, as DTCG: every colour from Carbon\'s own names, nothing to fix', (
   assert.deepEqual(values(r), {
     background: '#ffffff', foreground: '#161616', primary: '#0f62fe', 'primary-foreground': '#ffffff', secondary: '#f4f4f4', 'secondary-foreground': '#161616',
     muted: '#f4f4f4', 'muted-foreground': '#525252', accent: '#e8e8e8', 'accent-foreground': '#161616', destructive: '#da1e28', 'destructive-foreground': '#ffffff',
-    border: '#c6c6c6', 'input-border': '#8d8d8d', ring: '#0f62fe',
+    border: '#c6c6c6', 'input-border': '#8d8d8d', ring: '#0f62fe', link: '#0f62fe',
     'font-sans': "'IBM Plex Sans', system-ui, -apple-system, BlinkMacSystemFont, '.SFNSText-Regular', sans-serif",
     radius: '8px', density: 'comfortable', 'font-size-base': '16', 'type-scale': '1.2', 'spacing-base': '4',
   })
@@ -36,7 +36,7 @@ test('shadcn, as Tailwind v4 CSS: OKLCH colours converted, the dark theme noted 
   assert.deepEqual(values(r), {
     background: '#ffffff', foreground: '#0a0a0a', primary: '#171717', 'primary-foreground': '#fafafa', secondary: '#f5f5f5', 'secondary-foreground': '#171717',
     muted: '#f5f5f5', 'muted-foreground': '#737373', accent: '#f5f5f5', 'accent-foreground': '#171717', destructive: '#e7000b', 'destructive-foreground': '#fafafa',
-    border: '#e5e5e5', 'input-border': '#e5e5e5', ring: '#a1a1a1',
+    border: '#e5e5e5', 'input-border': '#e5e5e5', ring: '#a1a1a1', link: '#171717',
     'font-sans': 'Inter, system-ui, sans-serif', radius: '10px', density: 'comfortable', 'font-size-base': '16', 'type-scale': '1.2', 'spacing-base': '4',
   })
   assert.ok(r.notes.includes('shadcn-neutral.css: another theme (.dark) is not imported; light values only for now'))

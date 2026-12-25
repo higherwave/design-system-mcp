@@ -48,6 +48,7 @@ export const CANDIDATES: Record<string, string[]> = {
   border: ['border', 'border-subtle-01', 'border-subtle', 'outline-variant', 'hairline'],
   'input-border': ['input', 'input-border', 'border-strong-01', 'border-strong', 'outline'],
   ring: ['ring', 'focus', 'focus-ring'],
+  link: ['link', 'link-primary', 'link-01', 'text-link', 'hyperlink'],
   'font-sans': ['font-sans', 'font-family-sans', 'font-family-sans-serif', 'font-text', 'font-body', 'font-family'],
   radius: ['radius', 'radius-md', 'border-radius', 'radius-lg'],
   'font-size-base': ['font-size-base', 'text-base', 'body-font-size', 'font-size-md'],
@@ -68,14 +69,14 @@ export const CANDIDATES: Record<string, string[]> = {
 /** When nothing goes by a usual name: which core token stands in. */
 const DERIVED: Record<string, string> = {
   'secondary-foreground': 'foreground', 'accent-foreground': 'foreground', 'destructive-foreground': 'primary-foreground',
-  secondary: 'muted', muted: 'secondary', accent: 'muted', 'input-border': 'border', ring: 'primary', border: 'input-border',
+  secondary: 'muted', muted: 'secondary', accent: 'muted', 'input-border': 'border', ring: 'primary', link: 'primary', border: 'input-border',
   'status-bad': 'destructive',
 }
 
 /** A surface must keep the foreground readable on it, and a secondary text colour readable on the background; a candidate that does not is the wrong kind of token. */
 const READABLE: Record<string, { against: string; min: number }> = {
   secondary: { against: 'foreground', min: 3 }, muted: { against: 'foreground', min: 3 }, accent: { against: 'foreground', min: 3 },
-  'muted-foreground': { against: 'background', min: 3 }, foreground: { against: 'background', min: 3 },
+  'muted-foreground': { against: 'background', min: 3 }, foreground: { against: 'background', min: 3 }, link: { against: 'background', min: 3 },
 }
 
 /** Prefixes set aside before matching names; a prefix most of a file's tokens share is set aside too. */

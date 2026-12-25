@@ -26,6 +26,7 @@
   --border: #e5e5e5;
   --input: #8a8a8a; /* shadcn: #e5e5e5, 1.26:1 against the page */
   --ring: #171717; /* shadcn: #a1a1a1; its half-opacity halo was 1.5:1, now 3.4:1 */
+  --link: #171717; /* text links: 4.5:1 on the page. shadcn has no link colour; this one follows --primary */
 
   /* Charts: Tailwind's 600-700 steps, ordered so neighbouring series stay apart for colour-blind readers (Harmonic checks them). shadcn ships five chart colours; two are under 3:1 and two look alike, so these replace them. Then the scales and status colours. */
   --chart-1: #2563eb;

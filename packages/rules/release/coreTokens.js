@@ -18,6 +18,7 @@ export const CORE_TOKENS = [
     color('border', '#e2e8f0'),
     color('input-border', '#7d8ba0'), // 3.46:1 on the background: a field's border must be seen (WCAG 1.4.11)
     color('ring', '#2563eb'),
+    color('link', '#2563eb'), // text links: 4.5:1 on the background (WCAG 1.4.3). A system with no link colour is read with its primary (importTokens)
     // Data visualization (chartColours.ts checks them). Defaults are Carbon's: its categorical order, blue sequential, red-cyan diverging
     // and support colours. Series take chart-1 to chart-8 in order.
     color('chart-1', '#6929c4'),
