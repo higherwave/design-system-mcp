@@ -25,6 +25,8 @@ import { isAbsolute, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { collect } from '@higherwave/design-rules';
 import { address, HarmonicError, refusal, runInfo } from './harmonic.js';
+// A plain string, not a function: a build tool may rewrite a function so that it fails inside the page.
+const DARK_CLASS = `(() => { const add = () => document.documentElement && document.documentElement.classList.add('dark'); add(); document.addEventListener('DOMContentLoaded', add) })()`;
 const PAGES_MAX = 25;
 const OPEN_MS = 30_000;
 const SIGN_IN = /(^|[\/?#=&_.-])(log-?in|sign-?in|sso|auth|authorize|oauth)([\/?#=&_.-]|$)/i;
@@ -98,6 +100,8 @@ export async function monitor(cwd, flags, env, fetchFn, launch = defaultLaunch(c
     const browser = await launch({ executablePath: config.browser ?? env.CHROME_PATH });
     try {
         const page = await browser.newPage();
+        // Stated, so the result never depends on the runner machine's own setting.
+        await page.emulateMediaFeatures?.([{ name: 'prefers-color-scheme', value: 'light' }]);
         if (config.login) {
             const file = isAbsolute(config.login) ? config.login : resolve(cwd, config.login);
             if (!existsSync(file))
@@ -126,11 +130,7 @@ export async function monitor(cwd, flags, env, fetchFn, launch = defaultLaunch(c
                 return darkPage;
             darkPage = await browser.newPage();
             await darkPage.emulateMediaFeatures?.([{ name: 'prefers-color-scheme', value: 'dark' }]);
-            await darkPage.evaluateOnNewDocument?.(() => {
-                const add = () => globalThis.document.documentElement?.classList.add('dark');
-                add();
-                globalThis.document.addEventListener('DOMContentLoaded', add);
-            });
+            await darkPage.evaluateOnNewDocument?.(DARK_CLASS);
             return darkPage;
         };
         for (const p of config.pages) {

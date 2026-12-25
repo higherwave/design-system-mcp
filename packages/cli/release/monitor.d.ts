@@ -16,7 +16,7 @@ export type BrowserPage = Readable & {
         name: string;
         value: string;
     }[]): Promise<unknown>;
-    evaluateOnNewDocument?(fn: () => void): Promise<unknown>;
+    evaluateOnNewDocument?(source: string): Promise<unknown>;
 };
 export type Browser = {
     newPage(): Promise<BrowserPage>;
