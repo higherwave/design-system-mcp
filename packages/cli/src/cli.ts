@@ -30,6 +30,7 @@ import { ConfigError, loadAppConfig, type AppConfig } from '@higherwave/design-r
 import { init, InitError } from './init.ts'
 import { compare, CompareError } from './compare.ts'
 import { handoff, HarmonicError, publish, pull, realExec, send, type Exec, type Fetch } from './harmonic.ts'
+import { monitor, type Launch } from './monitor.ts'
 
 export const DEFAULT_EXTENSIONS = ['.tsx', '.jsx', '.scss', '.css', '.html']
 
@@ -42,7 +43,7 @@ export type Result = { code: 0 | 1 | 2; out: string }
 
 class UsageError extends Error {}
 
-const USAGE = `Usage: design-rules <check|report|tokens|contrast|pack|import|init|pull|publish|handoff|compare> [args] [--pack <dir>] [--config <file>] [--json]
+const USAGE = `Usage: design-rules <check|report|monitor|tokens|contrast|pack|import|init|pull|publish|handoff|compare> [args] [--pack <dir>] [--config <file>] [--json]
   check [paths...]       page source under the paths (default: config "include", else src)
   tokens [theme.scss]    the token registry against the stylesheet (default: config "theme")
   contrast [theme.scss]  the colour pairs against the stylesheet (default: config "theme")
@@ -52,6 +53,8 @@ const USAGE = `Usage: design-rules <check|report|tokens|contrast|pack|import|ini
                            --map <core>=<--token>  --set <core>=<value>  --out <file> (default harmonic-import.json)
   init [paths...]        set this repo up for the checks (safe to run again): config, .mcp.json, a CLAUDE.md block, a CI workflow;
                            --pack <dir> (default design-rules/pack, the committed release)  --theme <file>  --node <version>
+  monitor                open the signed-in pages in design-rules.monitor.json with your own login script and a read-only test account, read them, and send
+                           what was read (no words, no addresses) to Harmonic; --dry-run sends nothing; --monitor <file> names another file
   pull                   download this workspace's rule pack from Harmonic into the pack folder, to commit
                            needs DESIGN_RULES_TOKEN (a repo token) and HARMONIC_URL (or --url)
   report [paths...]      check, then send the results (no code) to Harmonic when DESIGN_RULES_TOKEN is set;
@@ -70,7 +73,7 @@ const USAGE = `Usage: design-rules <check|report|tokens|contrast|pack|import|ini
                            needs HARMONIC_PUBLISH_TOKEN and HARMONIC_URL`
 
 const REPEATABLE = ['--tokens', '--map', '--set']
-const VALUED = ['--pack', '--config', '--package', '--folder', '--import-base', '--out', '--theme', '--node', '--url', '--branch', '--commit', '--pr', '--name', '--design', '--note', '--harmonic-version', '--add-version', '--source', '--dir', '--base', '--threshold']
+const VALUED = ['--pack', '--config', '--package', '--folder', '--import-base', '--out', '--theme', '--node', '--url', '--branch', '--commit', '--pr', '--monitor', '--name', '--design', '--note', '--harmonic-version', '--add-version', '--source', '--dir', '--base', '--threshold']
 
 function parseArgs(argv: string[]) {
   const flags: Record<string, string | true> = {}
@@ -78,7 +81,7 @@ function parseArgs(argv: string[]) {
   const rest: string[] = []
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]
-    if (a === '--json' || a === '--help' || a === '-h' || a === '--no-check' || a === '--no-pr' || a === '--draft') flags[a.replace(/^-+/, '')] = true
+    if (a === '--json' || a === '--help' || a === '-h' || a === '--no-check' || a === '--no-pr' || a === '--draft' || a === '--dry-run') flags[a.replace(/^-+/, '')] = true
     else if (VALUED.includes(a) || REPEATABLE.includes(a)) {
       if (!argv[i + 1] || argv[i + 1].startsWith('--')) throw new UsageError(`${a} needs a value`)
       if (REPEATABLE.includes(a)) (lists[a.slice(2)] ??= []).push(argv[++i])
@@ -281,7 +284,7 @@ function check(pack: Pack, config: Config, root: string, cwd: string, args: stri
  * Runs one command, including the two that talk to Harmonic (pull, report). Like run(), it never exits or prints. env and fetch are passed in so the
  * commands can be tested without a network.
  */
-export async function runAsync(argv: string[], cwd = process.cwd(), env: Record<string, string | undefined> = process.env, fetchFn: Fetch = globalThis.fetch as unknown as Fetch, exec: Exec = realExec): Promise<Result> {
+export async function runAsync(argv: string[], cwd = process.cwd(), env: Record<string, string | undefined> = process.env, fetchFn: Fetch = globalThis.fetch as unknown as Fetch, exec: Exec = realExec, launch?: Launch): Promise<Result> {
   let parsed: ReturnType<typeof parseArgs>
   try { parsed = parseArgs(argv) } catch { return run(argv, cwd) }
   const { flags, command } = parsed
@@ -305,6 +308,14 @@ export async function runAsync(argv: string[], cwd = process.cwd(), env: Record<
   if (command === 'handoff') {
     try {
       return await handoff(cwd, parsed.args[0], flags, env, fetchFn, exec)
+    } catch (e) {
+      if (e instanceof HarmonicError) return { code: 2, out: `design-rules: ${e.message}` }
+      return { code: 2, out: `design-rules: could not reach Harmonic: ${(e as Error).message}` }
+    }
+  }
+  if (command === 'monitor') {
+    try {
+      return await monitor(cwd, flags, env, fetchFn, launch)
     } catch (e) {
       if (e instanceof HarmonicError) return { code: 2, out: `design-rules: ${e.message}` }
       return { code: 2, out: `design-rules: could not reach Harmonic: ${(e as Error).message}` }

@@ -11,6 +11,12 @@ export type Fetch = (url: string, init?: {
 type Env = Record<string, string | undefined>;
 export declare class HarmonicError extends Error {
 }
+export declare function address(flags: Record<string, string | true>, env: Env): string;
+/** What Harmonic answered when it refused, in its own words when it gave them. */
+export declare function refusal(res: {
+    status: number;
+    text(): Promise<string>;
+}): Promise<string>;
 export declare function pull(cwd: string, flags: Record<string, string | true>, env: Env, fetchFn: Fetch): Promise<Result>;
 /** Where the run happened: flags first, then GitHub Actions' own settings and event. */
 export declare function runInfo(flags: Record<string, string | true>, env: Env): {

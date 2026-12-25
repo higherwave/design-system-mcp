@@ -21,7 +21,7 @@ type Env = Record<string, string | undefined>
 
 export class HarmonicError extends Error {}
 
-function address(flags: Record<string, string | true>, env: Env): string {
+export function address(flags: Record<string, string | true>, env: Env): string {
   const url = (typeof flags.url === 'string' ? flags.url : env.HARMONIC_URL)?.replace(/\/+$/, '')
   if (!url) throw new HarmonicError('no Harmonic address: set HARMONIC_URL or pass --url')
   if (!/^https:\/\//.test(url) && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(url)) throw new HarmonicError('the Harmonic address must start with https://')
@@ -29,7 +29,7 @@ function address(flags: Record<string, string | true>, env: Env): string {
 }
 
 /** What Harmonic answered when it refused, in its own words when it gave them. */
-async function refusal(res: { status: number; text(): Promise<string> }): Promise<string> {
+export async function refusal(res: { status: number; text(): Promise<string> }): Promise<string> {
   const body = await res.text().catch(() => '')
   try {
     const msg = JSON.parse(body)?.error?.message

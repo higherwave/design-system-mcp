@@ -16,7 +16,7 @@ import { verifyPack, writePack } from '@higherwave/design-rules/pack';
 import { loadAppConfig } from '@higherwave/design-rules/config';
 export class HarmonicError extends Error {
 }
-function address(flags, env) {
+export function address(flags, env) {
     const url = (typeof flags.url === 'string' ? flags.url : env.HARMONIC_URL)?.replace(/\/+$/, '');
     if (!url)
         throw new HarmonicError('no Harmonic address: set HARMONIC_URL or pass --url');
@@ -25,7 +25,7 @@ function address(flags, env) {
     return url;
 }
 /** What Harmonic answered when it refused, in its own words when it gave them. */
-async function refusal(res) {
+export async function refusal(res) {
     const body = await res.text().catch(() => '');
     try {
         const msg = JSON.parse(body)?.error?.message;

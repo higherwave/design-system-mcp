@@ -2,6 +2,7 @@ export * from './source.js';
 export * from './tokens.js';
 export * from './contrast.js';
 export * from './rendered.js';
+export { COLLECT_SOURCE, collect, type Readable } from './collect.js';
 export * from './ruleSet.js';
 export * from './slots.js';
 export * from './starterSlots.js';

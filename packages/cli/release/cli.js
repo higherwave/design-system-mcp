@@ -30,10 +30,11 @@ import { ConfigError, loadAppConfig } from '@higherwave/design-rules/config';
 import { init, InitError } from './init.js';
 import { compare, CompareError } from './compare.js';
 import { handoff, HarmonicError, publish, pull, realExec, send } from './harmonic.js';
+import { monitor } from './monitor.js';
 export const DEFAULT_EXTENSIONS = ['.tsx', '.jsx', '.scss', '.css', '.html'];
 class UsageError extends Error {
 }
-const USAGE = `Usage: design-rules <check|report|tokens|contrast|pack|import|init|pull|publish|handoff|compare> [args] [--pack <dir>] [--config <file>] [--json]
+const USAGE = `Usage: design-rules <check|report|monitor|tokens|contrast|pack|import|init|pull|publish|handoff|compare> [args] [--pack <dir>] [--config <file>] [--json]
   check [paths...]       page source under the paths (default: config "include", else src)
   tokens [theme.scss]    the token registry against the stylesheet (default: config "theme")
   contrast [theme.scss]  the colour pairs against the stylesheet (default: config "theme")
@@ -43,6 +44,8 @@ const USAGE = `Usage: design-rules <check|report|tokens|contrast|pack|import|ini
                            --map <core>=<--token>  --set <core>=<value>  --out <file> (default harmonic-import.json)
   init [paths...]        set this repo up for the checks (safe to run again): config, .mcp.json, a CLAUDE.md block, a CI workflow;
                            --pack <dir> (default design-rules/pack, the committed release)  --theme <file>  --node <version>
+  monitor                open the signed-in pages in design-rules.monitor.json with your own login script and a read-only test account, read them, and send
+                           what was read (no words, no addresses) to Harmonic; --dry-run sends nothing; --monitor <file> names another file
   pull                   download this workspace's rule pack from Harmonic into the pack folder, to commit
                            needs DESIGN_RULES_TOKEN (a repo token) and HARMONIC_URL (or --url)
   report [paths...]      check, then send the results (no code) to Harmonic when DESIGN_RULES_TOKEN is set;
@@ -60,14 +63,14 @@ const USAGE = `Usage: design-rules <check|report|tokens|contrast|pack|import|ini
                            --branch <name>  --dir <folder>  --base <branch>  --draft  --no-pr  --url <address>
                            needs HARMONIC_PUBLISH_TOKEN and HARMONIC_URL`;
 const REPEATABLE = ['--tokens', '--map', '--set'];
-const VALUED = ['--pack', '--config', '--package', '--folder', '--import-base', '--out', '--theme', '--node', '--url', '--branch', '--commit', '--pr', '--name', '--design', '--note', '--harmonic-version', '--add-version', '--source', '--dir', '--base', '--threshold'];
+const VALUED = ['--pack', '--config', '--package', '--folder', '--import-base', '--out', '--theme', '--node', '--url', '--branch', '--commit', '--pr', '--monitor', '--name', '--design', '--note', '--harmonic-version', '--add-version', '--source', '--dir', '--base', '--threshold'];
 function parseArgs(argv) {
     const flags = {};
     const lists = {};
     const rest = [];
     for (let i = 0; i < argv.length; i++) {
         const a = argv[i];
-        if (a === '--json' || a === '--help' || a === '-h' || a === '--no-check' || a === '--no-pr' || a === '--draft')
+        if (a === '--json' || a === '--help' || a === '-h' || a === '--no-check' || a === '--no-pr' || a === '--draft' || a === '--dry-run')
             flags[a.replace(/^-+/, '')] = true;
         else if (VALUED.includes(a) || REPEATABLE.includes(a)) {
             if (!argv[i + 1] || argv[i + 1].startsWith('--'))
@@ -297,7 +300,7 @@ function check(pack, config, root, cwd, args, json, about, header) {
  * Runs one command, including the two that talk to Harmonic (pull, report). Like run(), it never exits or prints. env and fetch are passed in so the
  * commands can be tested without a network.
  */
-export async function runAsync(argv, cwd = process.cwd(), env = process.env, fetchFn = globalThis.fetch, exec = realExec) {
+export async function runAsync(argv, cwd = process.cwd(), env = process.env, fetchFn = globalThis.fetch, exec = realExec, launch) {
     let parsed;
     try {
         parsed = parseArgs(argv);
@@ -331,6 +334,16 @@ export async function runAsync(argv, cwd = process.cwd(), env = process.env, fet
     if (command === 'handoff') {
         try {
             return await handoff(cwd, parsed.args[0], flags, env, fetchFn, exec);
+        }
+        catch (e) {
+            if (e instanceof HarmonicError)
+                return { code: 2, out: `design-rules: ${e.message}` };
+            return { code: 2, out: `design-rules: could not reach Harmonic: ${e.message}` };
+        }
+    }
+    if (command === 'monitor') {
+        try {
+            return await monitor(cwd, flags, env, fetchFn, launch);
         }
         catch (e) {
             if (e instanceof HarmonicError)
