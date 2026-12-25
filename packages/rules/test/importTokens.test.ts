@@ -28,7 +28,7 @@ test('Carbon, as DTCG: every colour from Carbon\'s own names, nothing to fix', (
   assert.ok(r.notes.some((n) => n.startsWith("Not in these files, so Harmonic's defaults are used: radius")))
 })
 
-test('shadcn, as Tailwind v4 CSS: OKLCH colours converted, the dark theme noted and left out', () => {
+test('shadcn, as Tailwind v4 CSS: OKLCH colours converted, the dark theme read apart', () => {
   const r = importTokens([fixture('shadcn-neutral.css')])
   assert.deepEqual(r.formats, ['tailwind'])
   assert.deepEqual(r.problems, [])
@@ -39,7 +39,15 @@ test('shadcn, as Tailwind v4 CSS: OKLCH colours converted, the dark theme noted 
     border: '#e5e5e5', 'input-border': '#e5e5e5', ring: '#a1a1a1', link: '#171717',
     'font-sans': 'Inter, system-ui, sans-serif', radius: '10px', density: 'comfortable', 'font-size-base': '16', 'type-scale': '1.2', 'spacing-base': '4',
   })
-  assert.ok(r.notes.includes('shadcn-neutral.css: another theme (.dark) is not imported; light values only for now'))
+  // The .dark block is read as the dark theme, and the light values stay as they were.
+  assert.ok(Object.keys(r.dark).length > 5, 'the .dark block gives dark colours')
+  assert.equal(r.dark.background.value, '#0a0a0a')
+  assert.ok(r.notes.some((n) => n.startsWith('Dark theme: ')))
+  const light = importTokens([{ name: 'a.css', text: ':root { --background: #ffffff; --primary: #112233; }' }])
+  assert.deepEqual(light.dark, {}, 'no dark block, no dark theme')
+  const media = importTokens([{ name: 'b.css', text: ':root { --background: #ffffff; } @media (prefers-color-scheme: dark) { :root { --background: #101010; } }' }])
+  assert.equal(media.core.background.value, '#ffffff', 'a dark media query never changes the light theme')
+  assert.equal(media.dark.background.value, '#101010')
 })
 
 test('Signal Flow, its stylesheet plus the file that points Carbon\'s names at it: complete with no mapping declared', (t) => {

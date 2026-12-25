@@ -18,6 +18,8 @@ export type TokenImport = {
     problems: string[];
     /** What a person should know but need not fix (defaults used, a dark theme left out, a translucent colour flattened). */
     notes: string[];
+    /** The dark theme's colours, only those the sources set for it (a .dark block, a dark media query). Empty when the sources have none. */
+    dark: Record<string, CoreValue>;
 };
 /** Usual names for each core token, most specific first. Matched against source names after their prefix (--cds-, --at-, color.) is set aside. */
 export declare const CANDIDATES: Record<string, string[]>;

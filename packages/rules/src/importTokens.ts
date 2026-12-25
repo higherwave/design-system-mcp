@@ -29,6 +29,8 @@ export type TokenImport = {
   problems: string[]
   /** What a person should know but need not fix (defaults used, a dark theme left out, a translucent colour flattened). */
   notes: string[]
+  /** The dark theme's colours, only those the sources set for it (a .dark block, a dark media query). Empty when the sources have none. */
+  dark: Record<string, CoreValue>
 }
 
 /** Usual names for each core token, most specific first. Matched against source names after their prefix (--cds-, --at-, color.) is set aside. */
@@ -92,38 +94,41 @@ export function detectFormat(source: TokenSource): TokenFormat | { problem: stri
   return { problem: `${source.name}: not DTCG JSON, CSS variables or a Tailwind v4 @theme` }
 }
 
-type Raw = { name: string; value: string; file: string }
+type Raw = { name: string; value: string; file: string; dark?: boolean }
 
-/** Custom properties from a stylesheet: those in :root, html, :host, @theme and SCSS mixins. Another theme's block (.dark, a dark media query) is noted, not read. */
+/** Custom properties from a stylesheet: those in :root, html, :host, @theme and SCSS mixins. A dark block (.dark, [data-theme=dark], a dark media query) is read apart, as the dark theme. */
 function readCss(source: TokenSource, notes: string[]): Raw[] {
   const text = source.text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:"'])\/\/[^\n]*/g, '$1')
   const out: Raw[] = []
-  const stack: { selector: string; read: boolean }[] = []
+  const stack: { selector: string; read: boolean; dark: boolean }[] = []
   let buffer = ''
   const alternates = new Set<string>()
+  void alternates
   for (const ch of text) {
     if (ch === '{') {
       const selector = buffer.trim().split(/[;}]/).pop()!.trim()
       const themeBlock = /^(:root|html|:host|body)\b|^@theme\b|^@mixin\b|^:root\s*,/.test(selector)
       const alternate = /\bdark\b/i.test(selector) // .dark, [data-theme='dark'], (prefers-color-scheme: dark)
+      const inDark = alternate || stack.some((x) => x.dark)
+      // Dark values live in .dark / [data-theme=dark] blocks, or in :root inside a dark media query.
+      const darkRead = inDark && (alternate ? !/^@media/.test(selector) : themeBlock) && !/^@media/.test(selector)
       if (alternate) alternates.add(selector.replace(/\s+/g, ' '))
-      stack.push({ selector, read: !alternate && themeBlock })
+      stack.push({ selector, read: inDark ? darkRead : themeBlock, dark: inDark })
       buffer = ''
     } else if (ch === '}') {
-      flushDecls(buffer, stack[stack.length - 1]?.read ?? false)
+      flushDecls(buffer, stack[stack.length - 1]?.read ?? false, stack[stack.length - 1]?.dark ?? false)
       stack.pop()
       buffer = ''
     } else if (ch === ';') {
-      flushDecls(buffer + ';', stack[stack.length - 1]?.read ?? false)
+      flushDecls(buffer + ';', stack[stack.length - 1]?.read ?? false, stack[stack.length - 1]?.dark ?? false)
       buffer = ''
     } else buffer += ch
   }
-  function flushDecls(chunk: string, read: boolean) {
+  function flushDecls(chunk: string, read: boolean, dark: boolean) {
     if (!read) return
     const m = chunk.trim().match(/^(--[A-Za-z0-9_-]+)\s*:\s*([\s\S]*?);?$/)
-    if (m) out.push({ name: m[1].slice(2), value: m[2].trim().replace(/\s+/g, ' '), file: source.name })
+    if (m) out.push({ name: m[1].slice(2), value: m[2].trim().replace(/\s+/g, ' '), file: source.name, ...(dark ? { dark: true } : {}) })
   }
-  for (const a of alternates) notes.push(`${source.name}: another theme (${a}) is not imported; light values only for now`)
   return out
 }
 
@@ -174,9 +179,10 @@ export function importTokens(sources: TokenSource[], options: { map?: Record<str
     if (!formats.includes(f)) formats.push(f)
     raws.push(...(f === 'dtcg' ? readDtcg(s, problems) : readCss(s, notes)))
   }
-  // Later definitions win, as in a browser.
+  // Later definitions win, as in a browser. The dark theme's are kept apart.
   const defs = new Map<string, Raw>()
-  for (const r of raws) defs.set(kebab(r.name), { ...r, name: kebab(r.name) })
+  const darkDefs = new Map<string, Raw>()
+  for (const r of raws) (r.dark ? darkDefs : defs).set(kebab(r.name), { ...r, name: kebab(r.name) })
 
   // A prefix that most names share (--at-, --brand-) is set aside like the known ones.
   const firsts = new Map<string, number>()
@@ -245,7 +251,31 @@ export function importTokens(sources: TokenSource[], options: { map?: Record<str
   const chartDefaults = order.filter((id) => core[id].how === 'default' && isChart(id))
   if (chartDefaults.length) notes.push(`Chart colours not in these files, so Harmonic's default ones are used: ${chartDefaults.join(', ')}`)
   for (const [id, v] of Object.entries(core)) if (v.note) notes.push(`${id}: ${v.note}`)
-  return { formats, read: defs.size, core: Object.fromEntries(CORE_TOKENS.map((t) => [t.id, core[t.id]])), problems, notes }
+  // The dark theme: colours only, and only where the sources set a dark value (a name redefined in a dark block). A var() in a dark block follows the dark layer first, then the light one.
+  const dark: Record<string, CoreValue> = {}
+  if (darkDefs.size) {
+    const resolveDark = (name: string, seen: string[] = []): string | null => {
+      const d = darkDefs.get(name) ?? defs.get(name)
+      if (!d || seen.includes(name)) return null
+      const m = d.value.match(/^var\(\s*--([A-Za-z0-9_-]+)\s*(?:,\s*([\s\S]+))?\)$/)
+      if (!m) return d.value
+      return resolveDark(kebab(m[1]), [...seen, name]) ?? (m[2]?.trim() ?? null)
+    }
+    for (const id of order) {
+      const token = byId.get(id)!
+      if (token.type !== 'color') continue
+      const names = [options.map?.[id] ? kebab(options.map[id].replace(/^--/, '')) : null, ...(CANDIDATES[id] ?? []).flatMap((c) => [c, ...(byBare.get(c) ?? []), ...[...darkDefs.keys()].filter((k) => bare(k) === c)])].filter((n): n is string => !!n)
+      for (const name of [...new Set(names)].filter((n) => darkDefs.has(n))) {
+        const value = resolveDark(name)
+        const v = value === null ? null : convert(token, value, dark.background?.value ?? '#000000')
+        if (!v) continue
+        dark[id] = { value: v.value, how: options.map?.[id] ? 'mapped' : 'found', from: `--${name}`, ...(v.note ? { note: v.note } : {}) }
+        break
+      }
+    }
+    notes.push(Object.keys(dark).length ? `Dark theme: ${Object.keys(dark).length} colours set by the files (${Object.keys(dark).join(', ')}); the rest use Harmonic's dark defaults` : 'The files have a dark theme, but none of its names match a core token; Harmonic\'s dark defaults are used')
+  }
+  return { formats, read: defs.size, core: Object.fromEntries(CORE_TOKENS.map((t) => [t.id, core[t.id]])), problems, notes, dark }
 }
 
 /** A raw value as the core token's type wants it, or null when it is not that kind of value. */
