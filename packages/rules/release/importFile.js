@@ -29,7 +29,7 @@ export function buildImportFile(input) {
     const inventories = input.inventories ?? [];
     return {
         harmonicImport: IMPORT_FILE_FORMAT,
-        tokens: input.tokens ? { files: input.tokens.files, formats: input.tokens.result.formats, read: input.tokens.result.read, core: input.tokens.result.core, problems: input.tokens.result.problems, notes: input.tokens.result.notes } : null,
+        tokens: input.tokens ? { files: input.tokens.files, formats: input.tokens.result.formats, read: input.tokens.result.read, core: input.tokens.result.core, ...(Object.keys(input.tokens.result.dark).length ? { dark: input.tokens.result.dark } : {}), problems: input.tokens.result.problems, notes: input.tokens.result.notes } : null,
         components: inventories.map((i) => ({ source: i.source, from: i.from, items: i.components.map(({ name, import: from, kind, status }) => ({ name, import: from, kind, status })), problems: i.problems })),
         system: recogniseSystem(inventories),
     };
@@ -83,9 +83,26 @@ export function readImportFile(data) {
                 return bad(`tokens.core.${id}.note is not a sentence`);
             core[id] = { value: v.value, how: v.how, from: v.from, ...(v.note ? { note: v.note } : {}) };
         }
+        let dark;
+        if (t.dark !== undefined) {
+            if (!isObject(t.dark))
+                return bad('tokens.dark must be an object');
+            dark = {};
+            for (const [id, v] of Object.entries(t.dark)) {
+                if (!known.has(id))
+                    return bad(`tokens.dark names ${id}, which is not a core token`);
+                if (!isObject(v) || typeof v.value !== 'string' || !VALUE.test(v.value) || !HOWS.includes(v.how))
+                    return bad(`tokens.dark.${id} is not a plain token value`);
+                if (v.from !== null && (typeof v.from !== 'string' || !TOKEN_NAME.test(v.from)))
+                    return bad(`tokens.dark.${id}.from is not a token name`);
+                if (v.note !== undefined && !sentences([v.note]))
+                    return bad(`tokens.dark.${id}.note is not a sentence`);
+                dark[id] = { value: v.value, how: v.how, from: v.from, ...(v.note ? { note: v.note } : {}) };
+            }
+        }
         if (!sentences(t.problems) || !sentences(t.notes))
             return bad('tokens.problems and tokens.notes must be lists of sentences');
-        tokens = { files: t.files, formats: t.formats, read: t.read, core, problems: t.problems, notes: t.notes };
+        tokens = { files: t.files, formats: t.formats, read: t.read, core, ...(dark ? { dark } : {}), problems: t.problems, notes: t.notes };
     }
     if (!Array.isArray(data.components) || data.components.length > LIMITS.inventories)
         return bad(`components must be a list of at most ${LIMITS.inventories} packages or folders`);

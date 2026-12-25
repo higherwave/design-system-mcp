@@ -16,6 +16,7 @@ export type ImportFile = {
         formats: TokenFormat[];
         read: number;
         core: Record<string, CoreValue>;
+        dark?: Record<string, CoreValue>;
         problems: string[];
         notes: string[];
     } | null;

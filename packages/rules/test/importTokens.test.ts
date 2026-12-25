@@ -158,3 +158,15 @@ test('chart colours: shadcn\'s own five are caught (two under 3:1, two that look
   assert.deepEqual(checks.filter((c) => !c.pass && c.level === 'error'), [])
   assert.deepEqual(checks.filter((c) => !c.pass).map((c) => c.id), ['series-cvd-target', 'series-lightness', 'series-chroma', 'status-cvd'])
 })
+
+test('the import file carries the dark theme and reads it strictly', async () => {
+  const { buildImportFile, readImportFile } = await import('../src/importFile.ts')
+  const result = importTokens([{ name: 'b.css', text: ':root { --background: #ffffff; } .dark { --background: #101010; }' }])
+  const file = buildImportFile({ tokens: { files: ['b.css'], result } })
+  assert.equal(file.tokens?.dark?.background.value, '#101010')
+  const back = readImportFile(JSON.parse(JSON.stringify(file)))
+  assert.equal(back.file?.tokens?.dark?.background.value, '#101010')
+  const bad = JSON.parse(JSON.stringify(file))
+  bad.tokens.dark.nonsense = { value: '#000000', how: 'found', from: null }
+  assert.equal(readImportFile(bad).file, null)
+})
