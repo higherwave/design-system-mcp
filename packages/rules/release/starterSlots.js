@@ -192,17 +192,6 @@ export const STARTER_SLOTS = [
         states: ['default', 'error', 'saving', 'disabled'],
         a11y: ['Every field has a visible label', 'An error is tied to its field and announced', 'Required is said in words, not only by an asterisk'],
     },
-    // Collaborate and administer
-    {
-        id: 'people-and-roles', group: 'collaborate-and-administer', job: 'Who has access and with what role',
-        props: {
-            people: { type: 'list', required: true, description: 'The people', of: { id: text('Stable id', true), name: text('Name', true), email: text('Email'), role: text('Role id', true) } },
-            roles: { type: 'list', required: true, description: 'Roles people can have', of: { id: text('Stable id', true), label: text('Role name', true) } },
-            invite: action('Invite someone'),
-        },
-        states: ['default', 'empty', 'loading', 'many'],
-        a11y: ['Each role control is labelled with the person\'s name', 'A role change is confirmed in words'],
-    },
     // States every page needs
     {
         id: 'empty-state', group: 'states', job: 'Explain why nothing is here and what to do',
