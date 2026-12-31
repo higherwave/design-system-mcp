@@ -10,6 +10,14 @@
       "import": "src/pages/project/ProjectHeader"
     },
     {
+      "name": "ItemHeader",
+      "import": "src/shell/ItemHeader"
+    },
+    {
+      "name": "BackLink",
+      "import": "src/shell/ItemHeader"
+    },
+    {
       "name": "Button",
       "import": "@carbon/react"
     },
@@ -20,15 +28,15 @@
   ],
   "props": {
     "title": "title: the page's one h1",
-    "description": "description: one line under the title",
+    "description": "description: one line under the title (ItemHeader summary)",
     "tabs": "PageHero tabs: links to the sections of one area, along the bottom of the region; id -> to, label -> label, active for the one showing. Switching views of the same content is Carbon Tabs under the region, not these",
     "selectedTab": "the tab whose active is true",
-    "primaryAction": "Button kind=\"primary\" at the right of the title (PageHero children, ProjectHeader actions)",
+    "primaryAction": "Button kind=\"primary\" at the right of the title (PageHero children, ProjectHeader actions), or last in ItemHeader actions",
     "ranges": "Dropdown labelled \"Time range\" at the right of the title; it applies to every chart and figure on the page",
     "selectedRange": "The Dropdown's selectedItem"
   },
   "states": {
-    "default": "A main screen: PageHero variant=\"wave\" (the shared rings picture, one height on every page). A step inside a project: ProjectHeader, which also holds Save and its state where the step saves"
+    "default": "A main screen: PageHero variant=\"wave\" (the shared rings picture, one height on every page). A step inside a project: ProjectHeader, which also holds Save and its state where the step saves. One item's own page: BackLink to its list, then ItemHeader (what kind of item, title, summary, then its facts and buttons)"
   },
   "gaps": [],
   "confirmedBy": null
