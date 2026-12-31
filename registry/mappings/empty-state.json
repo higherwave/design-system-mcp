@@ -4,15 +4,19 @@
     {
       "name": "EmptyState",
       "import": "src/components/EmptyState"
+    },
+    {
+      "name": "EmptyNote",
+      "import": "src/components/EmptyState"
     }
   ],
   "props": {
     "title": "title (EmptyState sets it as a heading, level 2 by default; pass the level under the page's own heading)",
     "message": "message",
-    "action": "action, with onAction"
+    "action": "action as { label, onClick }; EmptyNote takes none"
   },
   "states": {
-    "default": "Heading, message and button, centred in the space the content would fill"
+    "default": "Two sizes. An empty page: EmptyState, a heading, one sentence and at most one button, centred in the space the content would fill. An empty part of a page (a list in a section, a search that matched nothing): EmptyNote, one line with no heading or button"
   },
   "gaps": [],
   "confirmedBy": null
