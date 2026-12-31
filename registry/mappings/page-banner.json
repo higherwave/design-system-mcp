@@ -2,19 +2,23 @@
   "slot": "page-banner",
   "components": [
     {
+      "name": "PageBanner",
+      "import": "src/shell/PageBanner"
+    },
+    {
       "name": "ActionableNotification",
       "import": "@carbon/react"
     }
   ],
   "props": {
-    "kind": "kind (info, success, warning, error: the same words)",
+    "kind": "kind (info, success, warning, error: the same words); error is announced as an alert, the rest as status",
     "title": "title",
-    "message": "subtitle",
-    "action": "actionButtonLabel, with onActionButtonClick",
-    "dismissible": "hideCloseButton = not dismissible"
+    "message": "message",
+    "action": "action as { label, onClick }",
+    "dismissible": "give onDismiss (and dismissLabel); without it there is no close button"
   },
   "states": {
-    "default": "ActionableNotification inline lowContrast at the top of the page content"
+    "default": "PageBanner at the top of the page content. A problem that concerns the whole app (a script error, the AI budget) is the same component fixed above the app header: give onHeight so what is below moves down"
   },
   "gaps": [],
   "confirmedBy": null

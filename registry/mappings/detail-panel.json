@@ -12,7 +12,7 @@
     "closeLabel": "closeLabel (names the close button; default \"Close\")"
   },
   "states": {
-    "open": "RightPanel open: a passive Carbon Modal at the side, focus inside",
+    "open": "RightPanel open: a passive Carbon Modal at the side, focus inside. The quick-reference drawer (a link to something not in view) is this panel",
     "closed": "RightPanel open={false}; focus goes back to what opened it"
   },
   "gaps": [],

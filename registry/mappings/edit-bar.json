@@ -12,6 +12,14 @@
     {
       "name": "InlineNotification",
       "import": "@carbon/react"
+    },
+    {
+      "name": "SaveControls",
+      "import": "src/pages/project/SaveBar"
+    },
+    {
+      "name": "SaveAlerts",
+      "import": "src/pages/project/SaveBar"
     }
   ],
   "props": {
@@ -21,9 +29,9 @@
     "error": "InlineNotification kind=\"error\" lowContrast, subtitle = the error"
   },
   "states": {
-    "dirty": "The bar with Save and Cancel enabled",
+    "dirty": "The bar with Save and Cancel enabled. On a page that saves as a whole, in the title region instead: SaveControls (Save, with \"Unsaved changes\" under it; no Cancel)",
     "saving": "InlineLoading description=\"Saving\" in place of Save; Cancel disabled",
-    "error": "InlineNotification kind=\"error\" under the bar; Save enabled to try again"
+    "error": "InlineNotification kind=\"error\" under the bar; Save enabled to try again. With SaveControls, SaveAlerts under the title row says what went wrong and, after someone else's save, offers to reload or overwrite"
   },
   "gaps": [],
   "confirmedBy": null
