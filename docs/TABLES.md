@@ -11,7 +11,7 @@ is not Carbon writes the same rules against its own table; the rules below are t
 ## The look
 
 - **Frame.** A hairline outline and the large radius, on the canvas colour. A table already inside a card or panel takes no second outline (`bare`).
-- **Header.** No filled band: quiet labels in the `eyebrow` type role, sentence case, over one hairline.
+- **Header.** No filled band: quiet labels in the `eyebrow` type role, sentence case, over one hairline. A sortable header looks the same, with its arrow after the label and the ink colour when it is the sorted one.
 - **Rows.** One hairline between rows, none at the edges. Body text in `body-md`; the first column names the row (weight 500); a quiet cell (a time, a detail) is the muted ink.
 - **Row height.** Every row is the same height: room for two lines of text and the padding (3.75rem). Text past two lines is cut with an ellipsis, and the element carries a `title` with the full text; a row never grows to fit it. A table whose cells stack two small tags (Themes) uses the taller standard row (4.75rem) for all its rows. Dense tables (an audit log) use the compact row (2.5rem).
 - **Hover.** The row under the pointer takes a quiet ground (`surface-hover`). A selected row, and an opened row, keep `surface-soft`. A row you can open is one target: the name's link stretches over the row.

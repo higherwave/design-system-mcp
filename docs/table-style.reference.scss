@@ -43,6 +43,18 @@
   }
   :global(.cds--data-table thead th:last-child) { padding-inline-end: var(--at-space-lg); }
 
+  // A sortable header reads like the others: no filled box, the label in the header's own type, the arrow after it.
+  :global(.cds--data-table thead th .cds--table-sort) {
+    min-block-size: 0;
+    block-size: auto;
+    padding: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+  }
+  :global(.cds--data-table thead th .cds--table-sort:hover),
+  :global(.cds--data-table thead th .cds--table-sort--active) { background: transparent; color: var(--at-ink); }
+
   // The rows: one hairline between them, none at the edges.
   :global(.cds--data-table tbody td) {
     @include tokens.role('body-md');
@@ -97,6 +109,7 @@
 // Numbers line up on the right, in figures of one width.
 .end.end { text-align: end; font-variant-numeric: tabular-nums; }
 :global(.cds--data-table) th.end.end :global(.cds--table-header-label) { text-align: end; }
+:global(.cds--data-table) th.end.end :global(.cds--table-sort) { justify-content: flex-end; }
 
 // The first column names the row.
 .name.name { font-weight: 500; }
