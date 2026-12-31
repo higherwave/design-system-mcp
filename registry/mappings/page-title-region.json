@@ -2,16 +2,12 @@
   "slot": "page-title-region",
   "components": [
     {
-      "name": "Tabs",
-      "import": "@carbon/react"
+      "name": "PageHero",
+      "import": "src/shell/PageHero"
     },
     {
-      "name": "TabList",
-      "import": "@carbon/react"
-    },
-    {
-      "name": "Tab",
-      "import": "@carbon/react"
+      "name": "ProjectHeader",
+      "import": "src/pages/project/ProjectHeader"
     },
     {
       "name": "Button",
@@ -23,16 +19,16 @@
     }
   ],
   "props": {
-    "title": "An h1 styled with role('heading-1')",
-    "description": "A p styled with role('body-md') under the title",
-    "tabs": "One Tab per tab inside TabList; id -> the Tab key, label -> its text",
-    "selectedTab": "Tabs selectedIndex: the index of the tab with that id",
-    "primaryAction": "Button kind=\"primary\" at the end of the title row",
-    "ranges": "Dropdown labelled \"Time range\" at the end of the title row; it applies to every chart and figure on the page",
+    "title": "title: the page's one h1",
+    "description": "description: one line under the title",
+    "tabs": "PageHero tabs: links to the sections of one area, along the bottom of the region; id -> to, label -> label, active for the one showing. Switching views of the same content is Carbon Tabs under the region, not these",
+    "selectedTab": "the tab whose active is true",
+    "primaryAction": "Button kind=\"primary\" at the right of the title (PageHero children, ProjectHeader actions)",
+    "ranges": "Dropdown labelled \"Time range\" at the right of the title; it applies to every chart and figure on the page",
     "selectedRange": "The Dropdown's selectedItem"
   },
   "states": {
-    "default": "The title row and, when there are tabs, the tab list under it"
+    "default": "A main screen: PageHero variant=\"wave\" (the shared rings picture, one height on every page). A step inside a project: ProjectHeader, which also holds Save and its state where the step saves"
   },
   "gaps": [],
   "confirmedBy": null
