@@ -51,10 +51,10 @@ export const STARTER_SLOTS = [
         a11y: ['Errors are announced as alerts, the rest as status', 'The kind is said in words or an icon with a name, never by colour alone', 'A close button has an accessible name'],
     },
     {
-        id: 'inline-notice', group: 'orient', job: 'Flag one item, next to it, with its fix',
-        props: { kind: { type: 'enum', values: ['info', 'warning', 'error'], required: true, description: 'How serious it is' }, message: text('What is wrong', true), fix: text('How to put it right') },
+        id: 'inline-notice', group: 'orient', job: 'Say something next to what it is about: a flag on one item with its fix, or how an action on a section went',
+        props: { kind: { type: 'enum', values: ['info', 'success', 'warning', 'error'], required: true, description: 'How serious it is, or that it worked' }, message: text('What is wrong, or what happened', true), fix: text('How to put it right') },
         states: ['default'],
-        a11y: ['It is tied to the item it describes (described-by)', 'Not conveyed by colour alone'],
+        a11y: ['A notice about one item is tied to it (described-by); one about a section or an action is announced, an error as an alert and the rest as status', 'Not conveyed by colour alone'],
     },
     // Find and compare
     {

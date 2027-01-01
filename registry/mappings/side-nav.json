@@ -2,31 +2,21 @@
   "slot": "side-nav",
   "components": [
     {
-      "name": "SideNav",
-      "import": "@carbon/react"
-    },
-    {
-      "name": "SideNavItems",
-      "import": "@carbon/react"
-    },
-    {
-      "name": "SideNavLink",
-      "import": "@carbon/react"
-    },
-    {
-      "name": "SideNavGroup",
-      "import": "src/components/SideNavGroup"
+      "name": "PanelLinks",
+      "import": "src/shell/PanelLinks"
     }
   ],
   "props": {
-    "title": "A paragraph in the label-md type role above the SideNav",
-    "label": "aria-label of the SideNav",
-    "items": "One SideNavLink each in SideNavItems; current -> isActive; a count goes through SideNavGroup, which writes it at the end of the link and has it read after the link's name",
-    "groups": "One SideNavGroup per group: its label is a heading-like line (eyebrow-sm role) above the links and names the group's navigation; the label is not a link"
+    "title": "The panel's head: the product's name",
+    "label": "aria-label of the nav that holds the lists",
+    "items": "PanelLinks, one link each; current -> aria-current=\"page\"; a count is part of the link's text",
+    "groups": "One PanelLinks with a label per group: a short heading-like line (eyebrow-sm role) above the links that names the group; the label is not a link"
   },
   "states": {
-    "default": "SideNav expanded and not fixed, as the left column of the page"
+    "default": "The white panel beside the app rail (RailLayout), the left column of the page; on a tablet it lies over the page and is opened from the rail"
   },
-  "gaps": [],
+  "gaps": [
+    "The dark rail of apps beside the panel is Signal Flow's own (a custom component)"
+  ],
   "confirmedBy": null
 }

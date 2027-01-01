@@ -7,12 +7,12 @@
     }
   ],
   "props": {
-    "kind": "kind (info, warning, error)",
+    "kind": "kind (info, success, warning, error)",
     "message": "title",
     "fix": "subtitle"
   },
   "states": {
-    "default": "InlineNotification lowContrast hideCloseButton beside the item; give it an id and put it in the item's aria-describedby"
+    "default": "InlineNotification lowContrast hideCloseButton next to what it is about. About one item: give it an id and put it in the item's aria-describedby. About a section or an action (could not load, not saved, saved): at the top of the section or by the button, with role alert for an error and status otherwise"
   },
   "gaps": [],
   "confirmedBy": null

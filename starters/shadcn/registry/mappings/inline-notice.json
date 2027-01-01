@@ -11,7 +11,7 @@
     }
   ],
   "props": {
-    "kind": "error -> variant=\"destructive\", info and warning -> variant default with a named icon; role=\"status\" unless it is an error",
+    "kind": "error -> variant=\"destructive\", info and warning -> variant default with a named icon; role=\"status\" unless it is an error; success uses the default Alert with a check icon",
     "message": "AlertDescription, first sentence",
     "fix": "AlertDescription, second sentence"
   },
