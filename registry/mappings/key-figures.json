@@ -2,33 +2,27 @@
   "slot": "key-figures",
   "components": [
     {
-      "name": "Grid",
-      "import": "@carbon/react"
-    },
-    {
-      "name": "Column",
-      "import": "@carbon/react"
-    },
-    {
-      "name": "Tile",
-      "import": "@carbon/react"
-    },
-    {
-      "name": "SkeletonText",
-      "import": "@carbon/react"
+      "name": "KeyFigures",
+      "import": "src/components/KeyFigures"
     },
     {
       "name": "TrendLine",
       "import": "src/pages/timbre/TrendLine"
+    },
+    {
+      "name": "SkeletonText",
+      "import": "@carbon/react"
     }
   ],
   "props": {
-    "figures": "One Tile per figure: label in role('label'), value in role('heading-3') marked not-a-heading, change and the trend in words (\"up 4% on last month\"). history: a TrendLine under the value, named for what it measures, each point saying its value on hover"
+    "figures": "KeyFigures figures, one each: label, value, note (the change and the trend in words, \"up 4% on last month\"), history as points with a hover note each, drawn by TrendLine under the note"
   },
   "states": {
-    "default": "A row of tiles",
-    "loading": "SkeletonText in each tile"
+    "default": "A row of hairline cards, as many to a row as fit",
+    "loading": "KeyFigures loading: SkeletonText in place of each value"
   },
-  "gaps": [],
+  "gaps": [
+    "Project cards show their counts as a small list inside the card, not with KeyFigures"
+  ],
   "confirmedBy": null
 }
