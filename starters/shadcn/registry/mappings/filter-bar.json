@@ -1,0 +1,43 @@
+{
+  "slot": "filter-bar",
+  "components": [
+    {
+      "name": "Input",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Label",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Select",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "SelectTrigger",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "SelectValue",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "SelectContent",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "SelectItem",
+      "import": "@/components/ui"
+    }
+  ],
+  "props": {
+    "search": "Input type=\"search\" with a Label",
+    "filters": "Select per filter with a Label"
+  },
+  "states": {
+    "default": "A wrapping flex row, the search twice the width of a filter",
+    "selected": "Each SelectValue shows its choice"
+  },
+  "gaps": [],
+  "confirmedBy": null
+}

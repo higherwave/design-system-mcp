@@ -1,0 +1,67 @@
+{
+  "slot": "form-dialog",
+  "components": [
+    {
+      "name": "Sheet",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "SheetContent",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "SheetHeader",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "SheetTitle",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "SheetFooter",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Input",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Textarea",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Label",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Button",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Alert",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "AlertDescription",
+      "import": "@/components/ui"
+    }
+  ],
+  "props": {
+    "title": "SheetTitle",
+    "fields": "Label with Input, or Textarea for textarea",
+    "submit": "Button in SheetFooter",
+    "cancel": "Button variant=\"outline\"",
+    "error": "Alert variant=\"destructive\"",
+    "open": "Sheet open, with onOpenChange"
+  },
+  "states": {
+    "open": "Sheet with the fields",
+    "saving": "Button disabled, reading \"Saving…\"",
+    "error": "Alert above the footer; what was typed is kept",
+    "closed": "Radix returns focus to what opened it"
+  },
+  "gaps": [
+    "The starter has no Dialog, so the form is in a Sheet at the side"
+  ],
+  "confirmedBy": null
+}

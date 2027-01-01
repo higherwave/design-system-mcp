@@ -1,0 +1,37 @@
+{
+  "slot": "form-dialog",
+  "components": [
+    {
+      "name": "Modal",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "TextInput",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "TextArea",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "InlineNotification",
+      "import": "@carbon/react"
+    }
+  ],
+  "props": {
+    "title": "modalHeading",
+    "fields": "TextInput, or TextArea for textarea, one per field",
+    "submit": "primaryButtonText",
+    "cancel": "secondaryButtonText",
+    "error": "InlineNotification kind=\"error\" lowContrast under the fields",
+    "open": "Modal open, with onRequestClose"
+  },
+  "states": {
+    "open": "Modal size=\"sm\" with the fields",
+    "saving": "primaryButtonText says the action is under way and primaryButtonDisabled",
+    "error": "The notification under the fields; what was typed is kept",
+    "closed": "Modal open={false}; focus returns to what opened it"
+  },
+  "gaps": [],
+  "confirmedBy": null
+}

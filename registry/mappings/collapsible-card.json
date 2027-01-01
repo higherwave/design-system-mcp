@@ -1,0 +1,26 @@
+{
+  "slot": "collapsible-card",
+  "components": [
+    {
+      "name": "CardAccordion",
+      "import": "src/components/CardAccordion"
+    },
+    {
+      "name": "Button",
+      "import": "@carbon/react"
+    }
+  ],
+  "props": {
+    "title": "title",
+    "summary": "summary",
+    "open": "defaultOpen"
+  },
+  "states": {
+    "closed": "CardAccordion: title, summary and a chevron in one ghost Button inside an h3",
+    "open": "The body shows under it; it is built only while open"
+  },
+  "gaps": [
+    "Some lists (top priorities, customers, the design step) open their own cards and are not on CardAccordion yet"
+  ],
+  "confirmedBy": null
+}

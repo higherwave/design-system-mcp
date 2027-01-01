@@ -89,6 +89,21 @@ export const STARTER_SLOTS = [
         a11y: ['The select-all box and every row box are labelled (each by its row)', 'How many rows are chosen is announced', 'Bulk actions appear in reading order after the selection'],
     },
     {
+        id: 'filter-bar', group: 'find-and-compare', job: 'Search and narrow a list from one row above it',
+        props: {
+            search: text('What the search box searches ("Search requests")', true),
+            filters: { type: 'list', description: 'The choices beside the search, each with one value at a time', of: { id: text('Stable id', true), label: text('What it narrows by', true), options: { type: 'list', required: true, description: 'The values', of: { value: text('Stable value', true), label: text('Value label', true) } } } },
+        },
+        states: ['default', 'selected'],
+        a11y: ['The search and every filter have a label', 'The number of results is said when it changes', 'The row wraps onto more lines rather than hiding a control'],
+    },
+    {
+        id: 'collapsible-card', group: 'orient', job: 'Keep a section of a page closed until it is wanted', children: true,
+        props: { title: text('What the section holds', true), summary: text('One line that is read while it is closed'), open: { type: 'boolean', description: 'Whether it starts open' } },
+        states: ['closed', 'open'],
+        a11y: ['The title is a heading holding a button that says whether it is expanded', 'What is closed is not reachable by keyboard'],
+    },
+    {
         id: 'status-card-grid', group: 'find-and-compare', job: 'Browse items as cards with where each stands',
         props: {
             cards: { type: 'list', required: true, description: 'The cards', of: { id: text('Stable id', true), title: text('Card title', true), status: text('Where it stands, in words'), statusKind: { type: 'enum', values: ['neutral', 'info', 'success', 'warning', 'error'], description: 'Tone of the status' }, meta: text('A short line under the title'), description: text('A sentence about it') } },
@@ -181,6 +196,19 @@ export const STARTER_SLOTS = [
         },
         states: ['default', 'saving', 'error', 'done'],
         a11y: ['The step list marks the current step (aria-current) and says progress in words ("Step 2 of 4")', 'Moving between steps puts focus on the step\'s heading'],
+    },
+    {
+        id: 'form-dialog', group: 'create-and-edit', job: 'Add or change one thing without leaving the page',
+        props: {
+            title: text('What is being added or changed', true),
+            fields: { type: 'list', required: true, description: 'A few fields, in order', of: { name: text('Field name', true), label: text('Field label', true), kind: { type: 'enum', values: ['text', 'textarea'], required: true, description: 'One line or several' }, help: text('Help under the field'), required: { type: 'boolean', description: 'Whether it must be filled' } } },
+            submit: action('The action, named for what it does ("Add the request")', true),
+            cancel: action('Back out (default "Cancel")'),
+            error: text('Why it was not saved'),
+            open: { type: 'boolean', description: 'Whether it is open' },
+        },
+        states: ['open', 'saving', 'error', 'closed'],
+        a11y: ['It is a dialog named by its title; focus moves into it and returns to what opened it', 'Every field has a visible label; Escape and Cancel back out without saving', 'An error is announced and what was typed is kept'],
     },
     {
         id: 'form-section', group: 'create-and-edit', job: 'A titled group of fields that saves together',

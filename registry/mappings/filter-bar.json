@@ -1,0 +1,31 @@
+{
+  "slot": "filter-bar",
+  "components": [
+    {
+      "name": "FilterBar",
+      "import": "src/shell/FilterBar"
+    },
+    {
+      "name": "Search",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "Select",
+      "import": "@carbon/react"
+    },
+    {
+      "name": "Dropdown",
+      "import": "@carbon/react"
+    }
+  ],
+  "props": {
+    "search": "Search, first in FilterBar, labelText = search",
+    "filters": "Select (or Dropdown) per filter after the search, labelText = its label"
+  },
+  "states": {
+    "default": "FilterBar: one row, the search twice the width of a filter, wrapping as room runs out",
+    "selected": "Each filter shows its value; the list below is narrowed and its count said"
+  },
+  "gaps": [],
+  "confirmedBy": null
+}

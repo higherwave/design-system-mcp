@@ -1,0 +1,52 @@
+{
+  "slot": "collapsible-card",
+  "components": [
+    {
+      "name": "Card",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "CardHeader",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "CardTitle",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "CardDescription",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "CardContent",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Collapsible",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "CollapsibleTrigger",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "CollapsibleContent",
+      "import": "@/components/ui"
+    },
+    {
+      "name": "Button",
+      "import": "@/components/ui"
+    }
+  ],
+  "props": {
+    "title": "CardTitle, inside the CollapsibleTrigger Button",
+    "summary": "CardDescription",
+    "open": "Collapsible defaultOpen"
+  },
+  "states": {
+    "closed": "Card with only its header",
+    "open": "CollapsibleContent holds CardContent"
+  },
+  "gaps": [],
+  "confirmedBy": null
+}
