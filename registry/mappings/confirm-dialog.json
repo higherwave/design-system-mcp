@@ -17,7 +17,7 @@
   "states": {
     "open": "Modal open alert size=\"sm\"",
     "closed": "Modal open={false}; focus returns to what opened it",
-    "saving": "loadingStatus=\"active\" with loadingDescription"
+    "saving": "The primary button says the action is under way (\"Deleting…\") and is disabled; or loadingStatus=\"active\" with loadingDescription"
   },
   "gaps": [],
   "confirmedBy": null
